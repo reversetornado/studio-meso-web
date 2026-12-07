@@ -13,7 +13,8 @@ const btn = (href, label, variant = '', extra = '') =>
   `<a class="btn ${variant}" href="${esc(href)}" ${extra}>${label}</a>`;
 const arrow = `<span class="btn-ar" aria-hidden="true">${icon('arrow')}</span>`;
 /** Section label in the drawing-set style: index number + name. */
-const lbl = (n, text, cls = '') => `<p class="lbl ${cls}"><span class="lbl-n">${String(n).padStart(2, '0')}</span>${esc(text)}</p>`;
+const lbl = (n, text, cls = '') =>
+  `<p class="lbl ${cls}"><span class="lbl-n">${String(n).padStart(2, '0')}</span>${esc(text)}</p>`;
 
 /* ---------- chrome ---------- */
 export const gate = (c) => `
@@ -126,10 +127,13 @@ export const work = (c) => {
       <div>${lbl(3, w.label)}<h2>${rich(w.title)}</h2></div>
       <p>${esc(w.text)}</p>
     </div>
-    <div class="ring-stage"><div class="ring" id="ring">${map(featured, (p, i) => `
+    <div class="ring-stage"><div class="ring" id="ring">${map(
+      featured,
+      (p, i) => `
       <a class="slide" href="#projects" data-k="${esc(p.id)}" data-i="${i}" style="--r:${p.ratio}">
         <span class="slide-ph"><img src="${esc(p.image)}" alt="${esc(p.name)}, ${esc(p.type)}" loading="lazy"><span class="tiles" aria-hidden="true"></span></span>
-      </a>`)}
+      </a>`,
+    )}
     </div></div>
     <div class="work-foot">
       <div class="now" aria-live="polite"><span class="mono" id="wIdx">01 / ${String(featured.length).padStart(2, '0')}</span><b id="wName">${esc(featured[0].name)}</b><span id="wType">${esc(featured[0].type)}</span></div>
@@ -182,7 +186,7 @@ export const services = (c) => {
       (it, i) => `
       <div class="row${i === 0 ? ' open' : ''}" data-rv role="button" tabindex="0" aria-expanded="${i === 0}" style="--d:${(i % 3) * 0.12}s">
         <h3>${esc(it.title)}</h3><p>${esc(it.text)}</p><span class="row-ar" aria-hidden="true">${icon('arrow')}</span>
-        <div class="more"><div><img src="${esc(it.image)}" alt="" loading="lazy"><div><p>${esc(s.common)}</p>${btn('#projects', `See related projects ${arrow}`, 'btn-sm', `data-cat="${esc(it.category)}"`)}</div></div></div>
+        <div class="more"><div><img src="${esc(it.image)}" alt="" loading="lazy"><div><p>${esc(s.common)}</p><div class="btn-row">${btn('#projects', `See related projects ${arrow}`, 'btn-sm', `data-cat="${esc(it.category)}"`)}${it.seo ? btn(`services/${esc(it.seo.slug)}/`, `About ${esc(it.short.toLowerCase())} design`, 'btn-sm') : ''}</div></div></div></div>
       </div>`,
     )}
     </div>
@@ -237,7 +241,8 @@ export const contact = (c) => {
 </section>`;
 };
 
-export const main = (c) => [hero, build, studio, team, work, map3d, services, recognition, clients, contact].map((f) => f(c)).join('\n');
+export const main = (c) =>
+  [hero, build, studio, team, work, map3d, services, recognition, clients, contact].map((f) => f(c)).join('\n');
 
 /* ---------- overlay pages (hash routes) ---------- */
 const pageTop = (label, title) =>
@@ -393,7 +398,13 @@ export const runtimeData = (c) => ({
   stages: c.process.stages,
   projects: c.projects.map(({ id, name, type, category, image }) => ({ id, name, type, category, image })),
   contact: c.contact,
-  disciplines: c.services.items.map(({ title, short, text, category, model }) => ({ title, short, text, category, model })),
+  disciplines: c.services.items.map(({ title, short, text, category, model }) => ({
+    title,
+    short,
+    text,
+    category,
+    model,
+  })),
   places: c.locations.places,
   chat: { hello: c.quickContact.chatHello, chips: c.quickContact.chatChips, photoTitle: c.quickContact.photoTitle },
 });

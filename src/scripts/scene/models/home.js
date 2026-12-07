@@ -25,7 +25,13 @@ export const home = {
     add(box(2.6, 0.42, 0.9), M.white, 2.0, 0.37, 4.3, 3.3);
     add(box(2.6, 0.45, 0.22), M.white, 2.0, 0.8, 4.7, 3.4);
     add(box(0.9, 0.42, 1.4), M.white, 0.85, 0.37, 3.3, 3.35);
-    [[1.2, 4.2], [2.2, 4.2], [0.9, 3.1]].forEach(([x, z], i) => add(box(0.4, 0.3, 0.12), [M.orange, M.sage, M.sand][i], x, 0.72, z, 3.6 + i * 0.05, { rx: -0.2 }));
+    [
+      [1.2, 4.2],
+      [2.2, 4.2],
+      [0.9, 3.1],
+    ].forEach(([x, z], i) =>
+      add(box(0.4, 0.3, 0.12), [M.orange, M.sage, M.sand][i], x, 0.72, z, 3.6 + i * 0.05, { rx: -0.2 }),
+    );
     add(new THREE.CylinderGeometry(0.5, 0.5, 0.05, 32), M.wood, 2.3, 0.42, 2.9, 3.8);
     add(new THREE.CylinderGeometry(0.42, 0.42, 0.36, 32), M.cream, 2.3, 0.21, 2.9, 3.7);
     add(box(0.8, 0.4, 0.8), M.sand, 3.7, 0.36, 2.5, 3.5);
@@ -33,9 +39,17 @@ export const home = {
 
     // bookshelf
     add(box(0.35, 2.4, 1.6), M.cream, 0.55, 1.33, 7.4, 2.2, { edges: true });
-    for (let r = 0; r < 4; r++) for (let j = 0; j < 5; j++) {
-      add(box(0.24, 0.3, 0.07 + (j % 2) * 0.03), [M.orange, M.dark, M.sand, M.sage, M.white][(r + j) % 5], 0.6, 0.55 + r * 0.55, 6.85 + j * 0.24, 4 + r * 0.05);
-    }
+    for (let r = 0; r < 4; r++)
+      for (let j = 0; j < 5; j++) {
+        add(
+          box(0.24, 0.3, 0.07 + (j % 2) * 0.03),
+          [M.orange, M.dark, M.sand, M.sage, M.white][(r + j) % 5],
+          0.6,
+          0.55 + r * 0.55,
+          6.85 + j * 0.24,
+          4 + r * 0.05,
+        );
+      }
 
     // dining for six
     add(box(1.9, 0.05, 0.95), M.wood, 5.6, 0.76, 6.6, 4.5, { edges: true });

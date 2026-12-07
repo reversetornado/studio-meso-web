@@ -75,7 +75,8 @@ export function initPixelField() {
     g.clearRect(0, 0, W, H);
     const off = (scrollY * 0.15) % CELL;
     g.fillStyle = light ? 'rgba(60,40,30,.12)' : 'rgba(255,240,230,.07)';
-    for (let c = 0; c <= cols; c++) for (let r = 0; r <= rows + 1; r++) g.fillRect(c * CELL - 1, r * CELL - off - 1, 2, 2);
+    for (let c = 0; c <= cols; c++)
+      for (let r = 0; r <= rows + 1; r++) g.fillRect(c * CELL - 1, r * CELL - off - 1, 2, 2);
 
     for (const [k, v] of lit) {
       const [c, r] = k.split(',').map(Number);

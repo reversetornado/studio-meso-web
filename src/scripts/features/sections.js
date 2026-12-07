@@ -29,7 +29,9 @@ export function initSections() {
       }),
     { rootMargin: '-45% 0px -45% 0px' },
   );
-  ['build', 'studio', 'team', 'work', 'map', 'services', 'recognition', 'clients'].forEach((i) => $('#' + i) && io.observe($('#' + i)));
+  ['build', 'studio', 'team', 'work', 'map', 'services', 'recognition', 'clients'].forEach(
+    (i) => $('#' + i) && io.observe($('#' + i)),
+  );
 
   // services accordion (one open at a time)
   $$('.row').forEach((r, i) => {

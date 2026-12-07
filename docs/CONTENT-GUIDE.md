@@ -21,8 +21,8 @@ Everything visitors read comes from `content/site.json`. After editing, run `npm
 | `type`     | Short descriptor shown next to the name.                                   |
 | `category` | Must be one of `categories`. Drives the library tabs.                      |
 | `image`    | Path under `public/`. Use WebP, about 1600 px on the long side, under 300 KB. |
-| `ratio`    | Image width ÷ height, for example 1600x900 gives 1.78. Sets the card width in the reel. |
-| `featured` | `true` shows it in the homepage reel. Every project appears in the library. |
+| `ratio`    | Image width ÷ height, for example 1600x900 gives 1.78. Sets the photo width in the 3D work arc. |
+| `featured` | `true` shows it in the homepage work arc. Every project appears in the library. |
 
 The order in the file is the order on the site.
 
@@ -44,3 +44,34 @@ Each member has `name`, `role` (full title), `focus` (one or two words shown in 
 | `public/img/team/`        | Transparent team cut-outs                |
 | `public/img/clients/`     | Square client logo tiles                 |
 | `public/img/brand/`       | Logos, icon, share image (`og-cover.jpg`, 1200x630) |
+
+## Services and the 3D tour
+
+Each entry in `services.items` is one discipline in the revolving 3D tour, one row in the Services list and, if it has `seo`, one landing page.
+
+| Field   | Meaning |
+| ------- | ------- |
+| `model` | Which 3D model the tour shows: `exhibitions`, `museums`, `retail`, `offices`, `residential` or `branding` |
+| `short` | One word for the tour index and the large outline word (max 14 characters) |
+| `seo`   | Landing page: `slug` (URL), `metaTitle` (max 75), `description` (max 170), `h1` (rich), `body` (paragraphs), `faq` (`q`/`a`) |
+
+Only state facts that are true; the chat assistant also reads these.
+
+## Places on the globe
+
+`locations.places` puts a column of orange blocks on the globe and a row in the list.
+
+```json
+{ "id": "gwalior", "city": "Gwalior", "country": "India", "lat": 26.22, "lon": 78.18,
+  "note": "Lullabuy kids store.", "projects": ["lullabuy"] }
+```
+
+Look up `lat`/`lon` on any map (right-click a point in Google Maps). `projects` lists project ids. More projects make a taller column. For international work, add the city and country. The count of countries under the list updates by itself.
+
+## Recognition
+
+`recognition.items` is the award register (`year`, `event`, `award`, `client`). An award starting with "Gold" is shown in orange, any other in bronze. `recognition.landmarks` holds the two highlighted projects.
+
+## Chat
+
+`quickContact.chatHello` is the first message. `quickContact.chatChips` are the starting options. The live assistant's knowledge comes from this whole file. Its behaviour rules are in `backend/src/prompt.js`.

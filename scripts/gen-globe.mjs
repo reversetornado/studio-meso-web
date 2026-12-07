@@ -18,27 +18,48 @@ for (const f of land.features) {
   const list = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
   for (const p of list) {
     const ring = p[0];
-    let minX = 180, maxX = -180, minY = 90, maxY = -90;
-    for (const [x, y] of ring) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
+    let minX = 180,
+      maxX = -180,
+      minY = 90,
+      maxY = -90;
+    for (const [x, y] of ring) {
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y);
+      maxY = Math.max(maxY, y);
+    }
     polys.push({ rings: p, box: [minX, minY, maxX, maxY] });
   }
 }
 const inRing = (x, y, r) => {
   let c = false;
   for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
-    const [xi, yi] = r[i], [xj, yj] = r[j];
+    const [xi, yi] = r[i],
+      [xj, yj] = r[j];
     if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
   }
   return c;
 };
-const onLand = (lon, lat) => polys.some(({ rings, box }) =>
-  lon >= box[0] && lon <= box[2] && lat >= box[1] && lat <= box[3] && inRing(lon, lat, rings[0]) && !rings.slice(1).some((h) => inRing(lon, lat, h)));
+const onLand = (lon, lat) =>
+  polys.some(
+    ({ rings, box }) =>
+      lon >= box[0] &&
+      lon <= box[2] &&
+      lat >= box[1] &&
+      lat <= box[3] &&
+      inRing(lon, lat, rings[0]) &&
+      !rings.slice(1).some((h) => inRing(lon, lat, h)),
+  );
 
-const N = Number(process.argv[2] || 16000), out = [];
+const N = Number(process.argv[2] || 16000),
+  out = [];
 const golden = Math.PI * (3 - Math.sqrt(5));
 for (let i = 0; i < N; i++) {
-  const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = golden * i;
-  const lat = (Math.asin(y) * 180) / Math.PI, lon = ((Math.atan2(Math.sin(th) * r, Math.cos(th) * r) * 180) / Math.PI);
+  const y = 1 - (i / (N - 1)) * 2,
+    r = Math.sqrt(1 - y * y),
+    th = golden * i;
+  const lat = (Math.asin(y) * 180) / Math.PI,
+    lon = (Math.atan2(Math.sin(th) * r, Math.cos(th) * r) * 180) / Math.PI;
   if (lat < -60) continue; // skip Antarctica
   if (onLand(lon, lat)) out.push(Math.round(lat * 10) / 10, Math.round(lon * 10) / 10);
 }

@@ -10,7 +10,8 @@
  *   2. render HTML from src/templates/layout.html + src/render/*.mjs
  *   3. concatenate CSS in the order listed in src/styles/index.txt
  *   4. copy src/scripts -> dist/js, public/ -> dist/
- *   5. write sitemap.xml, robots.txt, site.webmanifest
+ *   5. write service landing pages (src/render/seo.mjs) to dist/services/
+ *   6. write sitemap.xml, robots.txt, site.webmanifest
  */
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, watch } from 'node:fs';
 import { createServer } from 'node:http';
@@ -32,6 +33,7 @@ async function build() {
   }
   // fresh import each build so `npm run dev` picks up renderer edits
   const S = await import(`../src/render/sections.mjs?t=${Date.now()}`);
+  const SEO = await import(`../src/render/seo.mjs?t=${Date.now()}`);
   const version = Date.now().toString(36);
 
   rmSync(DIST, { recursive: true, force: true });
@@ -63,11 +65,30 @@ async function build() {
   cpSync(r('src/scripts'), join(DIST, 'js'), { recursive: true });
   cpSync(r('public'), DIST, { recursive: true });
 
+  // service landing pages + their stylesheet (tokens and buttons are shared with the main site)
+  const pageCss = ['tokens.css', 'components/buttons.css', 'page.css']
+    .map((f) => `/* ==== ${f} ==== */\n` + readFileSync(r('src/styles', f), 'utf8'))
+    .join('\n');
+  writeFileSync(join(DIST, 'css/page.css'), pageCss);
+  const landing = SEO.servicePages(content);
+  for (const pg of landing) {
+    mkdirSync(dirname(join(DIST, pg.path)), { recursive: true });
+    writeFileSync(join(DIST, pg.path), pg.html);
+  }
+
   const s = content.site;
   const today = new Date().toISOString().slice(0, 10);
   writeFileSync(
     join(DIST, 'sitemap.xml'),
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${s.url}</loc><lastmod>${today}</lastmod><priority>1.0</priority></url>\n</urlset>\n`,
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${s.url}</loc><lastmod>${today}</lastmod><priority>1.0</priority></url>\n` +
+      content.services.items
+        .filter((it) => it.seo)
+        .map(
+          (it) =>
+            `  <url><loc>${SEO.serviceUrl(content, it)}</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>\n`,
+        )
+        .join('') +
+      `</urlset>\n`,
   );
   writeFileSync(
     join(DIST, 'robots.txt'),
@@ -91,7 +112,7 @@ async function build() {
   );
 
   console.log(
-    `Built dist/ in ${Date.now() - t0} ms (${(html.length / 1024).toFixed(0)} KB HTML, ${(css.length / 1024).toFixed(0)} KB CSS)`,
+    `Built dist/ in ${Date.now() - t0} ms (${(html.length / 1024).toFixed(0)} KB HTML, ${(css.length / 1024).toFixed(0)} KB CSS, ${landing.length} service pages)`,
   );
 }
 

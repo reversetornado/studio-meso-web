@@ -14,14 +14,19 @@ const STAGE_NOTES = [523.25, 587.33, 659.25, 783.99];
 const KW_NOTES = [392, 493.88, 587.33, 783.99];
 
 /** Discipline tour: model i assembles in [start, start+IN] and dissolves in [start+SLOT, start+SLOT+OUT]. */
-const TOUR_START = 0.36, SLOT = 0.104, IN = 0.06, OUT = 0.05;
+const TOUR_START = 0.36,
+  SLOT = 0.104,
+  IN = 0.06,
+  OUT = 0.05;
 const PROCESS = [0.02, 0.27]; // pavilion assembly window
 const CLOSE_AT = 0.88;
 
-let stage = -1, disc = -1;
+let stage = -1,
+  disc = -1;
 
 export function readTimeline(y, vh) {
-  const hero = $('#hero'), build = $('#build');
+  const hero = $('#hero'),
+    build = $('#build');
   const heroEnd = hero.offsetHeight - vh;
   const hs = cl(y / heroEnd);
   const trStart = heroEnd - 0.35 * vh;
@@ -42,10 +47,16 @@ export function readTimeline(y, vh) {
   });
   // which discipline is on stage (0 = exhibitions, shown once the pavilion is lit)
   let di = -1;
-  if (bp >= PROCESS[1] && bp < CLOSE_AT) di = bp < TOUR_START ? 0 : Math.min(order.length - 1, 1 + Math.floor((bp - TOUR_START) / SLOT));
+  if (bp >= PROCESS[1] && bp < CLOSE_AT)
+    di = bp < TOUR_START ? 0 : Math.min(order.length - 1, 1 + Math.floor((bp - TOUR_START) / SLOT));
 
   return {
-    hs, tr, bp, a, models, di,
+    hs,
+    tr,
+    bp,
+    a,
+    models,
+    di,
     A: cl((hs - 0.05) / 0.45),
     burst: sm(cl((hs - 0.82) / 0.18) * 0.55 + tr * 0.45),
     e: eio(tr),
@@ -70,9 +81,11 @@ function swap(el, title, text, extra = '') {
 
 export function updateOverlays(T) {
   const { hs, tr, bp, a, close, tour, di } = T;
-  const stages = siteData.stages, ds = siteData.disciplines;
+  const stages = siteData.stages,
+    ds = siteData.disciplines;
   $('#hcopy').style.opacity = 1 - cl(hs * 6);
-  const tg = $('#tag'), to = sm(cl((hs - 0.55) / 0.1)) * (1 - sm(cl((hs - 0.84) / 0.08)));
+  const tg = $('#tag'),
+    to = sm(cl((hs - 0.55) / 0.1)) * (1 - sm(cl((hs - 0.84) / 0.08)));
   tg.style.opacity = to;
   tg.style.transform = `translateY(${(1 - to) * 20}px)`;
 
@@ -100,7 +113,12 @@ export function updateOverlays(T) {
     disc = di;
     const d = ds[di];
     $('#dnum').textContent = `${String(di + 1).padStart(2, '0')} / ${String(ds.length).padStart(2, '0')}`;
-    swap($('#dbody'), d.title, d.text, `<a class="btn btn-sm" href="#projects" data-cat="${d.category}">See ${d.short.toLowerCase()} work <span class="btn-ar" aria-hidden="true">→</span></a>`);
+    swap(
+      $('#dbody'),
+      d.title,
+      d.text,
+      `<a class="btn btn-sm" href="#projects" data-cat="${d.category}">See ${d.short.toLowerCase()} work <span class="btn-ar" aria-hidden="true">→</span></a>`,
+    );
     $$('#dindex li').forEach((li, i) => li.classList.toggle('on', i === di));
     const w = $('#dword');
     w.textContent = d.short;

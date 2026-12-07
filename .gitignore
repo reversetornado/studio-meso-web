@@ -3,3 +3,6 @@ dist/
 .DS_Store
 *.log
 .env
+backend/node_modules/
+backend/.wrangler/
+backend/.dev.vars

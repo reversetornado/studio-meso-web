@@ -1,17 +1,71 @@
 /* Recognition: two landmark projects and the trade-fair award register. */
-.landmarks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); margin-bottom: clamp(36px, 5vw, 60px); }
-.landmarks article { padding-top: 18px; border-top: 2px solid var(--or); }
-.landmarks h3 { margin: 8px 0; font-size: clamp(18px, 1.8vw, 22px); letter-spacing: -0.02em; }
-.landmarks p { margin: 0; color: var(--ink2); font-size: 14px; }
-.awards { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.awards li { display: grid; grid-template-columns: 60px 150px minmax(0, 1fr) minmax(0, 0.8fr); gap: 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
-.awards b { font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-.awards b::before { content: ""; width: var(--cell); height: var(--cell); background: currentColor; }
-.awards .aw-g { color: var(--or); }
-.awards .aw-b { color: #b98a5e; }
-.awards i { font-style: normal; color: var(--mute); }
+.landmarks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 40px);
+  margin-bottom: clamp(36px, 5vw, 60px);
+}
+.landmarks article {
+  padding-top: 18px;
+  border-top: 2px solid var(--or);
+}
+.landmarks h3 {
+  margin: 8px 0;
+  font-size: clamp(18px, 1.8vw, 22px);
+  letter-spacing: -0.02em;
+}
+.landmarks p {
+  margin: 0;
+  color: var(--ink2);
+  font-size: 14px;
+}
+.awards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.awards li {
+  display: grid;
+  grid-template-columns: 60px 150px minmax(0, 1fr) minmax(0, 0.8fr);
+  gap: 16px;
+  align-items: baseline;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.awards b {
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.awards b::before {
+  content: '';
+  width: var(--cell);
+  height: var(--cell);
+  background: currentColor;
+}
+.awards .aw-g {
+  color: var(--or);
+}
+.awards .aw-b {
+  color: #b98a5e;
+}
+.awards i {
+  font-style: normal;
+  color: var(--mute);
+}
 @media (max-width: 800px) {
-  .landmarks { grid-template-columns: 1fr; }
-  .awards li { grid-template-columns: 50px 1fr; gap: 2px 12px; }
-  .awards li > span:nth-of-type(2), .awards i { grid-column: 2; }
+  .landmarks {
+    grid-template-columns: 1fr;
+  }
+  .awards li {
+    grid-template-columns: 50px 1fr;
+    gap: 2px 12px;
+  }
+  .awards li > span:nth-of-type(2),
+  .awards i {
+    grid-column: 2;
+  }
 }

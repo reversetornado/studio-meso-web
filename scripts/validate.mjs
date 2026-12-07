@@ -75,7 +75,31 @@ export function validate(c, root) {
   (c.services?.items || []).forEach((s, i) => {
     file(s.image, `services.items[${i}]`);
     need(cats.has(s.category), `services.items[${i}]: unknown category "${s.category}"`);
+    // 3D models available to the discipline tour (src/scripts/scene/world.js)
+    const MODELS = ['exhibitions', 'museums', 'retail', 'offices', 'residential', 'branding'];
+    need(MODELS.includes(s.model), `services.items[${i}]: model must be one of ${MODELS.join(', ')}`);
+    need(s.short && s.short.length <= 14, `services.items[${i}]: short label needed (max 14 characters)`);
+    if (s.seo) {
+      const w = `services.items[${i}].seo`;
+      need(/^[a-z0-9-]+$/.test(s.seo.slug || ''), `${w}.slug must be lowercase letters, digits or dashes`);
+      need(s.seo.metaTitle && s.seo.metaTitle.length <= 75, `${w}.metaTitle needed, max 75 characters`);
+      need(s.seo.description && s.seo.description.length <= 170, `${w}.description needed, max 170 characters`);
+      need(Array.isArray(s.seo.body) && s.seo.body.length, `${w}.body needs at least one paragraph`);
+      need(
+        (s.seo.faq || []).every((f) => f.q && f.a),
+        `${w}.faq items need q and a`,
+      );
+    }
   });
+  (c.locations?.places || []).forEach((p, i) => {
+    const w = `locations.places[${i}] (${p.city})`;
+    need(p.city && p.country, `${w}: city and country needed`);
+    need(Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180, `${w}: lat/lon look wrong (lat -90..90, lon -180..180)`);
+    (p.projects || []).forEach((id) => need(ids.has(id), `${w}: unknown project id "${id}"`));
+  });
+  (c.recognition?.items || []).forEach((a, i) =>
+    need(a.year && a.event && a.award && a.client, `recognition.items[${i}] needs year, event, award and client`),
+  );
   (c.clients?.logos || []).forEach((l, i) => file(l.image, `clients.logos[${i}] (${l.name})`));
 
   return errs;

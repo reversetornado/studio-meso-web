@@ -14,7 +14,14 @@ import { home } from './models/home.js';
 import { brand } from './models/brand.js';
 
 /** Registry: id -> model definition. Ids match `model` in content/site.json services. */
-export const MODELS = { exhibitions: pavilion, museums: museum, retail, offices: office, residential: home, branding: brand };
+export const MODELS = {
+  exhibitions: pavilion,
+  museums: museum,
+  retail,
+  offices: office,
+  residential: home,
+  branding: brand,
+};
 
 export function createWorld(scene, { clack }) {
   const group = new THREE.Group();
@@ -37,12 +44,16 @@ export function createWorld(scene, { clack }) {
   group.add(ground);
   const c = document.createElement('canvas');
   c.width = c.height = 256;
-  const g2 = c.getContext('2d'), gr = g2.createRadialGradient(128, 128, 10, 128, 128, 128);
+  const g2 = c.getContext('2d'),
+    gr = g2.createRadialGradient(128, 128, 10, 128, 128, 128);
   gr.addColorStop(0, 'rgba(0,0,0,.35)');
   gr.addColorStop(1, 'rgba(0,0,0,0)');
   g2.fillStyle = gr;
   g2.fillRect(0, 0, 256, 256);
-  const contact = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+  const contact = new THREE.Mesh(
+    new THREE.PlaneGeometry(34, 34),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }),
+  );
   contact.rotation.x = -Math.PI / 2;
   contact.position.y = 0.01;
   group.add(contact);

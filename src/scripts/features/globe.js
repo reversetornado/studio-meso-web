@@ -80,7 +80,12 @@ export async function initGlobe() {
   spin.add(blocks);
 
   // project columns: one block per project (min 2), stacked outward
-  const pinMat = new THREE.MeshStandardMaterial({ color: '#e8562a', roughness: 0.45, emissive: '#e8562a', emissiveIntensity: 0.45 });
+  const pinMat = new THREE.MeshStandardMaterial({
+    color: '#e8562a',
+    roughness: 0.45,
+    emissive: '#e8562a',
+    emissiveIntensity: 0.45,
+  });
   const pins = places.map((p, i) => {
     const g = new THREE.Group();
     const h = 2 + Math.min((p.projects || []).length, 4);

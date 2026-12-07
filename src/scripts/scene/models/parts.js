@@ -13,7 +13,8 @@ export function platform(k, size, lv = 0, floor = 'carpet') {
 export function chair(k, x, z, lv, ry = 0, mat) {
   const { add, box, M, THREE } = k;
   const m = mat || M.seat;
-  const s = Math.sin(ry), c = Math.cos(ry);
+  const s = Math.sin(ry),
+    c = Math.cos(ry);
   add(box(0.46, 0.08, 0.46), m, x, 0.47, z, lv, { ry });
   add(box(0.46, 0.46, 0.07), m, x - s * 0.2, 0.74, z - c * 0.2, lv + 0.05, { ry });
   add(new THREE.CylinderGeometry(0.025, 0.025, 0.4, 8), M.met, x, 0.28, z, lv);
@@ -42,7 +43,14 @@ export function shelving(k, x0, z, w, rows, lv, palette) {
     add(box(w - 0.1, 0.04, 0.42), M.wood, x0 + w / 2, y, z + 0.06, lv + 0.3 + r * 0.05);
     for (let x = x0 + 0.25; x < x0 + w - 0.2; x += 0.32 + ((x * 7) % 0.12)) {
       const h = 0.18 + ((x * 13 + r) % 0.2);
-      add(box(0.22, h, 0.22), mats[Math.floor((x * 5 + r * 3) % mats.length)], x, y + 0.02 + h / 2, z + 0.08, lv + 0.6 + r * 0.05);
+      add(
+        box(0.22, h, 0.22),
+        mats[Math.floor((x * 5 + r * 3) % mats.length)],
+        x,
+        y + 0.02 + h / 2,
+        z + 0.08,
+        lv + 0.6 + r * 0.05,
+      );
     }
   }
 }

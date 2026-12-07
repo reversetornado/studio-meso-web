@@ -42,16 +42,28 @@ export function createMaterials() {
     met: new THREE.MeshStandardMaterial({ color: '#d8ccb8', roughness: 0.35, metalness: 0.6 }),
     dark: new THREE.MeshStandardMaterial({ color: '#2b2a29', roughness: 0.6 }),
     orange: new THREE.MeshStandardMaterial({ color: '#f1582d', roughness: 0.55 }),
-    glass: new THREE.MeshPhysicalMaterial({ color: '#dfeef2', roughness: 0.05, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide }),
-    screen: new THREE.MeshStandardMaterial({ color: '#1d2a33', emissive: new THREE.Color('#7fb2d0'), emissiveIntensity: 0.35, roughness: 0.3 }),
+    glass: new THREE.MeshPhysicalMaterial({
+      color: '#dfeef2',
+      roughness: 0.05,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }),
+    screen: new THREE.MeshStandardMaterial({
+      color: '#1d2a33',
+      emissive: new THREE.Color('#7fb2d0'),
+      emissiveIntensity: 0.35,
+      roughness: 0.3,
+    }),
     sand: new THREE.MeshStandardMaterial({ color: '#c9a77c', roughness: 0.8 }),
     sage: new THREE.MeshStandardMaterial({ color: '#9aa88a', roughness: 0.8 }),
     blush: new THREE.MeshStandardMaterial({ color: '#e7b9a3', roughness: 0.8 }),
-  }
+  };
 }
 
 /* ---------- geometry helpers ---------- */
-  const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 const arc = (cx, cz, r, a0, a1, n = 10) =>
   Array.from({ length: n + 1 }, (_, i) => {
     const a = a0 + ((a1 - a0) * i) / n;
@@ -171,13 +183,16 @@ export function createModel(parent, M, { size = 9, scale = 1.9, onLand } = {}) {
   let maxLv = 1;
 
   function add(geo, mat, x, y, z, lv, o = {}) {
-    const X = x - half, Z = z - half;
+    const X = x - half,
+      Z = z - half;
     const m = new THREE.Mesh(geo, mat);
     m.castShadow = o.cast !== false && !mat.transparent;
     m.receiveShadow = true;
     const r = () => Math.random() - 0.5;
     const P = new THREE.Vector3(X, y, Z);
-    const E = P.clone().add(new THREE.Vector3(X * 0.45 + r() * 0.8, 1.0 + lv * 0.5 + Math.random() * 0.5, Z * 0.45 + r() * 0.8));
+    const E = P.clone().add(
+      new THREE.Vector3(X * 0.45 + r() * 0.8, 1.0 + lv * 0.5 + Math.random() * 0.5, Z * 0.45 + r() * 0.8),
+    );
     // dissolve direction: up and outward, like blocks lifting off
     const D = new THREE.Vector3(X * 0.3 + r() * 2, 4 + Math.random() * 6, Z * 0.3 + r() * 2);
     let lm = null;
@@ -186,7 +201,20 @@ export function createModel(parent, M, { size = 9, scale = 1.9, onLand } = {}) {
       m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 28), lm));
     }
     if (o.ry) m.rotation.y = o.ry;
-    pieces.push({ m, P, E, D, r0: new THREE.Euler(r() * 0.6, r() * 0.8, r() * 0.6), ry: o.ry || 0, rx: o.rx || 0, rz: o.rz || 0, lv, dOut: Math.random() * 0.5, lm, done: false });
+    pieces.push({
+      m,
+      P,
+      E,
+      D,
+      r0: new THREE.Euler(r() * 0.6, r() * 0.8, r() * 0.6),
+      ry: o.ry || 0,
+      rx: o.rx || 0,
+      rz: o.rz || 0,
+      lv,
+      dOut: Math.random() * 0.5,
+      lm,
+      done: false,
+    });
     maxLv = Math.max(maxLv, lv);
     inner.add(m);
     return m;
@@ -208,10 +236,17 @@ export function createModel(parent, M, { size = 9, scale = 1.9, onLand } = {}) {
       pc.m.position.lerpVectors(pc.E, pc.P, q).addScaledVector(pc.D, o);
       pc.m.position.y += (1 - g) * -2;
       const s = 1 - o;
-      pc.m.rotation.set(pc.r0.x * (1 - q) + pc.rx + o * 2, pc.r0.y * (1 - q) + pc.ry + o * 3, pc.r0.z * (1 - q) + pc.rz);
+      pc.m.rotation.set(
+        pc.r0.x * (1 - q) + pc.rx + o * 2,
+        pc.r0.y * (1 - q) + pc.ry + o * 3,
+        pc.r0.z * (1 - q) + pc.rz,
+      );
       pc.m.scale.setScalar(Math.max(g * s, 0.0001));
       if (pc.lm) pc.lm.opacity = (1 - q) * 0.85 * g + (q > 0.999 ? 0 : 0.1);
-      if (q > 0.985 && !pc.done) { pc.done = true; if (p < 0.99 && onLand) onLand(pc.lv / maxLv); }
+      if (q > 0.985 && !pc.done) {
+        pc.done = true;
+        if (p < 0.99 && onLand) onLand(pc.lv / maxLv);
+      }
       if (q < 0.9) pc.done = false;
     }
   }

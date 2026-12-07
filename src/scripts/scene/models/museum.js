@@ -38,10 +38,17 @@ export const museum = {
     addWall(curve, { t: 0.03, off: 0.11, h: (s) => (s > 0.15 && s < 0.85 ? 1.9 : 0.36), b: () => 1.1 }, M.dark, 2.4);
 
     // tree of progression: trunk, branches and pixel leaves
-    const tx = 5.4, tz = 4.6;
+    const tx = 5.4,
+      tz = 4.6;
     add(new THREE.CylinderGeometry(0.5, 0.6, 0.3, 32), M.wood, tx, 0.28, tz, 3);
     add(new THREE.CylinderGeometry(0.11, 0.2, 3.1, 12), M.brown, tx, 1.95, tz, 3.4);
-    const br = [[0.9, 1.9, 0.7], [-0.8, 2.3, 0.4], [0.3, 2.7, -0.8], [-0.4, 3.0, 0.9], [0.8, 3.1, -0.3]];
+    const br = [
+      [0.9, 1.9, 0.7],
+      [-0.8, 2.3, 0.4],
+      [0.3, 2.7, -0.8],
+      [-0.4, 3.0, 0.9],
+      [0.8, 3.1, -0.3],
+    ];
     br.forEach(([dx, y, dz], i) => {
       const len = Math.hypot(dx, dz);
       add(new THREE.CylinderGeometry(0.03, 0.06, len * 1.2, 8), M.brown, tx + dx / 2, y, tz + dz / 2, 3.8 + i * 0.1, {
@@ -50,19 +57,48 @@ export const museum = {
       });
     });
     let seed = 7;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < 70; i++) {
-      const a = rnd() * Math.PI * 2, r = 0.3 + rnd() * 1.4, y = 2.2 + rnd() * 1.4;
+      const a = rnd() * Math.PI * 2,
+        r = 0.3 + rnd() * 1.4,
+        y = 2.2 + rnd() * 1.4;
       const s = 0.12 + rnd() * 0.1;
-      add(box(s, s, s), rnd() < 0.55 ? M.orange : rnd() < 0.5 ? M.cream : M.white, tx + Math.cos(a) * r, y, tz + Math.sin(a) * r, 4.5 + rnd() * 2, {
-        ry: rnd() * 3,
-      });
+      add(
+        box(s, s, s),
+        rnd() < 0.55 ? M.orange : rnd() < 0.5 ? M.cream : M.white,
+        tx + Math.cos(a) * r,
+        y,
+        tz + Math.sin(a) * r,
+        4.5 + rnd() * 2,
+        {
+          ry: rnd() * 3,
+        },
+      );
     }
 
     // vitrines on plinths
-    [[2.2, 3.4], [2.2, 6.2], [8.4, 3.2], [8.4, 5.2]].forEach(([x, z], i) => {
+    [
+      [2.2, 3.4],
+      [2.2, 6.2],
+      [8.4, 3.2],
+      [8.4, 5.2],
+    ].forEach(([x, z], i) => {
       add(box(0.62, 1.0, 0.62), M.white, x, 0.62, z, 5 + i * 0.1, { edges: true });
-      const art = [new THREE.TorusKnotGeometry(0.1, 0.035, 60, 8), new THREE.SphereGeometry(0.14, 20, 14), new THREE.LatheGeometry([[0, 0], [0.12, 0.02], [0.08, 0.2], [0.1, 0.3], [0.05, 0.34]].map(([a, b]) => new THREE.Vector2(a, b)), 20), new THREE.OctahedronGeometry(0.15)][i];
+      const art = [
+        new THREE.TorusKnotGeometry(0.1, 0.035, 60, 8),
+        new THREE.SphereGeometry(0.14, 20, 14),
+        new THREE.LatheGeometry(
+          [
+            [0, 0],
+            [0.12, 0.02],
+            [0.08, 0.2],
+            [0.1, 0.3],
+            [0.05, 0.34],
+          ].map(([a, b]) => new THREE.Vector2(a, b)),
+          20,
+        ),
+        new THREE.OctahedronGeometry(0.15),
+      ][i];
       add(art, i % 2 ? M.orange : M.sand, x, i === 2 ? 1.14 : 1.3, z, 5.4 + i * 0.1);
       add(box(0.58, 0.6, 0.58), M.glass, x, 1.43, z, 6.4 + i * 0.05);
     });

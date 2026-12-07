@@ -93,7 +93,7 @@ h2 {
   gap: 10px;
 }
 .lbl::before {
-  content: "";
+  content: '';
   width: var(--cell);
   height: var(--cell);
   background: var(--or);
@@ -122,7 +122,7 @@ h2 {
 }
 /* crop marks at the panel corners, as on a drawing sheet */
 .panel::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 10px;
   pointer-events: none;

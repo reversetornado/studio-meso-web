@@ -415,7 +415,32 @@
         "image": "img/projects/imperial2.webp",
         "category": "Exhibitions",
         "model": "exhibitions",
-        "short": "Exhibitions"
+        "short": "Exhibitions",
+        "seo": {
+          "slug": "exhibition-stand-design-delhi",
+          "metaTitle": "Exhibition Stand Design & Fabrication in Delhi NCR | Studio MESO",
+          "description": "Award-winning exhibition stands and pavilions for IHGF, Ambiente, IFJAS, IIGF and India Expo Mart. Concept, 3D design, fabrication and install by Studio MESO, Delhi.",
+          "h1": "Exhibition stands that win the show floor.",
+          "body": [
+            "A trade fair gives you three seconds of a buyer’s attention. Studio MESO designs stands and pavilions that earn those seconds: a clear story, a strong silhouette from the aisle, and a layout that moves visitors from curiosity to conversation to order.",
+            "Our stands have won Gold and Best Display awards at IHGF Delhi Fair, Ambiente India and IFJAS, and Bronze at IIGF. We handle the full job in one team: brief, concept, 3D visuals, graphics, detailing, fabrication coordination and on-site installation at India Expo Mart and venues across India.",
+            "Whether you need a compact shell-scheme upgrade or a multi-level custom pavilion, we plan for footfall, product display, meeting space and storage, and for a stand that can be reused across shows."
+          ],
+          "faq": [
+            {
+              "q": "How early should we start designing our stand?",
+              "a": "Ideally 8 to 12 weeks before the show, so there is time for concept, approvals from the organiser and fabrication. If your show is sooner, tell us the date and we will tell you honestly what is possible."
+            },
+            {
+              "q": "Do you handle fabrication and installation?",
+              "a": "Yes. One team carries the stand from concept and 3D design through detailing, fabrication coordination, on-site installation and dismantling."
+            },
+            {
+              "q": "What does an exhibition stand cost?",
+              "a": "It depends on the area, height, materials, finishes and whether parts are reused. After a short call about your brief we share a proposal with clear options."
+            }
+          ]
+        }
       },
       {
         "title": "Museums & experiential spaces",
@@ -423,7 +448,32 @@
         "image": "img/projects/museum.webp",
         "category": "Museums",
         "model": "museums",
-        "short": "Museums"
+        "short": "Museums",
+        "seo": {
+          "slug": "museum-design-india",
+          "metaTitle": "Museum & Experience Centre Design in India | Studio MESO",
+          "description": "Museum, heritage gallery and corporate experience centre design: storytelling, exhibition design, interactives and graphics. Designers of PNB Dharohar, New Delhi.",
+          "h1": "Museums and experience centres that people remember.",
+          "body": [
+            "A museum is a story told in space. Studio MESO turns archives, objects and ideas into journeys that visitors understand and feel: a clear narrative arc, zones with their own mood, and graphics, light and interactives that make history personal.",
+            "We won a nationwide pitch to design PNB Dharohar, Punjab National Bank’s corporate and heritage museum at its Dwarka headquarters in New Delhi, with three galleries and the ‘Growing Tree’ installation. We also prepared the masterplan for the Rewari Steam Centre for the National Rail Museum and RITES.",
+            "We work with institutions, government bodies and corporates on heritage galleries, brand museums, visitor centres and experience centres, from research and content structure to design, fabrication coordination and installation."
+          ],
+          "faq": [
+            {
+              "q": "What does museum design include?",
+              "a": "Research and content structure, the visitor journey, spatial and exhibition design, graphics and wayfinding, showcases, lighting intent, interactives and media planning, and coordination through fabrication and installation."
+            },
+            {
+              "q": "Do you design corporate museums and experience centres?",
+              "a": "Yes. PNB Dharohar is a corporate heritage museum. We also design brand galleries, innovation centres and visitor centres for companies."
+            },
+            {
+              "q": "Can you work with our historians and curators?",
+              "a": "Yes. We build the narrative with your subject experts and turn their content into a journey visitors can follow."
+            }
+          ]
+        }
       },
       {
         "title": "Stores & restaurants",
@@ -431,7 +481,32 @@
         "image": "img/projects/madhulika.webp",
         "category": "Retail & F&B",
         "model": "retail",
-        "short": "Retail"
+        "short": "Retail",
+        "seo": {
+          "slug": "retail-store-restaurant-interior-design-delhi",
+          "metaTitle": "Retail Store & Restaurant Interior Design in Delhi NCR | Studio MESO",
+          "description": "Store, showroom, shop-in-shop and restaurant interiors that sell. Brand-led retail design, fixtures and graphics for Havells, Kurkure, Madhulika, Lullabuy and more.",
+          "h1": "Stores and restaurants designed to sell.",
+          "body": [
+            "Good retail design is commercial before it is pretty. Studio MESO plans stores and restaurants around how your customer walks, looks, chooses and pays: a facade that stops people, a layout that leads them, fixtures that show product at its best and a brand they remember.",
+            "We have designed retail and food spaces for brands including Havells, Kurkure, Madhulika, Lullabuy kids store in Gwalior and Ah So Yum. Every format is in scope: flagship, high-street, mall store, shop-in-shop, kiosk and restaurant.",
+            "Because we are also a branding studio, the signage, graphics and packaging of the space come from the same hand as the interior, so the whole store speaks one language. We can also turn one successful store into a rollout kit for more locations."
+          ],
+          "faq": [
+            {
+              "q": "Can you design a format we can roll out to many stores?",
+              "a": "Yes. We design the first store as a system, with fixture families, a materials palette and a graphics kit, so later stores are faster and consistent."
+            },
+            {
+              "q": "Do you also do the shop signage and graphics?",
+              "a": "Yes. Branding, signage, wayfinding and in-store graphics are designed together with the interior."
+            },
+            {
+              "q": "Do you take projects outside Delhi?",
+              "a": "Yes. We have delivered projects in Gwalior and other cities, and coordinate site work remotely with local teams."
+            }
+          ]
+        }
       },
       {
         "title": "Offices",
@@ -439,7 +514,32 @@
         "image": "img/projects/office.webp",
         "category": "Offices & homes",
         "model": "offices",
-        "short": "Workplaces"
+        "short": "Workplaces",
+        "seo": {
+          "slug": "office-interior-design-delhi",
+          "metaTitle": "Office Interior Design in Delhi NCR | Corporate & Co-working | Studio MESO",
+          "description": "Corporate offices, boutique studios and co-working spaces planned for collaboration and focus, with brand graphics built in. Office interior design by Studio MESO, Delhi.",
+          "h1": "Offices people want to come back to.",
+          "body": [
+            "An office now has to earn the commute. Studio MESO designs workplaces that balance focus and collaboration, with meeting rooms that work, places to think, and the company’s identity carried through graphics, colour and material.",
+            "From boutique studios to corporate floors and co-working formats such as Co-offiz, we start with how your teams actually work, then plan seating, meeting and social space, acoustics, light and storage around it.",
+            "Our brand and communication background means your values, history and culture show up on the walls, not just in the handbook."
+          ],
+          "faq": [
+            {
+              "q": "Do you design co-working spaces?",
+              "a": "Yes, including Co-offiz. Co-working needs flexible layouts, strong wayfinding and a brand members identify with, and we design all three together."
+            },
+            {
+              "q": "Can you work in an occupied office?",
+              "a": "Yes. We plan the work in phases to keep your team running during the changes."
+            },
+            {
+              "q": "Do you provide 3D visuals before we commit?",
+              "a": "Yes. You see the space in 3D and agree the materials before anything is built."
+            }
+          ]
+        }
       },
       {
         "title": "Residential",
@@ -447,7 +547,32 @@
         "image": "img/projects/dining.webp",
         "category": "Offices & homes",
         "model": "residential",
-        "short": "Homes"
+        "short": "Homes",
+        "seo": {
+          "slug": "home-interior-design-delhi",
+          "metaTitle": "Home Interior Design in Delhi NCR | Villas & Apartments | Studio MESO",
+          "description": "Full home interiors in Delhi NCR, from studio apartments to villas and penthouses, including material, hardware and product selection. Studio MESO, Delhi.",
+          "h1": "Homes with a story of their own.",
+          "body": [
+            "Your home should feel like you, not like a catalogue. Studio MESO designs homes from studio apartments to villas and penthouses, starting with how you live: mornings, guests, storage, light and the pieces you love.",
+            "We handle space planning, joinery, lighting, and the selection of materials, hardware and products, and coordinate the work through to handover so you are not managing ten vendors.",
+            "The same eye that shapes our museums and brand spaces brings narrative, craft and detail to every room."
+          ],
+          "faq": [
+            {
+              "q": "Do you do full home interiors or single rooms?",
+              "a": "Mostly full homes and major renovations, where planning, joinery, lighting and materials can work together. Tell us about your project and we will advise honestly."
+            },
+            {
+              "q": "Do you help choose materials and products?",
+              "a": "Yes. Material, hardware and product selection is part of our residential service."
+            },
+            {
+              "q": "Where do you work?",
+              "a": "We are based in Preet Vihar, Delhi, and work across Delhi NCR and other cities."
+            }
+          ]
+        }
       },
       {
         "title": "Branding & communication strategy",
@@ -455,7 +580,32 @@
         "image": "img/projects/sweets.webp",
         "category": "Branding",
         "model": "branding",
-        "short": "Branding"
+        "short": "Branding",
+        "seo": {
+          "slug": "branding-communication-design-agency-delhi",
+          "metaTitle": "Branding & Communication Design Agency in Delhi | Studio MESO",
+          "description": "Brand identity, communication strategy, graphics, signage, wayfinding and websites, designed to work in space and on screen. Studio MESO, Delhi.",
+          "h1": "Brands that hold together, from logo to lobby.",
+          "body": [
+            "Studio MESO is a spatial and communication design studio, so we design identities that work in three dimensions: on a stand, a shopfront, a museum wall and a phone screen.",
+            "We build brand identities, communication strategy, graphics, signage and wayfinding systems, packaging and websites, rooted in your mission, vision and philosophy, with a story that carries across every touchpoint.",
+            "Because the same team designs your spaces, your brand looks and feels the same in a trade fair pavilion as on your website. This website is an example of our work."
+          ],
+          "faq": [
+            {
+              "q": "Can you rebrand an existing business?",
+              "a": "Yes. We start with what customers already recognise, keep what works and build a clearer, more distinctive system around it."
+            },
+            {
+              "q": "Do you design websites?",
+              "a": "Yes, as part of brand activation. This site is our own example."
+            },
+            {
+              "q": "Can the brand be applied to our store or stand?",
+              "a": "Yes. That is our strength: identity, graphics and space designed together."
+            }
+          ]
+        }
       }
     ]
   },

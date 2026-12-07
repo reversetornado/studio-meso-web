@@ -118,21 +118,26 @@ async function live(text) {
 function poll() {
   clearTimeout(pollT);
   if (!endpoint || !convo) return;
-  pollT = setTimeout(async () => {
-    try {
-      const r = await fetch(`${endpoint}/v1/chat/${encodeURIComponent(convo)}/updates?after=${encodeURIComponent(cursor || '')}`);
-      if (r.ok) {
-        const d = await r.json();
-        for (const m of d.messages || []) {
-          say(m.text, 'bot', { staff: m.role === 'staff' });
-          if (m.role === 'staff') blip(880, 0.6, 0.05);
+  pollT = setTimeout(
+    async () => {
+      try {
+        const r = await fetch(
+          `${endpoint}/v1/chat/${encodeURIComponent(convo)}/updates?after=${encodeURIComponent(cursor || '')}`,
+        );
+        if (r.ok) {
+          const d = await r.json();
+          for (const m of d.messages || []) {
+            say(m.text, 'bot', { staff: m.role === 'staff' });
+            if (m.role === 'staff') blip(880, 0.6, 0.05);
+          }
+          cursor = d.cursor ?? cursor;
+          save();
         }
-        cursor = d.cursor ?? cursor;
-        save();
-      }
-    } catch {}
-    if (!$('#sheet').hidden || document.visibilityState === 'visible') poll();
-  }, document.hidden ? 20000 : 5000);
+      } catch {}
+      if (!$('#sheet').hidden || document.visibilityState === 'visible') poll();
+    },
+    document.hidden ? 20000 : 5000,
+  );
 }
 
 function send(text) {

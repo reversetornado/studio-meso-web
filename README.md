@@ -26,6 +26,9 @@ To deploy, upload the contents of `dist/` to any static host, such as Netlify, V
 | Add or remove a team member        | Put the cut-out PNG/WebP in `public/img/team/`, then edit `team.members`                     |
 | Change phone, email or socials     | `contact` and `social` in `content/site.json` (also updates Google structured data)          |
 | Turn on photo uploads to a server  | Set `contact.uploadEndpoint` (see `docs/ARCHITECTURE.md`)                                    |
+| Turn on the AI chat + WhatsApp     | Deploy `backend/` (see `backend/README.md`), then set `contact.chatEndpoint`                 |
+| Add a place to the globe           | `locations.places` (see `docs/CONTENT-GUIDE.md`)                                             |
+| Edit a service landing page        | `services.items[].seo` in `content/site.json`                                                |
 | Change colours or fonts            | `src/styles/tokens.css`                                                                      |
 
 The full guide is in [`docs/CONTENT-GUIDE.md`](docs/CONTENT-GUIDE.md). The structure and conventions are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
@@ -41,6 +44,8 @@ src/scripts/             browser ES modules: core/, features/, scene/ (three.js)
 public/                  copied as-is: img/, vendor/
 scripts/build.mjs        build + dev server; scripts/validate.mjs content checks
 assets-src/              original source images that are not shipped
+backend/                 Cloudflare Worker: AI chat, leads, photos, WhatsApp alerts
+scripts/gen-globe.mjs    regenerates public/data/land.json (globe land points)
 docs/                    architecture and content guides
 dist/                    build output (git-ignored)
 ```

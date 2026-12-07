@@ -14,15 +14,18 @@ export const office = {
 
     // feature wall: the maze mark in blocks
     add(box(5.2, 3.2, 0.16), M.cream, 3.0, 1.72, 0.4, 1, { edges: true });
-    GLYPH.forEach((row, r) => [...row].forEach((ch, c) => {
-      if (ch !== '#') return;
-      add(box(0.26, 0.26, 0.08), M.orange, 1.6 + c * 0.3, 3.0 - r * 0.3, 0.52, 2 + (r + c) * 0.04);
-    }));
+    GLYPH.forEach((row, r) =>
+      [...row].forEach((ch, c) => {
+        if (ch !== '#') return;
+        add(box(0.26, 0.26, 0.08), M.orange, 1.6 + c * 0.3, 3.0 - r * 0.3, 0.52, 2 + (r + c) * 0.04);
+      }),
+    );
 
     // bench desks: two rows of three
     for (let row = 0; row < 2; row++) {
       for (let i = 0; i < 3; i++) {
-        const x = 1.6 + i * 1.75, z = 3.6 + row * 1.9;
+        const x = 1.6 + i * 1.75,
+          z = 3.6 + row * 1.9;
         add(box(1.6, 0.04, 0.8), M.white, x, 0.74, z, 3 + row * 0.3, { edges: true });
         add(box(0.05, 0.72, 0.7), M.met, x - 0.75, 0.38, z, 2.9 + row * 0.3);
         add(box(0.05, 0.72, 0.7), M.met, x + 0.75, 0.38, z, 2.9 + row * 0.3);
@@ -33,8 +36,13 @@ export const office = {
     }
 
     // glass meeting room
-    const mx = 8.0, mz = 2.6;
-    [[mx, mz - 1.6, 3.2, 'x'], [mx, mz + 1.6, 3.2, 'x'], [mx - 1.6, mz, 3.2, 'z']].forEach(([x, z, l, ax], i) => {
+    const mx = 8.0,
+      mz = 2.6;
+    [
+      [mx, mz - 1.6, 3.2, 'x'],
+      [mx, mz + 1.6, 3.2, 'x'],
+      [mx - 1.6, mz, 3.2, 'z'],
+    ].forEach(([x, z, l, ax], i) => {
       add(ax === 'x' ? box(l, 2.8, 0.03) : box(0.03, 2.8, l), M.glass, x, 1.54, z, 4.5 + i * 0.1);
       add(ax === 'x' ? box(l, 0.06, 0.06) : box(0.06, 0.06, l), M.dark, x, 2.95, z, 4.6 + i * 0.1);
     });
