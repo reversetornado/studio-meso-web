@@ -104,7 +104,40 @@ async function send() {
   msg.textContent = `Your mail app is opening with ${contact.email} filled in. Attach the photos you picked, then send.`;
 }
 
+/* ---------- studio clock (India time) beside the chat button ---------- */
+const IST = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata',
+  weekday: 'short',
+  hour: 'numeric',
+  minute: '2-digit',
+  hour12: true,
+});
+const IST24 = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', hour12: false });
+function studioClock() {
+  const pill = $('#fabTime'),
+    line = $('#sheetTime');
+  if (!pill) return;
+  const tick = () => {
+    const now = new Date();
+    const parts = Object.fromEntries(IST.formatToParts(now).map((p) => [p.type, p.value]));
+    const h = +IST24.format(now);
+    const time = `${parts.hour}:${parts.minute} ${(parts.dayPeriod || '').toUpperCase()}`;
+    // studio hours: Mon to Sat, 9 am to 6 pm India time
+    const open = parts.weekday !== 'Sun' && h >= 9 && h < 18;
+    pill.classList.toggle('open', open);
+    pill.querySelector('span').textContent = `${time} IST`;
+    pill.querySelector('b').textContent = open ? 'Studio open' : 'Studio closed';
+    if (line)
+      line.textContent = open
+        ? `It's ${time} in Delhi. We're in the studio and usually reply within the hour.`
+        : `It's ${time} in Delhi. The studio opens at 9 am (Mon to Sat). Leave a message and we'll reply first thing.`;
+  };
+  tick();
+  setInterval(tick, 30000);
+}
+
 export function initQuickContact() {
+  studioClock();
   $('#fab').addEventListener('click', open);
   $('#scrim').addEventListener('click', close);
   $('#sheet').addEventListener('click', (e) => {

@@ -230,29 +230,27 @@ export function createModel(parent, M, { size = 9, scale = 1.9, onLand } = {}) {
     return add(g, mat, cx, 0, cz, lv);
   }
 
-  const tv = new THREE.Vector3();
   /**
    * p: assemble 0..1, out: dissolve 0..1, fade: overall scale-in 0..1.
-   * morph 0..1 sends every piece to a world point given by target(i, v) and
-   * shrinks it away on arrival (the world turns them into the MESO mark).
+   * morph 0..1 breaks every piece down in place; the world turns each one
+   * into cubes that fly into the MESO mark (see world.js).
    */
-  function update(p, out = 0, fade = 1, morph = 0, target = null) {
+  function update(p, out = 0, fade = 1, morph = 0) {
     root.visible = fade > 0.001 && p > 0 && out < 1 && morph < 1;
     if (morph >= 1) for (const pc of pieces) pc.mq = 1;
     if (!root.visible) return;
     const g = sm(cl(fade));
-    if (morph > 0) inner.updateMatrixWorld();
     for (let i = 0; i < pieces.length; i++) {
       const pc = pieces[i];
-      pc.mq = morph > 0 ? eio(cl((morph - pc.mOff) / 0.55)) : 0;
-      if (pc.mq > 0 && target) {
-        target(i, tv);
-        inner.worldToLocal(tv);
-        // arc up and over on the way, like a block being lifted into place
-        pc.m.position.lerpVectors(pc.P, tv, pc.mq);
-        pc.m.position.y += Math.sin(pc.mq * Math.PI) * 1.6;
-        pc.m.rotation.set(pc.rx + pc.mq * 2.2, pc.ry + pc.mq * 3.1, pc.rz);
-        pc.m.scale.setScalar(Math.max(1 - sm(cl((pc.mq - 0.45) / 0.5)), 0.0001));
+      pc.mq = morph > 0 ? cl((morph - pc.mOff) / 0.55) : 0;
+      if (pc.mq > 0) {
+        // the piece breaks down where it stands: it lifts a touch, turns, and
+        // shrinks away while its cubes (drawn by the world) burst out of it
+        const k = sm(cl(pc.mq / 0.3));
+        pc.m.position.copy(pc.P);
+        pc.m.position.y += k * 0.25;
+        pc.m.rotation.set(pc.rx + k * 0.3, pc.ry + k * 0.5, pc.rz);
+        pc.m.scale.setScalar(Math.max(1 - k, 0.0001));
         continue;
       }
       const q = eio(cl((p - (pc.lv / maxLv) * 0.7) / 0.3));
@@ -276,5 +274,13 @@ export function createModel(parent, M, { size = 9, scale = 1.9, onLand } = {}) {
   const k = { THREE, M, add, addWall, box, arc, wave, wall, root, size };
   /** morph progress of piece i (0..1), for whatever it turns into */
   const mq = (i) => pieces[i]?.mq || 0;
-  return { k, root, update, mq, count: () => pieces.length };
+  /** world position of piece i's centre (where its cubes are born) */
+  const wpos = (i, v) => {
+    const pc = pieces[i];
+    pc.m.geometry.boundingBox || pc.m.geometry.computeBoundingBox();
+    pc.m.geometry.boundingBox.getCenter(v);
+    v.applyEuler(new THREE.Euler(pc.rx, pc.ry, pc.rz)).add(pc.P);
+    return inner.localToWorld(v);
+  };
+  return { k, root, update, mq, wpos, count: () => pieces.length };
 }

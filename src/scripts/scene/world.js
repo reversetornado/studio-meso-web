@@ -94,11 +94,13 @@ export function createWorld(scene, { clack, use = ['exhibitions'] }) {
           );
     }),
   );
-  const blockMat = new THREE.MeshStandardMaterial({
-    color: '#f1582d',
-    roughness: 0.5,
+  // matte brand orange, kept out of tone mapping so it reads as the logo's
+  // own #f1582d instead of a washed-out, glossy version of it
+  const blockMat = new THREE.MeshLambertMaterial({
+    color: '#8a2e12',
     emissive: new THREE.Color('#f1582d'),
-    emissiveIntensity: 0.12,
+    emissiveIntensity: 0.72,
+    toneMapped: false,
   });
   const blocks = new THREE.InstancedMesh(
     new THREE.BoxGeometry((CELL / SUB) * 0.9, (ch / SUB) * 0.9, (CELL / SUB) * 0.9),
@@ -111,10 +113,31 @@ export function createWorld(scene, { clack, use = ['exhibitions'] }) {
   const MARK_Y = isMobile ? 2.2 : 1.2;
   const ex = models.exhibitions;
   const nP = ex ? ex.count() : 0;
-  // piece i lands on block (i mod n); a block grows from the first piece that lands on it
-  const src = spots.map((_, j) => (nP ? j % nP : 0));
-  const dummy = new THREE.Object3D();
-  const markTarget = (i, v) => v.copy(spots[i % spots.length]).applyMatrix4(mark.matrixWorld);
+  // Every piece turns into cubes: block j is born inside piece src[j], at
+  // born[j] (world), then flies up into its spot. Low pieces fill the low
+  // rows, so the mark rebuilds bottom-up like the pavilion did.
+  let src = null,
+    born = null;
+  const jit = spots.map(() => [Math.random(), Math.random(), Math.random()]);
+  function bind() {
+    const v = new THREE.Vector3();
+    const order = [...Array(nP).keys()]
+      .map((i) => [i, ex.wpos(i, v).y + v.x * 0.02])
+      .sort((a, b) => a[1] - b[1])
+      .map((x) => x[0]);
+    const sOrder = spots.map((_, j) => j).sort((a, b) => spots[a].y - spots[b].y || spots[a].x - spots[b].x);
+    src = new Array(spots.length);
+    born = spots.map(() => new THREE.Vector3());
+    sOrder.forEach((j, k) => {
+      src[j] = order[Math.floor((k * nP) / spots.length) % nP];
+      ex.wpos(src[j], born[j]);
+      born[j].x += (jit[j][0] - 0.5) * 0.9;
+      born[j].y += (jit[j][1] - 0.5) * 0.6;
+      born[j].z += (jit[j][2] - 0.5) * 0.9;
+    });
+  }
+  const dummy = new THREE.Object3D(),
+    lv = new THREE.Vector3();
   let lastMorph = -1;
   function placeMark(morph, camera) {
     mark.visible = morph > 0;
@@ -123,18 +146,23 @@ export function createWorld(scene, { clack, use = ['exhibitions'] }) {
     if (camera) mark.quaternion.copy(camera.quaternion);
     mark.updateMatrixWorld();
   }
-  /** grow each block from its piece's progress (runs after the pieces moved) */
+  /** cubes: burst out of their piece, then arc up into the mark */
   function updateMark(morph) {
-    if (!mark.visible || morph === lastMorph) return;
+    if (!mark.visible || !ex || (morph >= 1 && lastMorph >= 1)) return;
+    if (!src) bind();
     lastMorph = morph;
     for (let j = 0; j < spots.length; j++) {
-      const q = ex ? ex.mq(src[j]) : morph;
-      // late blocks (no piece of their own) trail the overall morph a little
-      const s = eio(cl(((j < nP ? q : morph * 0.94) - 0.55) / 0.45));
-      dummy.position.copy(spots[j]);
-      dummy.position.z = (1 - s) * 1.2;
-      dummy.rotation.set((1 - s) * 1.4, (1 - s) * -1.1, 0);
-      dummy.scale.setScalar(Math.max(s, 0.0001));
+      const q = cl(ex.mq(src[j]) * 1.1 - jit[j][0] * 0.1);
+      const grow = sm(cl(q / 0.28)),
+        fly = eio(cl((q - 0.22) / 0.78));
+      lv.copy(born[j]);
+      mark.worldToLocal(lv);
+      dummy.position.lerpVectors(lv, spots[j], fly);
+      dummy.position.z += Math.sin(fly * Math.PI) * (2 + jit[j][1] * 2);
+      dummy.position.y += Math.sin(fly * Math.PI) * jit[j][2] * 1.5;
+      const r = 1 - fly;
+      dummy.rotation.set(r * (2 + jit[j][0] * 3), r * (1.5 + jit[j][2] * 3), r * jit[j][1] * 2);
+      dummy.scale.setScalar(Math.max(grow * (1 + r * 0.25), 0.0001));
       dummy.updateMatrix();
       blocks.setMatrixAt(j, dummy.matrix);
     }
@@ -152,11 +180,10 @@ export function createWorld(scene, { clack, use = ['exhibitions'] }) {
     placeMark(morph, camera);
     for (const [id, m] of Object.entries(models)) {
       const s = T.models[id] || { p: 0, out: 0 };
-      m.update(s.p, s.out, s.fade ?? g, id === 'exhibitions' ? morph : 0, markTarget);
+      m.update(s.p, s.out, s.fade ?? g, id === 'exhibitions' ? morph : 0);
     }
     updateMark(morph);
     grid.material.opacity = 0.3 * g * (1 - T.Lt * 0.8) * (1 - morph);
-    blockMat.emissiveIntensity = 0.12 + T.Lt * 0.35;
     M.glow.emissiveIntensity = 0.5 + T.Lt * 2.6;
     M.fabric.emissiveIntensity = 0.18 + T.Lt * 1.1;
     M.screen.emissiveIntensity = 0.35 + T.Lt * 0.8;

@@ -87,8 +87,10 @@ export async function createLogo(scene) {
   // standard (not physical) material: thousands of instances, so keep it cheap
   const mat = new THREE.MeshStandardMaterial({
     color: '#ffffff',
-    metalness: 0.15,
-    roughness: 0.3,
+    metalness: 0,
+    roughness: 0.62,
+    // the brand orange stays the brand orange (tone mapping dulls it)
+    toneMapped: false,
   });
   const cubes = new THREE.InstancedMesh(new THREE.BoxGeometry(CS, CS, CS), mat, N);
   cubes.castShadow = !lite;
@@ -263,15 +265,15 @@ export async function createLogo(scene) {
     cubes.instanceMatrix.needsUpdate = true;
     pointer.speed *= 0.9;
 
-    glowMat.opacity = intro * (1 - burst) * (light ? 0.4 : 0.55 + 0.25 * Math.sin(t * 0.4));
+    glowMat.opacity = intro * (1 - burst) * (light ? 0.22 : 0.32 + 0.12 * Math.sin(t * 0.4));
     glow.position.x = lerp(glow.position.x, mouse.x * -3, 0.03);
     glow.position.y = lerp(glow.position.y, mouse.y * -2, 0.03);
 
     const ox = hasMouse ? hitPt.x : Math.sin(t * 0.35) * 4.5,
-      oy = hasMouse ? hitPt.y - 4 : Math.cos(t * 0.5) * 1.6;
+      oy = hasMouse ? hitPt.y - 4 : -3.4 + Math.cos(t * 0.5) * 0.5; // idle: drifts under the mark, never over it
     orbPos.lerp(orbTarget.set(ox, oy, 3.2), 0.06);
     orb.position.copy(orbPos);
-    const os = (isMobile ? 0.42 : 0.82) * intro * (1 - sm(cl(burst * 2.2)));
+    const os = (isMobile ? 0.36 : 0.62) * intro * (1 - sm(cl(burst * 2.2)));
     orb.scale.setScalar(Math.max(os, 0.0001));
     orb.visible = os > 0.01;
     if (orb.visible) {

@@ -20,6 +20,7 @@ import { initGlobe } from './features/globe.js';
 import { initChat } from './features/chat.js';
 import { initQuickContact } from './features/quick-contact.js';
 import { initPlay } from './features/play.js';
+import { initMarkLoop } from './features/mark-loop.js';
 import { createStage } from './scene/stage.js';
 import { createLogo } from './scene/logo.js';
 import { createWorld } from './scene/world.js';
@@ -31,6 +32,7 @@ const progress = (p) => (loader.style.width = p + '%');
 progress(20);
 
 /* ---------- page features (work without WebGL) ---------- */
+initMarkLoop();
 initAudioUI();
 initTheme();
 initSections();

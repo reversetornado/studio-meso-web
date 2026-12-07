@@ -13,6 +13,23 @@
   opacity: 0;
   visibility: hidden;
 }
+.gate-mark {
+  display: block;
+  width: 132px;
+  height: 132px;
+  margin-bottom: -10px;
+}
+.gate-name {
+  margin: 0;
+  font: 300 13px var(--sans);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--ink2);
+}
+.gate-name b {
+  font-weight: 500;
+  color: var(--ink);
+}
 .gate-box {
   max-width: calc(100vw - 32px);
   display: grid;

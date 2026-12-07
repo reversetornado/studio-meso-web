@@ -41,7 +41,8 @@ const lbl = (n, text, cls = '') =>
 export const gate = (c) => `
 <div id="gate" class="gate">
   <div class="gate-box glass">
-    ${logo('gate-logo')}
+    <canvas class="gate-mark" data-mark-loop aria-hidden="true"></canvas>
+    <p class="gate-name">Studio <b>MESO.</b></p>
     <div class="gate-bar"><i id="gbar"></i></div>
     <div class="gate-btns">
       <button class="btn btn-primary" id="enterS" type="button">Enter with sound</button>
@@ -406,13 +407,14 @@ export const quick = (c) => {
   return `
 <button class="fab" id="fab" type="button" aria-haspopup="dialog" aria-controls="sheet" aria-label="${esc(q.fabLabel)}">
   <span class="fab-ring" aria-hidden="true"></span>
-  <img src="img/brand/glyph.png" alt="" width="183" height="181">
+  <canvas class="fab-mark" data-mark-loop aria-hidden="true"></canvas>
   <span class="fab-hint" aria-hidden="true">${esc(q.hint)}</span>
 </button>
+<div class="fab-time" id="fabTime" aria-hidden="true"><i></i><span></span><b></b></div>
 <div class="sheet-scrim" id="scrim" hidden></div>
 <div class="sheet glass" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT" hidden>
   <div class="sheet-grab" aria-hidden="true"></div>
-  <div class="sheet-head"><div><h3 id="sheetT">${esc(q.title)}</h3><p>${esc(q.text)}</p></div><button class="btn btn-icon" type="button" data-close aria-label="Close">${icon('close')}</button></div>
+  <div class="sheet-head"><div><h3 id="sheetT">${esc(q.title)}</h3><p>${esc(q.text)}</p><p class="sheet-time" id="sheetTime"></p></div><button class="btn btn-icon" type="button" data-close aria-label="Close">${icon('close')}</button></div>
   <div class="qa">
     <a class="qa-i" href="tel:${esc(k.phone)}">${icon('phone')}<b>Call</b></a>
     <a class="qa-i" href="https://wa.me/${esc(k.whatsapp)}" target="_blank" rel="noopener">${icon('whatsapp')}<b>WhatsApp</b></a>
