@@ -86,6 +86,7 @@ export function updateOverlays(T) {
   const capO = (cl(bp * 12) * (1 - sm(cl((bp - 0.6) / 0.04)))).toFixed(3);
   put('#cap', 'opacity', capO);
   put('#steps', 'opacity', capO);
+  put('#phead', 'opacity', capO);
   put('#pct', 'opacity', capO);
   put('#btop', 'opacity', (cl(tr * 3) * (1 - cl(bp * 14))).toFixed(3));
   const pc = Math.round(a * 100);
@@ -98,7 +99,7 @@ export function updateOverlays(T) {
     stage = st;
     $('#cst').textContent = `Stage ${st + 1} of ${stages.length}`;
     swap($('#cbody'), stages[st].title, stages[st].text);
-    $$('#steps li').forEach((s, i) => s.classList.toggle('on', i === st));
+    $$('#steps li:not(.steps-h)').forEach((s, i) => s.classList.toggle('on', i === st));
     blip(STAGE_NOTES[st % 4], 1.2, 0.05, 'triangle');
   }
 

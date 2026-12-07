@@ -149,6 +149,75 @@
   color: var(--mute);
   transition: color 0.4s;
 }
+/* section heading while the pavilion builds: says what the stages are */
+.phead {
+  position: absolute;
+  left: var(--edge);
+  top: clamp(92px, 13vh, 130px);
+  width: min(440px, calc(100% - 40px));
+  opacity: 0;
+  pointer-events: none;
+  text-shadow:
+    0 0 18px var(--bg),
+    0 0 36px var(--bg);
+}
+.phead .lbl {
+  margin-bottom: 12px;
+}
+.phead h2 {
+  margin: 0 0 10px;
+  font-size: clamp(26px, 3vw, 40px);
+  line-height: 1.08;
+}
+.phead > p:last-child {
+  margin: 0;
+  color: var(--ink2);
+  font-size: 14px;
+  line-height: 1.55;
+  max-width: 38ch;
+}
+.steps li.steps-h {
+  font: 500 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--mute);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.steps li span {
+  font: 500 11px var(--mono);
+  color: var(--mute);
+  margin-right: auto;
+  padding-right: 14px;
+}
+.steps li.on span {
+  color: var(--or);
+}
+@media (max-width: 700px) {
+  .phead {
+    top: 84px;
+    right: 96px;
+    left: 20px;
+    width: auto;
+  }
+  .phead h2 {
+    font-size: 24px;
+  }
+  .phead > p:last-child {
+    font-size: 13px;
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .phead > p:last-child {
+    display: none;
+  }
+  .phead {
+    top: 64px;
+  }
+  .phead h2 {
+    font-size: 20px;
+  }
+}
 .steps li i {
   width: 22px;
   height: 2px;

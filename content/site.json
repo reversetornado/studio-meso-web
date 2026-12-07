@@ -113,6 +113,10 @@
     "tagline": "Crafting <em>iconic spaces</em><br>with purpose."
   },
   "process": {
+    "label": "How we work",
+    "title": "From first meeting to <em>final install.</em>",
+    "text": "Four stages, one team. Scroll and watch a real Studio MESO pavilion come together, step by step.",
+    "stepsLabel": "The process",
     "stages": [
       {
         "title": "Meet & agree",

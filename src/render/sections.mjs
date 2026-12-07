@@ -79,8 +79,9 @@ export const build = (c) => {
 <section id="build" class="build" aria-label="How we work">
   <div class="stick">
     <div class="build-top" id="btop">Scroll to assemble</div>
+    <header class="phead" id="phead"><p class="lbl">${esc(p.label)}</p><h2>${rich(p.title)}</h2><p>${esc(p.text)}</p></header>
     <div class="cap glass" id="cap"><small id="cst">Stage 1 of ${p.stages.length}</small><div id="cbody"><h3>${esc(p.stages[0].title)}</h3><p>${esc(p.stages[0].text)}</p></div></div>
-    <ol class="steps glass" id="steps">${map(p.stages, (s) => `<li>${esc(s.title)}<i></i></li>`)}</ol>
+    <ol class="steps glass" id="steps"><li class="steps-h" aria-hidden="true">${esc(p.stepsLabel)}</li>${map(p.stages, (s, i) => `<li><span>0${i + 1}</span>${esc(s.title)}<i></i></li>`)}</ol>
     <div class="pct" id="pct" aria-hidden="true">0<sup>%</sup></div>
     <div class="close" id="close">
       <div class="close-l glass"><p class="lbl">${esc(p.closing.label)}</p><h3>${rich(p.closing.title)}</h3><p>${esc(p.closing.text)}</p></div>
