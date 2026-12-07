@@ -46,7 +46,18 @@ document.documentElement.classList.toggle('lite', lite); // CSS drops costly eff
 
 /* ---------- smooth scroll ---------- */
 if (!reducedMotion && window.Lenis) {
-  set('lenis', new window.Lenis({ lerp: 0.055, smoothWheel: true, wheelMultiplier: 0.7, touchMultiplier: 1.2 }));
+  set(
+    'lenis',
+    new window.Lenis({
+      lerp: 0.055,
+      smoothWheel: true,
+      wheelMultiplier: 0.7,
+      touchMultiplier: 1.2,
+      // overlay pages, the contact sheet and side-scrolling rows scroll on their
+      // own: Lenis must let wheel and touch through to them (also while stopped)
+      prevent: (el) => el.matches('.page, .sheet, .chat-log, .ins-row, .d-thumbs, [data-lenis-prevent]'),
+    }),
+  );
   state.lenis.stop();
 }
 
@@ -178,7 +189,7 @@ function frame(now) {
     light: state.light,
     pointer,
   });
-  world.update(T, { light: state.light, sun: stage.sun });
+  world.update(T, { light: state.light, sun: stage.sun, camera: stage.camera });
   // the shadow map only changes when blocks move (scroll) or the logo intro runs
   if (y !== shadowY || intro < 1) {
     shadowY = y;

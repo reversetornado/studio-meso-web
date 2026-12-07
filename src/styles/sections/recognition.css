@@ -12,7 +12,7 @@
 .landmarks h3 {
   margin: 8px 0;
   font-size: clamp(18px, 1.8vw, 22px);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.005em;
 }
 .landmarks p {
   margin: 0;
@@ -35,7 +35,7 @@
   font-size: 14px;
 }
 .awards b {
-  font-weight: 600;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   gap: 8px;

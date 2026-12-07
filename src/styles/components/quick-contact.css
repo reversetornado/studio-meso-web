@@ -145,6 +145,7 @@ body.sheet-open .fab {
   min-height: 72px;
   overflow: auto;
   scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink) 22%, transparent) transparent;
   transition: max-height 0.4s var(--ease);
   padding: 14px 14px 6px;
   display: flex;
@@ -185,7 +186,7 @@ body.sheet-open .fab {
 }
 .msg a {
   color: inherit;
-  font-weight: 600;
+  font-weight: 500;
 }
 .msg .btn {
   margin-top: 8px;
@@ -340,7 +341,7 @@ body.sheet-open .fab {
 .sheet-head h3 {
   margin: 0 0 4px;
   font-size: 19px;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.005em;
 }
 .sheet-head p {
   margin: 0;
@@ -381,7 +382,7 @@ body.sheet-open .fab {
 }
 .qa-i b {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .qa-i span {
   font-size: 11px;
@@ -537,4 +538,16 @@ body.sheet-open .fab {
   .fab-hint {
     display: none;
   }
+}
+
+/* chat scrollbar: a thin themed rail instead of the system bar */
+.chat-log::-webkit-scrollbar {
+  width: 6px;
+}
+.chat-log::-webkit-scrollbar-track {
+  background: transparent;
+}
+.chat-log::-webkit-scrollbar-thumb {
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
 }

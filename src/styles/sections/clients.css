@@ -40,9 +40,9 @@
 }
 .tile-f span {
   font-size: clamp(11px, 1.2vw, 16px);
-  font-weight: 700;
+  font-weight: 400;
   font-variation-settings: var(--wide);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.005em;
   line-height: 1.1;
 }
 .tile-b {

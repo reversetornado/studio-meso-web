@@ -7,9 +7,9 @@
   --radius-md: 10px;
   --radius-sm: 6px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --sans: 'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sans: 'Jost', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --wide: 'wdth' 125; /* expanded cut of Archivo for headings */
+  --wide: normal; /* Jost: geometric, light; headings use weight 300 */
   --cell: 8px; /* one block of the MESO grid */
   --brand: #f1582d;
 

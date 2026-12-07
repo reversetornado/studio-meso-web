@@ -25,7 +25,11 @@
   font-size: 14px;
 }
 .ring-stage {
-  position: relative;
+  /* the arc fills the whole sticky screen; heading and footer sit on top */
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
   perspective: 1600px;
   perspective-origin: 50% 45%;
   overflow: visible;
@@ -33,14 +37,14 @@
 .ring {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: 51%;
   width: 0;
   height: 0;
   transform-style: preserve-3d;
   will-change: transform;
 }
 .slide {
-  --h: min(54vh, 500px);
+  --h: min(56vh, 680px);
   position: absolute;
   left: 0;
   top: 0;
@@ -128,7 +132,7 @@
 .now b {
   font-size: 18px;
   font-variation-settings: var(--wide);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.005em;
 }
 .now span:last-child {
   font-size: 13px;
@@ -151,7 +155,7 @@
 @media (max-width: 900px) {
   .ring {
     left: 50%;
-    top: 50%;
+    top: 52%;
   }
   .wdisc {
     display: none;
@@ -173,7 +177,7 @@
 }
 @media (max-width: 700px) {
   .slide {
-    --h: 42vh;
+    --h: 50vh;
     width: min(calc(var(--h) * min(var(--r), 1.4)), 78vw);
   }
   .now {
@@ -210,7 +214,7 @@
   display: flex;
   align-items: flex-start;
   overflow: hidden;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.005em;
 }
 /* the line under the photos: one per project, then a closing line */
 .wquote {
@@ -219,9 +223,9 @@
   text-align: center;
   text-wrap: balance;
   font-size: clamp(15px, 1.45vw, 22px);
-  font-weight: 650;
+  font-weight: 400;
   font-variation-settings: var(--wide);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.005em;
   line-height: 1.25;
   color: var(--ink);
 }
@@ -257,7 +261,7 @@
   gap: 10px;
   align-items: baseline;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   font-variation-settings: var(--wide);
   color: var(--mute);
   transition:
@@ -277,9 +281,9 @@
   bottom: clamp(70px, 13vh, 130px);
   margin: 0;
   font-size: clamp(56px, 9vw, 150px);
-  font-weight: 800;
+  font-weight: 400;
   font-variation-settings: var(--wide);
-  letter-spacing: -0.05em;
+  letter-spacing: -0.01em;
   line-height: 0.9;
   color: transparent;
   -webkit-text-stroke: 1px var(--line);
@@ -319,13 +323,13 @@
     font-size: 22px;
   }
   .ring {
-    top: 52%;
+    top: 51%;
   }
   .slide {
-    --h: 50vh;
+    --h: 42vh;
   }
   .wquote {
-    font-size: 14px;
+    display: none;
   }
 }
 /* short screens (landscape tablets, small laptops): keep everything in view */
@@ -337,7 +341,7 @@
     margin-bottom: 0;
   }
   .slide {
-    --h: min(40vh, 360px);
+    --h: min(50vh, 480px);
   }
   .dword {
     font-size: clamp(48px, 15vh, 120px);
@@ -352,4 +356,19 @@
   background: #000;
   opacity: var(--dim, 0);
   pointer-events: none;
+}
+
+.work-head,
+.work-foot,
+.wdisc {
+  position: relative;
+  z-index: 2;
+}
+/* the photos float behind; the caption row always sits at the bottom */
+.work-foot {
+  align-self: end;
+  align-content: end;
+}
+.slide {
+  pointer-events: auto;
 }

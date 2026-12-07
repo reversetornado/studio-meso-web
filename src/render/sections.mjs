@@ -210,18 +210,28 @@ export const recognition = (c) => {
 </section>`;
 };
 
+/**
+ * "Six disciplines. One studio." The six discipline names flash through one
+ * slot, then settle into "One studio." while six MESO blocks slide together
+ * into one. Screen readers get the plain title.
+ */
+const oneStudio = (s) => {
+  const [lead, last] = plain(s.title).split(/(?<=\.)\s+/);
+  return `<h2 class="one" data-rv><span class="sr">${esc(plain(s.title))}</span><span aria-hidden="true">${esc(lead)} <span class="one-slot">${map(s.items, (it, i) => `<i style="--i:${i}">${esc(it.short)}</i>`)}<em style="--i:${s.items.length}">${esc(last || '')}</em></span></span><span class="one-blocks" aria-hidden="true">${map(s.items, (it, i) => `<b style="--i:${i}"></b>`)}</span></h2>`;
+};
+
 export const services = (c) => {
   const s = c.services;
   return `
 <section id="services" class="band">
   <div class="wrap panel glass" data-rv>
-    <div class="sec-head"><div>${lbl(5, s.label)}<h2>${rich(s.title)}</h2></div><p data-rv>${esc(s.text)}</p></div>
+    <div class="sec-head"><div>${lbl(5, s.label)}${oneStudio(s)}</div><p data-rv>${esc(s.text)}</p></div>
     <div class="rows" id="rows">${map(
       s.items,
       (it, i) => `
       <div class="row${i === 0 ? ' open' : ''}" data-rv role="button" tabindex="0" aria-expanded="${i === 0}" style="--d:${(i % 3) * 0.12}s">
         <h3>${esc(it.title)}</h3><p>${esc(it.text)}</p><span class="row-ar" aria-hidden="true">${icon('arrow')}</span>
-        <div class="more"><div><img src="${esc(it.image)}" alt="" loading="lazy"><div><p>${esc(s.common)}</p><div class="btn-row">${btn('#projects', `See related projects ${arrow}`, 'btn-sm', `data-cat="${esc(it.category)}"`)}${it.seo ? btn(`services/${esc(it.seo.slug)}/`, `About ${esc(it.short.toLowerCase())} design`, 'btn-sm') : ''}</div></div></div></div>
+        <div class="more"><div><img src="${esc(it.image)}" alt="${esc(it.title)} by Studio MESO" decoding="async"><div><p>${esc(s.common)}</p><div class="btn-row">${btn('#projects', `See related projects ${arrow}`, 'btn-sm', `data-cat="${esc(it.category)}"`)}${it.seo ? btn(`services/${esc(it.seo.slug)}/`, `About ${esc(it.short.toLowerCase())} design`, 'btn-sm') : ''}</div></div></div></div>
       </div>`,
     )}
     </div>
@@ -348,7 +358,7 @@ export const pages = (c) => {
     k = c.contact;
   const cats = ['All', ...c.categories];
   return `
-<section class="page" id="projects" aria-label="All projects">
+<section class="page" data-lenis-prevent id="projects" aria-label="All projects">
   <div class="wrap">
     ${pageTop('Projects', 'Our <em>work.</em>')}
     <div class="tabs glass" role="tablist" id="tabs">${map(cats, (x, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-c="${esc(x)}">${esc(x)}</button>`)}</div>
@@ -356,7 +366,7 @@ export const pages = (c) => {
     <div class="pgrid" id="pgrid">${map(c.projects, (p) => `<button type="button" class="pc" data-k="${esc(p.id)}" data-c="${esc(p.category)}"><img src="${esc(p.image)}" alt="${esc(p.name)}, ${esc(p.type)}" loading="lazy"><span><b>${esc(p.name)}</b><i>${esc(p.type)}</i></span></button>`)}</div>
   </div>
 </section>
-<section class="page" id="kajal" aria-label="${esc(L.name)}">
+<section class="page" data-lenis-prevent id="kajal" aria-label="${esc(L.name)}">
   <div class="wrap">
     ${pageTop('Founder', `${L.name.split(' ')[0]} <em>${L.name.split(' ').slice(1).join(' ')}.</em>`)}
     <div class="kgrid">
@@ -370,7 +380,7 @@ export const pages = (c) => {
     </div>
   </div>
 </section>
-<section class="page" id="enquire" aria-label="Start a project">
+<section class="page" data-lenis-prevent id="enquire" aria-label="Start a project">
   <div class="wrap">
     ${pageTop('Start a project', 'Tell us about your <em>space.</em>')}
     <p class="body">Every great collaboration starts with a conversation. Or write to ${esc(k.email)}, or call ${esc(k.phoneDisplay)}, ${esc(k.hours)}.</p>

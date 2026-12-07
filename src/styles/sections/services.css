@@ -19,8 +19,8 @@
   margin: 0;
   font-size: clamp(18px, 2vw, 25px);
   line-height: 1.2;
-  letter-spacing: -0.03em;
-  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-weight: 500;
   transition:
     transform 0.6s var(--ease),
     color 0.3s;
@@ -66,8 +66,8 @@
 }
 .row .more > div {
   display: grid;
-  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
-  gap: 28px;
+  grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 40px);
   align-items: center;
   padding: 24px 0 6px;
   opacity: 0;
@@ -81,11 +81,109 @@
   transform: none;
 }
 .row .more img {
+  display: block;
   width: 100%;
-  aspect-ratio: 4/3;
+  aspect-ratio: 16/10;
   object-fit: cover;
   border-radius: var(--radius-sm);
+  background: var(--line);
   box-shadow: 0 24px 50px -26px var(--sh);
+  clip-path: inset(0 100% 0 0 round var(--radius-sm));
+  transform: scale(1.04);
+  transition:
+    clip-path 0.9s 0.15s var(--ease),
+    transform 1.4s 0.15s var(--ease);
+}
+.row.open .more img {
+  clip-path: inset(0 0 0 0 round var(--radius-sm));
+  transform: none;
+}
+
+/* "Six disciplines. One studio." The six names flash through one slot and
+   settle on "One studio." while six blocks light up and close ranks. */
+.one {
+  position: relative;
+}
+.one-slot {
+  display: inline-grid;
+  vertical-align: bottom;
+}
+.one-slot > * {
+  grid-area: 1/1;
+}
+.one-slot i {
+  font-style: normal;
+  color: var(--ink2);
+  opacity: 0;
+}
+.one.in .one-slot i {
+  animation: oneWord 0.5s calc(0.6s + var(--i) * 0.36s) var(--ease) both;
+}
+.one.in .one-slot em {
+  animation: oneLand 1s calc(0.6s + var(--i) * 0.36s) var(--ease) both;
+}
+.one-blocks {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+.one-blocks b {
+  width: 12px;
+  height: 12px;
+  background: var(--brand);
+}
+.one.in .one-blocks b {
+  animation:
+    oneLit 0.4s calc(0.6s + var(--i) * 0.36s) both,
+    oneJoin 0.9s calc(0.6s + 6 * 0.36s) var(--ease) both;
+}
+@keyframes oneWord {
+  0% {
+    opacity: 0;
+    transform: translateY(0.35em);
+    filter: blur(4px);
+  }
+  25%,
+  70% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-0.35em);
+    filter: blur(4px);
+  }
+}
+@keyframes oneLand {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.25em;
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: normal;
+    filter: none;
+  }
+}
+@keyframes oneLit {
+  from {
+    opacity: 0.18;
+    scale: 0.6;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes oneJoin {
+  from {
+    translate: 0;
+  }
+  to {
+    translate: calc((2.5 - var(--i)) * 8px) 0;
+  }
 }
 .row .more p {
   margin: 0 0 18px;

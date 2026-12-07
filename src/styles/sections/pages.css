@@ -1,5 +1,7 @@
 /* Overlay pages opened by hash: #projects, #kajal, #enquire */
 .page {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink) 25%, transparent) transparent;
   position: fixed;
   inset: 0;
   z-index: 40;
@@ -102,7 +104,7 @@
   font-size: 13px;
 }
 .pc b {
-  font-weight: 600;
+  font-weight: 500;
 }
 .pc i {
   font-style: normal;
@@ -172,7 +174,7 @@
 .detail h3 {
   margin: 0 0 6px;
   font-size: 28px;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
 }
 .detail p {
   color: var(--ink2);
@@ -201,7 +203,7 @@
   font-size: 14px;
 }
 .facts b {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--mute);
 }
 .form {

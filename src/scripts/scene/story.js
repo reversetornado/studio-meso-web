@@ -6,6 +6,7 @@
  *   #build (1050vh)  0.03-0.60  pavilion assembles through the 4 process stages
  *                    0.58-0.66  the pavilion lights up
  *                    0.76-1     closing keywords
+ *                    0.80-0.96  the pavilion's pieces rebuild as the MESO mark
  * The other disciplines are built later, in #work, next to their projects
  * (features/gallery.js).
  */
@@ -17,6 +18,7 @@ const KW_NOTES = [392, 493.88, 587.33, 783.99];
 
 const PROCESS = [0.03, 0.6]; // pavilion assembly window
 const CLOSE_AT = 0.76;
+const MORPH = [0.8, 0.96]; // pavilion -> MESO mark
 
 let stage = -1;
 
@@ -43,6 +45,8 @@ export function readTimeline(y, vh) {
     e: eio(tr),
     Lt: sm(cl((bp - 0.58) / 0.08)),
     close: sm(cl((bp - CLOSE_AT) / 0.04)),
+    // finale: the pavilion flies apart into the MESO mark
+    morph: cl((bp - MORPH[0]) / (MORPH[1] - MORPH[0])),
     past: y > build.offsetTop + build.offsetHeight,
   };
 }

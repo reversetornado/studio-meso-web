@@ -120,7 +120,7 @@
   display: block;
   margin-top: 8px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.01em;
 }
 .mem-role {
@@ -163,8 +163,8 @@
   display: block;
   margin-top: 10px;
   font-size: clamp(24px, 2.6vw, 34px);
-  font-weight: 700;
-  letter-spacing: -0.035em;
+  font-weight: 400;
+  letter-spacing: -0.005em;
   line-height: 1.1;
 }
 .lead-t .mem-role {

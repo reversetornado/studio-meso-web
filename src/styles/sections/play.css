@@ -28,10 +28,10 @@
 .play-hud dd {
   margin: 4px 0 0;
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 400;
   font-variation-settings: var(--wide);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.005em;
 }
 .play-help {
   font-size: 13px;
@@ -48,7 +48,7 @@
 .play-end p {
   margin: 0 0 12px;
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 @keyframes playIn {
   from {
