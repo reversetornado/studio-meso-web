@@ -9,6 +9,7 @@ export const state = {
   sound: false, // generated audio on
   pageOpen: false, // an overlay page (#projects, #kajal, #enquire) is showing
   lenis: null, // smooth-scroll instance (may stay null for reduced motion)
+  brief: null, // answers given in the guided chat, if any
 };
 export function set(key, value) {
   if (state[key] === value) return;

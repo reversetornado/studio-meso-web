@@ -131,6 +131,9 @@ body.sheet-open .fab {
 
 /* chat */
 .chat {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr) auto auto;
   margin-top: 14px;
   border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--btn) 70%, transparent);
@@ -139,8 +142,10 @@ body.sheet-open .fab {
 }
 .chat-log {
   max-height: min(42vh, 340px);
-  min-height: 120px;
+  min-height: 72px;
   overflow: auto;
+  scrollbar-width: thin;
+  transition: max-height 0.4s var(--ease);
   padding: 14px 14px 6px;
   display: flex;
   flex-direction: column;
@@ -286,7 +291,10 @@ body.sheet-open .fab {
   bottom: max(20px, env(safe-area-inset-bottom));
   width: min(400px, calc(100vw - 36px));
   max-height: calc(100svh - 40px);
-  overflow: auto;
+  /* one scroller only: the chat log. Everything else keeps its height. */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   border-radius: var(--radius-lg);
   padding: 22px;
   opacity: 0;
@@ -295,6 +303,25 @@ body.sheet-open .fab {
   transition:
     opacity 0.35s var(--ease),
     transform 0.45s var(--ease);
+}
+.sheet > * {
+  flex: none;
+}
+.sheet > .chat {
+  flex: 1 1 auto;
+}
+.sheet.has-photos .chat-log {
+  max-height: min(24vh, 200px);
+  min-height: 110px;
+}
+/* photo mode: the header and quick actions compact down to make room */
+.sheet.has-photos .sheet-head p,
+.sheet.has-photos .qa-i b,
+.sheet.has-photos .soc-row {
+  display: none;
+}
+.sheet.has-photos .qa-i {
+  padding: 10px 8px;
 }
 .sheet.show {
   opacity: 1;

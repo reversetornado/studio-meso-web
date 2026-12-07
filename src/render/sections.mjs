@@ -258,13 +258,41 @@ export const insights = (c) => {
 const socials = (c, cls = 'soc') =>
   `<div class="${cls}">${map(c.social, (s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener me" aria-label="Studio MESO on ${esc(s.label)}">${icon(s.id)}<span>${esc(s.label)}</span></a>`)}</div>`;
 
+/** Closing game: build the MESO mark from falling blocks (src/scripts/features/play.js). */
+export const play = (c) => {
+  const k = c.play;
+  if (!k) return '';
+  const pad = (a, label, ic) =>
+    `<button class="pad" type="button" data-play="${a}" aria-label="${label}">${ic}</button>`;
+  return `
+<section id="play" class="band play" aria-label="${esc(plain(k.title))}">
+  <div class="wrap panel glass play-grid">
+    <div class="play-t">
+      ${lbl(9, k.label)}
+      <h2>${rich(k.title)}</h2>
+      <p>${esc(k.text)}</p>
+      <dl class="play-hud"><div><dt>Time</dt><dd id="playTime">0.0s</dd></div><div><dt>Misses</dt><dd id="playMiss">0</dd></div><div><dt>Best</dt><dd id="playBest">–</dd></div></dl>
+      <div class="btn-row"><button class="btn btn-primary" id="playBtn" type="button">${esc(k.start)}</button></div>
+      <p class="play-help">${esc(k.help)}</p>
+      <div class="play-end" id="playEnd" hidden><p id="playEndT"></p>${btn('#enquire', `${esc(k.cta)} ${arrow}`, 'btn-primary btn-sm')}</div>
+    </div>
+    <div class="play-stage" id="playStage" tabindex="-1">
+      <canvas id="playCv" aria-label="Game board: the Studio MESO mark, built block by block"></canvas>
+      <div class="pads" aria-label="Game controls">
+        ${pad('left', 'Move left', '&#9664;')}${pad('turn', 'Turn', '&#10227;')}${pad('down', 'Drop faster', '&#9660;')}${pad('right', 'Move right', '&#9654;')}
+      </div>
+    </div>
+  </div>
+</section>`;
+};
+
 export const contact = (c) => {
   const k = c.contact,
     a = k.address;
   return `
 <section id="contact" class="band contact">
   <div class="wrap panel glass" data-rv>
-    ${lbl(9, c.cta.label, 'lbl-c')}
+    ${lbl(10, c.cta.label, 'lbl-c')}
     <h2 data-rv>${rich(c.cta.title)}</h2>
     <p class="sub" data-rv>${esc(c.cta.text)}</p>
     <div class="ctas">
@@ -285,7 +313,7 @@ export const contact = (c) => {
 };
 
 export const main = (c) =>
-  [hero, build, studio, team, work, map3d, services, recognition, insights, clients, contact]
+  [hero, build, studio, team, work, map3d, services, recognition, insights, clients, play, contact]
     .map((f) => f(c))
     .join('\n');
 
@@ -464,5 +492,6 @@ export const runtimeData = (c) => ({
     model,
   })),
   places: c.locations.places,
+  play: c.play,
   chat: { hello: c.quickContact.chatHello, chips: c.quickContact.chatChips, photoTitle: c.quickContact.photoTitle },
 });

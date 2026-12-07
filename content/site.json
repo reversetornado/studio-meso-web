@@ -958,6 +958,17 @@
       "American Tourister"
     ]
   },
+  "play": {
+    "label": "One last thing",
+    "title": "Every block <em>in its place.</em>",
+    "text": "That is the whole job, really. Our mark is ten by nine blocks. Drop each one where it belongs and build it yourself.",
+    "help": "Arrows to move, Up to turn, Down to drop faster. On a phone, use the buttons or swipe.",
+    "start": "Play",
+    "restart": "Restart",
+    "again": "Play again",
+    "done": "Built in {t}, {m}. Imagine what we could build for you.",
+    "cta": "Start your project"
+  },
   "cta": {
     "label": "We're ready. Are you?",
     "title": "<em>Transform</em> your vision into reality.",

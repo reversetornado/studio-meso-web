@@ -52,6 +52,14 @@ function preview() {
       .map((f) => `<img src="${URL.createObjectURL(f)}" alt="${escapeHtml(f.name)}">`)
       .join('') + (files.length > 8 ? `<span class="up-more">+${files.length - 8}</span>` : '');
   $('#upForm').hidden = files.length === 0;
+  // with photos picked, the chat log gives up height so the sheet never needs
+  // a second scrollbar; name and phone carry over from the chat if given
+  $('#sheet').classList.toggle('has-photos', files.length > 0);
+  const b = state.brief || {};
+  if (b.name && !$('#upName').value) $('#upName').value = b.name;
+  if (b.phone && !$('#upPhone').value) $('#upPhone').value = b.phone;
+  const log = $('#chatLog');
+  log.scrollTop = log.scrollHeight;
   $('#upMsg').textContent = files.length ? `${files.length} photo${files.length > 1 ? 's' : ''} ready.` : '';
 }
 

@@ -16,6 +16,7 @@
  *     brief (type, city, timing, name, phone) that ends in a pre-filled
  *     WhatsApp message and email to the studio. No lead is lost.
  */
+import { state } from '../core/state.js';
 import { $, siteData, escapeHtml } from '../core/util.js';
 import { blip } from './audio.js';
 
@@ -64,6 +65,7 @@ const STEPS = [
 
 function guided(text) {
   brief[STEPS[step].k] = text;
+  state.brief = brief; // lets the photo form prefill name and phone
   step++;
   if (step < STEPS.length) {
     const s = STEPS[step];

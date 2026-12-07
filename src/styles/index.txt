@@ -16,6 +16,7 @@ sections/map.css
 sections/recognition.css
 sections/insights.css
 sections/clients.css
+sections/play.css
 sections/contact.css
 sections/pages.css
 motion.css
