@@ -1,0 +1,20 @@
+/* Project globe: the world as MESO blocks, with orange columns at project cities. */
+.map-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(24px, 4vw, 60px); align-items: center; }
+.map-t > p { color: var(--ink2); max-width: 40ch; margin: 18px 0 26px; }
+.places { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.places li { border-bottom: 1px solid var(--line); }
+.places button { appearance: none; border: 0; background: none; color: inherit; font: inherit; width: 100%; display: grid; grid-template-columns: 34px 1fr auto; align-items: baseline; gap: 10px; padding: 14px 0; cursor: pointer; text-align: left; }
+.places b { font-weight: 600; font-variation-settings: var(--wide); }
+.places i { font-style: normal; color: var(--mute); font-size: 13px; }
+.places p { margin: 0; max-height: 0; overflow: hidden; color: var(--ink2); font-size: 13px; padding-left: 44px; transition: max-height 0.5s var(--ease), padding 0.5s; }
+.places li.on b { color: var(--or); }
+.places li.on p { max-height: 120px; padding-bottom: 14px; }
+.map-meta { margin-top: 16px; }
+.globe-wrap { position: relative; aspect-ratio: 1; width: 100%; max-width: 640px; justify-self: center; }
+#globe { width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+#globe:active { cursor: grabbing; }
+.globe-tip { position: absolute; padding: 12px 14px; border-radius: var(--radius-md); font-size: 13px; pointer-events: none; min-width: 160px; transform: translate(-50%, calc(-100% - 14px)); }
+.globe-tip b { display: block; font-variation-settings: var(--wide); }
+.globe-tip span { color: var(--ink2); }
+.globe-hint { position: absolute; left: 0; right: 0; bottom: 4%; text-align: center; margin: 0; }
+@media (max-width: 800px) { .map-grid { grid-template-columns: 1fr; } .globe-wrap { order: -1; max-width: 420px; } }

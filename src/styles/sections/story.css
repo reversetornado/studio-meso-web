@@ -3,7 +3,7 @@
   height: 340vh;
 }
 .build {
-  height: 1050vh;
+  height: 1700vh;
 }
 .stick {
   position: sticky;
@@ -91,7 +91,7 @@
   bottom: clamp(24px, 8vh, 80px);
   width: min(340px, calc(100% - 32px));
   padding: 18px 20px 16px;
-  border-radius: 24px;
+  border-radius: var(--radius-md);
   opacity: 0;
   transition: opacity 0.5s;
 }
@@ -135,7 +135,7 @@
   opacity: 0;
   transition: opacity 0.5s;
   padding: 16px 18px;
-  border-radius: 20px;
+  border-radius: var(--radius-md);
   margin: 0;
   list-style: none;
 }
@@ -195,7 +195,7 @@
   bottom: clamp(24px, 9vh, 90px);
   width: min(360px, calc(100% - 32px));
   padding: 20px 22px;
-  border-radius: 24px;
+  border-radius: var(--radius-md);
 }
 .close-l h3 {
   margin: 0 0 10px;
@@ -282,7 +282,7 @@
     font-size: 52px;
   }
   .cap {
-    border-radius: 22px;
+    border-radius: var(--radius-md);
   }
   .cue {
     margin-right: 0;
@@ -301,3 +301,17 @@
     color-mix(in srgb, var(--bg) 42%, transparent)
   );
 }
+/* discipline tour: card on the left, index on the right, a large outline word */
+.tour { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s; }
+.tour-card { position: absolute; left: var(--edge); bottom: clamp(24px, 8vh, 80px); width: min(360px, calc(100% - 32px)); padding: 18px 20px; border-radius: var(--radius-md); }
+.tour-card h3 { margin: 8px 0 6px; font-size: 21px; letter-spacing: -0.02em; }
+.tour-card p { margin: 0 0 14px; color: var(--ink2); font-size: 14px; line-height: 1.55; }
+.dindex { position: absolute; right: var(--edge); top: 50%; transform: translateY(-50%); list-style: none; margin: 0; padding: 16px 18px; display: grid; gap: 12px; text-align: right; border-radius: var(--radius-md); background: var(--gl2); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); box-shadow: inset 0 0 0 1px var(--rim-b); }
+.dindex li { display: flex; gap: 12px; justify-content: flex-end; align-items: baseline; font-size: 14px; font-weight: 600; font-variation-settings: var(--wide); color: var(--mute); transition: color 0.4s, transform 0.5s var(--ease); }
+.dindex li.on { color: var(--ink); transform: translateX(-10px); }
+.dindex li.on .mono { color: var(--or); }
+.dword { position: absolute; left: 0; right: 0; top: clamp(84px, 13vh, 130px); margin: 0; text-align: center; font-size: clamp(56px, 12vw, 190px); font-weight: 800; font-variation-settings: var(--wide); letter-spacing: -0.05em; line-height: 0.9; color: transparent; -webkit-text-stroke: 1px var(--line); text-transform: uppercase; }
+.dword.in { animation: dw 1.2s var(--ease); }
+@keyframes dw { from { opacity: 0; letter-spacing: 0.05em; filter: blur(8px); } }
+@media (max-width: 900px) { .dindex { display: none; } .dword { font-size: 17vw; top: 100px; } }
+@media (max-width: 700px) { .tour-card { bottom: 92px; } }

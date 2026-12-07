@@ -1,9 +1,9 @@
 /**
  * Behaviour for the static sections: reveal-on-scroll, active nav tab,
  * manifesto word highlight, services accordion, team parallax, magnetic CTAs,
- * floating background beads.
+ * client wall flip.
  */
-import { $, $$, cl, isMobile } from '../core/util.js';
+import { $, $$, cl } from '../core/util.js';
 import { blip } from './audio.js';
 
 export function initSections() {
@@ -29,7 +29,7 @@ export function initSections() {
       }),
     { rootMargin: '-45% 0px -45% 0px' },
   );
-  ['build', 'studio', 'team', 'work', 'services', 'clients'].forEach((i) => $('#' + i) && io.observe($('#' + i)));
+  ['build', 'studio', 'team', 'work', 'map', 'services', 'recognition', 'clients'].forEach((i) => $('#' + i) && io.observe($('#' + i)));
 
   // services accordion (one open at a time)
   $$('.row').forEach((r, i) => {
@@ -65,17 +65,6 @@ export function initSections() {
     b.addEventListener('pointerleave', () => (b.style.transform = ''));
   });
 
-  // glass beads rising through the page
-  const f = $('#floaters');
-  let h = '';
-  for (let i = 0; i < (isMobile ? 5 : 9); i++) {
-    const sz = Math.round(14 + Math.random() * (i % 4 === 0 ? 80 : 40)),
-      sq = i % 3 === 1,
-      s = sq ? Math.round(sz * 0.45) : sz;
-    h += `<div class="fl${sq ? ' sq' : ''}" style="left:${(Math.random() * 96).toFixed(1)}vw;width:${s}px;height:${s}px;--sw:${Math.round(Math.random() * 120 - 60)}px;animation-duration:${(26 + Math.random() * 30).toFixed(1)}s;animation-delay:-${(Math.random() * 50).toFixed(1)}s"></div>`;
-  }
-  f.innerHTML = h;
-
   // manifesto: split into words once
   const mani = $('#mani');
   mani.innerHTML = mani.textContent
@@ -84,6 +73,7 @@ export function initSections() {
     .join(' ');
 }
 
+const tiles = () => (tiles.c ||= $$('#wall .tile-in'));
 const words = () => (words.c ||= $$('#mani .w'));
 const cuts = () =>
   (cuts.c ||= $$('.crew .mem').map((m) => [
@@ -103,6 +93,21 @@ export function updateSections(vh, velocity) {
     for (const [el, k] of cuts()) {
       const r = el.getBoundingClientRect();
       el.style.setProperty('--py', ((r.top + r.height / 2 - vh / 2) * k * -1).toFixed(1) + 'px');
+    }
+  }
+  // client wall: tiles flip from MESO blocks to clients in a diagonal wave
+  const wl = $('#wall');
+  if (wl) {
+    const r = wl.getBoundingClientRect();
+    if (r.top < vh && r.bottom > 0) {
+      const p = cl((vh - r.top) / (vh * 0.5 + r.height * 0.35));
+      const t = tiles();
+      const cols = getComputedStyle(wl).gridTemplateColumns.split(' ').length;
+      const span = cols + Math.ceil(t.length / cols) - 2 || 1;
+      t.forEach((el, i) => {
+        const d = ((i % cols) + Math.floor(i / cols)) / span;
+        el.style.setProperty('--f', cl(p * 1.6 - d * 0.6).toFixed(3));
+      });
     }
   }
   document.documentElement.style.setProperty('--skew', `${cl(velocity * -0.08, -8, 8)}deg`);

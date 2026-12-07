@@ -1,13 +1,15 @@
-/* Floating MESO mark (always on screen) and the one-tap contact sheet. */
+/* MESO contact block: a square glass tile carrying the mark, always on screen.
+   It "breathes" by stepping one orange pixel around its edge (the maze path),
+   no bouncing or spinning. Opens the contact sheet with chat. */
 .fab {
   position: fixed;
   z-index: 35;
   right: max(18px, env(safe-area-inset-right));
   bottom: max(20px, env(safe-area-inset-bottom));
-  width: 62px;
-  height: 62px;
+  width: 60px;
+  height: 60px;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-md);
   padding: 0;
   cursor: pointer;
   display: grid;
@@ -16,56 +18,32 @@
   -webkit-backdrop-filter: blur(22px) saturate(180%);
   backdrop-filter: blur(22px) saturate(180%);
   box-shadow:
+    inset 0 0 0 1px var(--rim-b),
     inset 0 1px 0 -0.5px var(--rim-c),
     0 18px 40px -14px var(--sh);
-  animation: fabFloat 5.5s ease-in-out infinite;
   transition:
     opacity 0.6s,
     scale 0.4s var(--ease);
 }
-.fab::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  padding: 1px;
-  pointer-events: none;
-  background: conic-gradient(
-    from var(--fa, 0deg),
-    var(--rim-a),
-    var(--rim-b) 25%,
-    var(--brand) 50%,
-    var(--rim-b) 75%,
-    var(--rim-a)
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  animation: fabSpin 6s linear infinite;
-}
 .fab img {
   width: 28px;
   height: auto;
-  animation: fabTilt 5.5s ease-in-out infinite;
 }
 .fab:hover {
-  scale: 1.06;
+  scale: 1.05;
 }
 .fab:active {
   scale: 0.96;
 }
+/* the pixel that walks the edge of the tile */
 .fab-ring {
   position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1.5px solid var(--brand);
-  opacity: 0;
-  animation: fabRing 3.2s var(--ease) infinite;
+  width: 7px;
+  height: 7px;
+  background: var(--brand);
+  left: 4px;
+  top: 4px;
+  animation: fabWalk 6s steps(1) infinite;
   pointer-events: none;
 }
 .fab-hint {
@@ -77,7 +55,7 @@
   font: 500 13px var(--sans);
   color: var(--ink);
   padding: 9px 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--gl2);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
@@ -99,44 +77,15 @@ body.sheet-open .fab {
   opacity: 0;
   pointer-events: none;
 }
-@property --fa {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-@keyframes fabSpin {
-  to {
-    --fa: 360deg;
-  }
-}
-@keyframes fabFloat {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-7px);
-  }
-}
-@keyframes fabTilt {
-  0%,
-  100% {
-    transform: rotate(0);
-  }
-  50% {
-    transform: rotate(-6deg);
-  }
-}
-@keyframes fabRing {
-  0% {
-    opacity: 0.55;
-    transform: scale(1);
-  }
-  70%,
-  100% {
-    opacity: 0;
-    transform: scale(1.55);
-  }
+@keyframes fabWalk {
+  0% { left: 4px; top: 4px; }
+  12.5% { left: 26px; top: 4px; }
+  25% { left: 49px; top: 4px; }
+  37.5% { left: 49px; top: 26px; }
+  50% { left: 49px; top: 49px; }
+  62.5% { left: 26px; top: 49px; }
+  75% { left: 4px; top: 49px; }
+  87.5% { left: 4px; top: 26px; }
 }
 @keyframes fabHint {
   0%,
@@ -156,6 +105,143 @@ body.sheet-open .fab {
   }
 }
 
+/* chat */
+.chat {
+  margin-top: 14px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--btn) 70%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
+  display: grid;
+}
+.chat-log {
+  max-height: min(42vh, 340px);
+  min-height: 120px;
+  overflow: auto;
+  padding: 14px 14px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overscroll-behavior: contain;
+}
+.msg {
+  max-width: 86%;
+  padding: 9px 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  border-radius: var(--radius-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  animation: msgIn 0.35s var(--ease);
+}
+.msg.bot {
+  align-self: flex-start;
+  background: var(--gl2);
+  box-shadow: inset 0 0 0 1px var(--rim-b);
+  border-top-left-radius: 0;
+}
+.msg.bot.staff::before {
+  content: 'Studio MESO team';
+  display: block;
+  font: 500 10px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--or);
+  margin-bottom: 4px;
+}
+.msg.me {
+  align-self: flex-end;
+  background: var(--brand);
+  color: #fff;
+  border-bottom-right-radius: 0;
+}
+.msg a {
+  color: inherit;
+  font-weight: 600;
+}
+.msg .btn {
+  margin-top: 8px;
+}
+.msg.typing {
+  display: flex;
+  gap: 4px;
+  padding: 12px;
+}
+.msg.typing i {
+  width: 6px;
+  height: 6px;
+  background: var(--or);
+  animation: dot 1s steps(2) infinite;
+}
+.msg.typing i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.msg.typing i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes dot {
+  50% {
+    opacity: 0.2;
+  }
+}
+@keyframes msgIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.chat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 14px 10px;
+}
+.chat-chips:empty {
+  display: none;
+}
+.chip {
+  appearance: none;
+  border: 0;
+  font: 500 13px var(--sans);
+  color: var(--ink);
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--btn);
+  box-shadow: inset 0 0 0 1px var(--rim-b);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.chip:hover {
+  background: var(--brand);
+  color: #fff;
+}
+.chat-in {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  border-top: 1px solid var(--line);
+}
+.chat-in input {
+  flex: 1;
+  min-width: 0;
+  font: 15px var(--sans);
+  color: var(--ink);
+  padding: 0 12px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+}
+.chat-in input:focus {
+  outline: none;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  opacity: 0;
+}
 .sheet-scrim {
   position: fixed;
   inset: 0;
@@ -175,7 +261,7 @@ body.sheet-open .fab {
   width: min(400px, calc(100vw - 36px));
   max-height: calc(100svh - 40px);
   overflow: auto;
-  border-radius: 28px;
+  border-radius: var(--radius-lg);
   padding: 22px;
   opacity: 0;
   transform: translateY(16px) scale(0.97);
@@ -211,7 +297,7 @@ body.sheet-open .fab {
 }
 .qa {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
 .qa-i {
@@ -221,7 +307,7 @@ body.sheet-open .fab {
   text-align: center;
   text-decoration: none;
   padding: 16px 8px 14px;
-  border-radius: 18px;
+  border-radius: var(--radius-md);
   background: var(--btn);
   box-shadow: inset 0 0 0 1px var(--rim-b);
   transition:
@@ -260,7 +346,7 @@ body.sheet-open .fab {
   gap: 14px;
   align-items: center;
   padding: 16px;
-  border-radius: 18px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   border: 1px dashed color-mix(in srgb, var(--or) 55%, transparent);
   background: color-mix(in srgb, var(--or) 7%, transparent);
@@ -301,7 +387,7 @@ body.sheet-open .fab {
   width: 58px;
   height: 58px;
   object-fit: cover;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
 }
 .up-form {
   display: grid;
@@ -313,7 +399,7 @@ body.sheet-open .fab {
   color: var(--ink);
   padding: 0 14px;
   height: 46px;
-  border-radius: 14px;
+  border-radius: var(--radius-sm);
   border: 0;
   background: var(--btn);
   box-shadow: inset 0 0 0 1px var(--line);
@@ -373,7 +459,7 @@ body.sheet-open .fab {
     right: 0;
     bottom: 0;
     width: 100%;
-    border-radius: 28px 28px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     padding: 14px 18px max(22px, env(safe-area-inset-bottom));
     transform: translateY(100%);
   }
@@ -387,5 +473,10 @@ body.sheet-open .fab {
     border-radius: 4px;
     background: var(--line);
     margin: 0 auto 14px;
+  }
+}
+@media (max-width: 700px) {
+  .fab-hint {
+    display: none;
   }
 }

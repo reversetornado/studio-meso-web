@@ -12,6 +12,8 @@ import { esc, rich, plain, attr, map, logo, icon } from './util.mjs';
 const btn = (href, label, variant = '', extra = '') =>
   `<a class="btn ${variant}" href="${esc(href)}" ${extra}>${label}</a>`;
 const arrow = `<span class="btn-ar" aria-hidden="true">${icon('arrow')}</span>`;
+/** Section label in the drawing-set style: index number + name. */
+const lbl = (n, text, cls = '') => `<p class="lbl ${cls}"><span class="lbl-n">${String(n).padStart(2, '0')}</span>${esc(text)}</p>`;
 
 /* ---------- chrome ---------- */
 export const gate = (c) => `
@@ -58,6 +60,11 @@ export const build = (c) => {
     <div class="cap glass" id="cap"><small id="cst">Stage 1 of ${p.stages.length}</small><div id="cbody"><h3>${esc(p.stages[0].title)}</h3><p>${esc(p.stages[0].text)}</p></div></div>
     <ol class="steps glass" id="steps">${map(p.stages, (s) => `<li>${esc(s.title)}<i></i></li>`)}</ol>
     <div class="pct" id="pct" aria-hidden="true">0<sup>%</sup></div>
+    <div class="tour" id="tour">
+      <div class="tour-card glass"><small class="mono" id="dnum">01 / ${String(c.services.items.length).padStart(2, '0')}</small><div id="dbody"></div></div>
+      <ol class="dindex" id="dindex">${map(c.services.items, (d, i) => `<li><span class="mono">${String(i + 1).padStart(2, '0')}</span>${esc(d.short)}</li>`)}</ol>
+      <p class="dword" id="dword" aria-hidden="true"></p>
+    </div>
     <div class="close" id="close">
       <div class="close-l glass"><p class="lbl">${esc(p.closing.label)}</p><h3>${rich(p.closing.title)}</h3><p>${esc(p.closing.text)}</p></div>
       <ul class="kw" id="kw">${map(p.outcomes, (o) => `<li><b>${esc(o.title)}</b><span>${esc(o.text)}</span></li>`)}</ul>
@@ -71,14 +78,15 @@ export const build = (c) => {
 export const studio = (c) => `
 <section id="studio" class="band">
   <div class="wrap panel glass" data-rv>
-    <p class="lbl">${esc(c.studio.label)}</p>
+    ${lbl(1, c.studio.label)}
+    <div class="stats">${map(c.stats, (x) => `<div><b>${esc(x.value)}</b><span>${esc(x.label)}</span></div>`)}</div>
     <p class="mani" id="mani">${esc(c.studio.manifesto)}</p>
     <div class="pillars">${map(c.studio.pillars, (p, i) => `<div data-rv style="--d:${i * 0.12}s"><h3>${rich(p.title)}</h3><p>${esc(p.text)}</p></div>`)}</div>
   </div>
 </section>`;
 
 const member = (m, i) => `
-<figure class="mem" data-rv style="--d:${((i % 4) * 0.12).toFixed(2)}s;--bob:-${(i * 1.3).toFixed(1)}s;--px:${[0.06, -0.04, 0.09, -0.02][i % 4]}">
+<figure class="mem" data-rv style="--d:${((i % 4) * 0.12).toFixed(2)}s;--bob:-${(i * 1.3).toFixed(1)}s;--px:${[0.06, -0.04, 0.09, -0.02][i % 4]};--bx:${['8%', '70%', '14%', '62%'][i % 4]};--by:${['10%', '22%', '30%', '6%'][(i + 1) % 4]}">
   <div class="mem-cut"><img src="${esc(m.photo)}" alt="${esc(m.name)}, ${esc(m.role)}" loading="lazy" width="400" height="460"></div>
   <figcaption>
     <span class="mem-focus">${esc(m.focus)}</span>
@@ -93,7 +101,7 @@ export const team = (c) => {
   return `
 <section id="team" class="band team" aria-label="The team">
   <div class="wrap">
-    <div class="team-head" data-rv><p class="lbl">${esc(t.label)}</p><h2>${rich(t.title)}</h2></div>
+    <div class="team-head" data-rv>${lbl(2, t.label)}<h2>${rich(t.title)}</h2></div>
     <div class="lead">
       <figure class="lead-fig" data-rv><div class="mem-cut lead-cut"><img src="${esc(L.photo)}" alt="${esc(L.name)}, ${esc(L.role)}" loading="lazy" width="600" height="700"></div></figure>
       <div class="lead-t" data-rv style="--d:.15s">
@@ -111,17 +119,54 @@ export const team = (c) => {
 export const work = (c) => {
   const w = c.work;
   const featured = c.projects.filter((p) => p.featured);
-  const cats = ['All', ...c.categories];
   return `
 <section id="work" class="work" aria-label="Featured projects">
   <div class="stick">
-    ${btn('#projects', `Open the library ${arrow}`, 'btn-sm lib-btn')}
-    <div class="reel" id="reel">
-      <div class="reel-intro"><p class="lbl">${esc(w.label)}</p><h2>${rich(w.title)}</h2><p>${esc(w.text)}</p>${btn('#projects', `View all projects ${arrow}`)}</div>
-      ${map(featured, (p) => `<a class="card" href="#projects" data-k="${esc(p.id)}" style="--r:${p.ratio}"><span class="card-ph"><img src="${esc(p.image)}" alt="${esc(p.name)}, ${esc(p.type)}" loading="lazy"></span><span class="card-cap"><b>${esc(p.name)}</b><span>${esc(p.type)}</span></span></a>`)}
-      <div class="reel-lib"><p class="lbl">The library</p><h3>Explore every project.</h3><div class="chips">${map(cats, (k) => `<a href="#projects" data-cat="${esc(k)}">${esc(k)}</a>`)}</div></div>
+    <div class="work-head">
+      <div>${lbl(3, w.label)}<h2>${rich(w.title)}</h2></div>
+      <p>${esc(w.text)}</p>
     </div>
-    <div class="wbar"><i id="wbar"></i></div>
+    <div class="ring-stage"><div class="ring" id="ring">${map(featured, (p, i) => `
+      <a class="slide" href="#projects" data-k="${esc(p.id)}" data-i="${i}" style="--r:${p.ratio}">
+        <span class="slide-ph"><img src="${esc(p.image)}" alt="${esc(p.name)}, ${esc(p.type)}" loading="lazy"><span class="tiles" aria-hidden="true"></span></span>
+      </a>`)}
+    </div></div>
+    <div class="work-foot">
+      <div class="now" aria-live="polite"><span class="mono" id="wIdx">01 / ${String(featured.length).padStart(2, '0')}</span><b id="wName">${esc(featured[0].name)}</b><span id="wType">${esc(featured[0].type)}</span></div>
+      <div class="wbar"><i id="wbar"></i></div>
+      ${btn('#projects', `Open the library ${arrow}`, 'btn-sm')}
+    </div>
+    <ol class="sr">${map(featured, (p) => `<li>${esc(p.name)}: ${esc(p.type)}</li>`)}</ol>
+  </div>
+</section>`;
+};
+
+export const map3d = (c) => {
+  const L = c.locations;
+  const countries = new Set(L.places.map((p) => p.country)).size;
+  return `
+<section id="map" class="band map" aria-label="${esc(plain(L.title))}">
+  <div class="wrap map-grid">
+    <div class="map-t" data-rv>
+      ${lbl(4, L.label)}
+      <h2>${rich(L.title)}</h2>
+      <p>${esc(L.text)}</p>
+      <ul class="places" id="places">${map(L.places, (p, i) => `<li><button type="button" data-i="${i}"><span class="mono">${String(i + 1).padStart(2, '0')}</span><b>${esc(p.city)}</b><i>${esc(p.country)}</i></button><p>${esc(p.note)}</p></li>`)}</ul>
+      <p class="mono map-meta">${L.places.length} cities · ${countries} ${countries === 1 ? 'country' : 'countries'}</p>
+    </div>
+    <div class="globe-wrap" data-rv><canvas id="globe" aria-label="Interactive globe of project locations" role="img"></canvas><div class="globe-tip glass" id="gtip" hidden></div><p class="globe-hint mono">Drag to turn · tap a block</p></div>
+  </div>
+</section>`;
+};
+
+export const recognition = (c) => {
+  const r = c.recognition;
+  return `
+<section id="recognition" class="band">
+  <div class="wrap panel glass" data-rv>
+    <div class="sec-head"><div>${lbl(6, r.label)}<h2>${rich(r.title)}</h2></div><p>${esc(r.text)}</p></div>
+    <div class="landmarks">${map(r.landmarks, (l) => `<article data-rv><span class="mono">${esc(l.year)}</span><h3>${esc(l.title)}</h3><p>${esc(l.text)}</p></article>`)}</div>
+    <ol class="awards">${map(r.items, (a, i) => `<li data-rv style="--d:${(i % 4) * 0.08}s"><span class="mono">${esc(a.year)}</span><b class="aw-${a.award.toLowerCase().startsWith('gold') ? 'g' : 'b'}">${esc(a.award)}</b><span>${esc(a.event)}</span><i>${esc(a.client)}</i></li>`)}</ol>
   </div>
 </section>`;
 };
@@ -131,7 +176,7 @@ export const services = (c) => {
   return `
 <section id="services" class="band">
   <div class="wrap panel glass" data-rv>
-    <div class="sec-head"><div><p class="lbl">${esc(s.label)}</p><h2>${rich(s.title)}</h2></div><p data-rv>${esc(s.text)}</p></div>
+    <div class="sec-head"><div>${lbl(5, s.label)}<h2>${rich(s.title)}</h2></div><p data-rv>${esc(s.text)}</p></div>
     <div class="rows" id="rows">${map(
       s.items,
       (it, i) => `
@@ -147,15 +192,18 @@ export const services = (c) => {
 
 export const clients = (c) => {
   const k = c.clients;
-  const logos = `<div class="t">${map(k.logos, (l) => `<div class="lg"><img src="${esc(l.image)}" alt="${esc(l.name)}" loading="lazy"></div>`)}</div>`;
-  const names = `<div class="t">${map(k.names, (n) => `<span>${esc(n)}</span>`)}</div>`;
-  const dup = (h) => h + h.replace('class="t"', 'class="t" aria-hidden="true"');
+  const logos = k.logos.map((l) => `<img src="${esc(l.image)}" alt="${esc(l.name)}" loading="lazy">`);
+  const names = k.names.map((n) => `<span>${esc(n)}</span>`);
+  const tiles = []; // interleave logos and names
+  for (let i = 0; i < Math.max(logos.length, names.length); i++) {
+    if (logos[i]) tiles.push(logos[i]);
+    if (names[i]) tiles.push(names[i]);
+  }
   return `
 <section id="clients" class="band">
-  <div class="wrap panel glass clients" data-rv>
-    <div class="sec-head"><div><p class="lbl">${esc(k.label)}</p><h2>${rich(k.title)}</h2></div><p data-rv>${esc(k.text)}</p></div>
-    <div class="mq" id="mq1">${dup(logos)}</div>
-    <div class="mq r" id="mq2">${dup(names)}</div>
+  <div class="wrap" data-rv>
+    <div class="sec-head"><div>${lbl(7, k.label)}<h2>${rich(k.title)}</h2></div><p>${esc(k.text)}</p></div>
+    <div class="wall" id="wall">${map(tiles, (f, i) => `<div class="tile" style="--i:${i}"><div class="tile-in"><div class="tile-f">${f}</div><div class="tile-b" aria-hidden="true"></div></div></div>`)}</div>
   </div>
 </section>`;
 };
@@ -169,7 +217,7 @@ export const contact = (c) => {
   return `
 <section id="contact" class="band contact">
   <div class="wrap panel glass" data-rv>
-    <p class="lbl lbl-c">${esc(c.cta.label)}</p>
+    ${lbl(8, c.cta.label, 'lbl-c')}
     <h2 data-rv>${rich(c.cta.title)}</h2>
     <p class="sub" data-rv>${esc(c.cta.text)}</p>
     <div class="ctas">
@@ -189,7 +237,7 @@ export const contact = (c) => {
 </section>`;
 };
 
-export const main = (c) => [hero, build, studio, team, work, services, clients, contact].map((f) => f(c)).join('\n');
+export const main = (c) => [hero, build, studio, team, work, map3d, services, recognition, clients, contact].map((f) => f(c)).join('\n');
 
 /* ---------- overlay pages (hash routes) ---------- */
 const pageTop = (label, title) =>
@@ -255,12 +303,18 @@ export const quick = (c) => {
   <div class="sheet-grab" aria-hidden="true"></div>
   <div class="sheet-head"><div><h3 id="sheetT">${esc(q.title)}</h3><p>${esc(q.text)}</p></div><button class="btn btn-icon" type="button" data-close aria-label="Close">${icon('close')}</button></div>
   <div class="qa">
-    <a class="qa-i" href="tel:${esc(k.phone)}">${icon('phone')}<b>Call</b><span>${esc(k.phoneDisplay)}</span></a>
-    <a class="qa-i" href="https://wa.me/${esc(k.whatsapp)}" target="_blank" rel="noopener">${icon('whatsapp')}<b>WhatsApp</b><span>Message us</span></a>
-    <a class="qa-i" href="mailto:${esc(k.email)}">${icon('mail')}<b>Email</b><span>${esc(k.email)}</span></a>
+    <a class="qa-i" href="tel:${esc(k.phone)}">${icon('phone')}<b>Call</b></a>
+    <a class="qa-i" href="https://wa.me/${esc(k.whatsapp)}" target="_blank" rel="noopener">${icon('whatsapp')}<b>WhatsApp</b></a>
+    <a class="qa-i" href="mailto:${esc(k.email)}">${icon('mail')}<b>Email</b></a>
+    <label class="qa-i" for="upFiles">${icon('camera')}<b>Photos</b></label>
+  </div>
+  <div class="chat" id="chat">
+    <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
+    <div class="chat-chips" id="chatChips"></div>
+    <form class="chat-in" id="chatForm"><input id="chatText" placeholder="Type a message" autocomplete="off" aria-label="Message"><button class="btn btn-primary btn-icon" type="submit" aria-label="Send">${icon('arrow')}</button></form>
   </div>
   <div class="up" id="up">
-    <label class="up-drop" for="upFiles">${icon('camera')}<span><b>${esc(q.photoTitle)}</b><small>${esc(q.photoText)}</small></span><input id="upFiles" type="file" accept="image/*" multiple></label>
+    <input id="upFiles" class="sr" type="file" accept="image/*" multiple>
     <div class="up-prev" id="upPrev"></div>
     <div class="up-form" id="upForm" hidden>
       <input id="upName" placeholder="Your name" autocomplete="name">
@@ -339,4 +393,7 @@ export const runtimeData = (c) => ({
   stages: c.process.stages,
   projects: c.projects.map(({ id, name, type, category, image }) => ({ id, name, type, category, image })),
   contact: c.contact,
+  disciplines: c.services.items.map(({ title, short, text, category, model }) => ({ title, short, text, category, model })),
+  places: c.locations.places,
+  chat: { hello: c.quickContact.chatHello, chips: c.quickContact.chatChips, photoTitle: c.quickContact.photoTitle },
 });

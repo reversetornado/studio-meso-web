@@ -3,8 +3,9 @@
  * requestAnimationFrame loop for everything scroll-linked.
  *
  *   core/       shared helpers and state
- *   features/   page behaviour (audio, theme, router, sections, reel, quick contact)
- *   scene/      three.js story (stage, logo, pavilion, camera, timeline)
+ *   features/   page behaviour (audio, theme, router, sections, gallery, globe,
+ *               pixel field, chat, quick contact)
+ *   scene/      three.js story (stage, logo, discipline models, camera, timeline)
  */
 import * as THREE from 'three';
 import { $, cl, lerp, eio, reducedMotion } from './core/util.js';
@@ -13,11 +14,14 @@ import { initAudioUI, setSound, blip, clack, updateAudio } from './features/audi
 import { initTheme } from './features/theme.js';
 import { initRouter } from './features/router.js';
 import { initSections, updateSections } from './features/sections.js';
-import { updateReel } from './features/reel.js';
+import { initGallery, updateGallery } from './features/gallery.js';
+import { initPixelField } from './features/pixel-field.js';
+import { initGlobe } from './features/globe.js';
+import { initChat } from './features/chat.js';
 import { initQuickContact } from './features/quick-contact.js';
 import { createStage } from './scene/stage.js';
 import { createLogo } from './scene/logo.js';
-import { createPavilion } from './scene/pavilion.js';
+import { createWorld } from './scene/world.js';
 import { updateCamera } from './scene/camera.js';
 import { readTimeline, updateOverlays } from './scene/story.js';
 
@@ -30,6 +34,10 @@ initAudioUI();
 initTheme();
 initSections();
 initQuickContact();
+initChat();
+initGallery();
+initPixelField();
+initGlobe().catch((e) => console.warn('globe disabled:', e));
 const route = initRouter();
 
 /* ---------- smooth scroll ---------- */
@@ -41,13 +49,13 @@ if (!reducedMotion && window.Lenis) {
 /* ---------- 3D stage ---------- */
 let stage = null,
   logo = null,
-  pavilion = null;
+  world = null;
 try {
   stage = createStage($('#gl'));
   progress(45);
   logo = await createLogo(stage.scene);
   progress(70);
-  pavilion = createPavilion(stage.scene, { clack });
+  world = createWorld(stage.scene, { clack });
   progress(90);
   const applyGL = (light) => stage.setTheme(light);
   on('light', applyGL);
@@ -115,7 +123,7 @@ function frame(now) {
   const T = readTimeline(y, vh);
   updateOverlays(T);
   updateSections(vh, velocity);
-  updateReel(vh);
+  updateGallery(vh);
   updateAudio({ heroP: T.A, buildP: T.bp, lit: T.Lt, speed });
 
   if (!stage) return;
@@ -136,7 +144,7 @@ function frame(now) {
     light: state.light,
     pointer,
   });
-  pavilion.update({ a: T.a, tr: T.tr, Lt: T.Lt, light: state.light, sun: stage.sun });
+  world.update(T, { light: state.light, sun: stage.sun });
   stage.renderer.render(stage.scene, stage.camera);
 }
 requestAnimationFrame(frame);

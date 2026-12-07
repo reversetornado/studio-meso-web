@@ -3,11 +3,14 @@
 :root {
   --edge: max(16px, 6vw, calc((100vw - 1120px) / 2)); /* shared left/right margin for every section */
   --ch: min(52vh, 460px); /* project card height in the reel */
-  --radius-lg: clamp(24px, 3vw, 36px);
-  --radius-md: 20px;
-  --radius-sm: 14px;
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-sm: 6px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --sans: 'Montserrat', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sans: "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --wide: "wdth" 125; /* expanded cut of Archivo for headings */
+  --cell: 8px; /* one block of the MESO grid */
   --brand: #f1582d;
 
   color-scheme: dark;

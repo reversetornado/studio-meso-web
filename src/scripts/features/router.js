@@ -69,8 +69,8 @@ export function initRouter() {
     const b = e.target.closest('.pc');
     if (b) openDetail(b.dataset.k);
   });
-  $('#reel').addEventListener('click', (e) => {
-    const c = e.target.closest('.card');
+  $('#ring')?.addEventListener('click', (e) => {
+    const c = e.target.closest('.slide');
     if (!c) return;
     e.preventDefault();
     setCategory('All');

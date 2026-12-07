@@ -61,6 +61,18 @@ address {
   height: 20px;
   flex: none;
 }
+h1,
+h2,
+h3 {
+  font-variation-settings: var(--wide);
+}
+.mono {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--mute);
+  font-weight: 500;
+}
 h2 {
   font-size: clamp(28px, 3.4vw, 44px);
   line-height: 1.1;
@@ -69,22 +81,26 @@ h2 {
   margin: 0;
   text-wrap: balance;
 }
+/* section label: sheet number + name, like an architect's title block */
 .lbl {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--mute);
-  margin: 0 0 24px;
+  margin: 0 0 22px;
   display: flex;
   align-items: center;
   gap: 10px;
 }
 .lbl::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
+  content: "";
+  width: var(--cell);
+  height: var(--cell);
   background: var(--or);
+}
+.lbl-n {
+  color: var(--ink);
+  order: -1;
 }
 .lbl-c {
   justify-content: center;
@@ -103,6 +119,23 @@ h2 {
 .panel {
   border-radius: var(--radius-lg);
   padding: clamp(26px, 5.5vw, 76px);
+}
+/* crop marks at the panel corners, as on a drawing sheet */
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  pointer-events: none;
+  opacity: 0.6;
+  background:
+    linear-gradient(var(--or), var(--or)) 0 0 / 14px 1px no-repeat,
+    linear-gradient(var(--or), var(--or)) 0 0 / 1px 14px no-repeat,
+    linear-gradient(var(--line), var(--line)) 100% 0 / 14px 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) 100% 0 / 1px 14px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 100% / 14px 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 100% / 1px 14px no-repeat,
+    linear-gradient(var(--or), var(--or)) 100% 100% / 14px 1px no-repeat,
+    linear-gradient(var(--or), var(--or)) 100% 100% / 1px 14px no-repeat;
 }
 .sec-head {
   display: flex;

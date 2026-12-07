@@ -35,7 +35,7 @@
   gap: 4px;
   flex-wrap: wrap;
   padding: 5px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   margin: 0 0 34px;
   width: fit-content;
   max-width: 100%;
@@ -48,7 +48,7 @@
   font: 500 13px var(--sans);
   height: 38px;
   padding: 0 15px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition:
     background 0.3s,
