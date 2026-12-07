@@ -11,7 +11,7 @@ export function createStage(canvas) {
     powerPreference: 'high-performance',
   });
   renderer.setClearColor(0x000000, 0);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, lite ? 1 : 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, lite ? 1 : 1.25));
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   // shadows: soft PCF on capable devices, none on lite ones. The map is only

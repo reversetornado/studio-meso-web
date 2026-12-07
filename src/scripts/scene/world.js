@@ -1,7 +1,7 @@
 /**
- * The built world: one model per discipline on a shared ground, each
- * assembling from blocks. The pavilion is built in the story (scene/story.js);
- * all six are built in #work next to their projects (features/gallery.js).
+ * The built world: models on a shared ground, each assembling from blocks.
+ * The pavilion is built in the story (scene/story.js). Six discipline models
+ * are registered; createWorld builds only the ones listed in `use`.
  */
 import * as THREE from 'three';
 import { sm, cl } from '../core/util.js';
@@ -23,15 +23,18 @@ export const MODELS = {
   branding: brand,
 };
 
-export function createWorld(scene, { clack }) {
+export function createWorld(scene, { clack, use = ['exhibitions'] }) {
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
   const M = createMaterials();
   const onLand = (lv) => clack(1 + lv * 0.5);
 
+  // Only the models the page shows are built (today: the pavilion in the
+  // story). The other disciplines stay registered for later use.
   const models = {};
-  for (const [id, def] of Object.entries(MODELS)) {
+  for (const id of use) {
+    const def = MODELS[id];
     const m = createModel(group, M, { size: def.size, scale: (def.scale ?? 1.65) * (9 / def.size), onLand });
     def.build(m.k);
     models[id] = m;

@@ -59,22 +59,36 @@ export function swap(el, title, text, extra = '') {
   el.replaceChildren(d);
 }
 
+/** Write a style only when it changes (these run every frame). */
+const put = (sel, prop, v) => {
+  const el = (put[sel] ||= $(sel));
+  const k = '_' + prop;
+  if (el[k] === v) return;
+  el[k] = v;
+  el.style[prop] = v;
+};
+
 export function updateOverlays(T) {
   const { hs, tr, bp, a, close } = T;
   const stages = siteData.stages;
-  $('#hcopy').style.opacity = 1 - cl(hs * 6);
-  const tg = $('#tag'),
-    to = sm(cl((hs - 0.55) / 0.1)) * (1 - sm(cl((hs - 0.84) / 0.08)));
-  tg.style.opacity = to;
-  tg.style.transform = `translateY(${(1 - to) * 20}px)`;
+  if (T.past && put.done) return; // story is behind us and already cleared
+  put.done = T.past;
+  put('#hcopy', 'opacity', (1 - cl(hs * 6)).toFixed(3));
+  const to = sm(cl((hs - 0.55) / 0.1)) * (1 - sm(cl((hs - 0.84) / 0.08)));
+  put('#tag', 'opacity', to.toFixed(3));
+  put('#tag', 'transform', `translateY(${((1 - to) * 20).toFixed(1)}px)`);
 
   // process stages while the pavilion assembles
-  const capO = cl(bp * 12) * (1 - sm(cl((bp - 0.6) / 0.04)));
-  $('#cap').style.opacity = capO;
-  $('#steps').style.opacity = capO;
-  $('#pct').style.opacity = capO;
-  $('#btop').style.opacity = cl(tr * 3) * (1 - cl(bp * 14));
-  $('#pct').innerHTML = Math.round(a * 100) + '<sup>%</sup>';
+  const capO = (cl(bp * 12) * (1 - sm(cl((bp - 0.6) / 0.04)))).toFixed(3);
+  put('#cap', 'opacity', capO);
+  put('#steps', 'opacity', capO);
+  put('#pct', 'opacity', capO);
+  put('#btop', 'opacity', (cl(tr * 3) * (1 - cl(bp * 14))).toFixed(3));
+  const pc = Math.round(a * 100);
+  if (pc !== put.pc) {
+    put.pc = pc;
+    $('#pct').innerHTML = pc + '<sup>%</sup>';
+  }
   const st = Math.min(stages.length - 1, Math.floor(a * stages.length * 1.00001));
   if (st !== stage && bp > 0) {
     stage = st;
@@ -84,7 +98,7 @@ export function updateOverlays(T) {
     blip(STAGE_NOTES[st % 4], 1.2, 0.05, 'triangle');
   }
 
-  $('#close').style.opacity = close;
+  put('#close', 'opacity', close.toFixed(3));
   $$('#kw li').forEach((li, i) => {
     const on = bp > CLOSE_AT + 0.02 + i * 0.02;
     if (on !== li.classList.contains('on')) {

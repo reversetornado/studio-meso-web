@@ -5,7 +5,7 @@
  * away as the story moves on to the pavilion.
  */
 import * as THREE from 'three';
-import { cl, lerp, eio, sm, isMobile } from '../core/util.js';
+import { cl, lerp, eio, sm, isMobile, lite } from '../core/util.js';
 import { GLYPH } from './models/parts.js';
 
 const LOGO_SRC = 'img/brand/logo-light-text.png';
@@ -75,7 +75,7 @@ function sampleLogo(img, step) {
 
 export async function createLogo(scene) {
   const img = await loadImage(LOGO_SRC);
-  const STEP = isMobile ? 5 : 4;
+  const STEP = lite ? 5 : 4; // block size in logo pixels: bigger = fewer blocks
   const pts = sampleLogo(img, STEP);
   const S = (isMobile ? 8 : 9.6) / LOGO_W,
     CS = STEP * S * 0.9,
@@ -84,15 +84,14 @@ export async function createLogo(scene) {
   const group = new THREE.Group();
   group.position.set(0, 4, 0);
   scene.add(group);
-  const mat = new THREE.MeshPhysicalMaterial({
+  // standard (not physical) material: thousands of instances, so keep it cheap
+  const mat = new THREE.MeshStandardMaterial({
     color: '#ffffff',
     metalness: 0.15,
-    roughness: 0.28,
-    clearcoat: 1,
-    clearcoatRoughness: 0.12,
+    roughness: 0.3,
   });
   const cubes = new THREE.InstancedMesh(new THREE.BoxGeometry(CS, CS, CS), mat, N);
-  cubes.castShadow = true;
+  cubes.castShadow = !lite;
   cubes.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   group.add(cubes);
 
@@ -172,18 +171,18 @@ export async function createLogo(scene) {
   group.add(glow);
 
   // liquid glass orb (vertices displaced every frame)
-  const orbGeo = new THREE.SphereGeometry(1.5, isMobile ? 64 : 110, isMobile ? 48 : 80);
+  const orbGeo = new THREE.SphereGeometry(1.5, lite ? 36 : 56, lite ? 24 : 40);
   const orbBase = orbGeo.attributes.position.array.slice();
   const orbMat = new THREE.MeshPhysicalMaterial({
     color: '#ffffff',
     metalness: 0,
     roughness: 0.04,
-    transmission: 1,
+    // transmission re-renders the scene behind the orb: only on capable devices
+    transmission: lite ? 0 : 1,
+    transparent: lite,
+    opacity: lite ? 0.55 : 1,
     thickness: 2.2,
     ior: 1.42,
-    dispersion: 3,
-    iridescence: 0.45,
-    iridescenceIOR: 1.25,
     clearcoat: 1,
     clearcoatRoughness: 0.05,
     attenuationColor: new THREE.Color('#ffe0d4'),

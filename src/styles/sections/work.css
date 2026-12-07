@@ -32,7 +32,7 @@
 }
 .ring {
   position: absolute;
-  left: 64%;
+  left: 50%;
   top: 50%;
   width: 0;
   height: 0;
@@ -40,7 +40,7 @@
   will-change: transform;
 }
 .slide {
-  --h: min(46vh, 420px);
+  --h: min(54vh, 500px);
   position: absolute;
   left: 0;
   top: 0;
@@ -151,7 +151,7 @@
 @media (max-width: 900px) {
   .ring {
     left: 50%;
-    top: 68%;
+    top: 50%;
   }
   .wdisc {
     display: none;
@@ -173,7 +173,7 @@
 }
 @media (max-width: 700px) {
   .slide {
-    --h: 30vh;
+    --h: 42vh;
     width: min(calc(var(--h) * min(var(--r), 1.4)), 78vw);
   }
   .now {
@@ -181,6 +181,9 @@
   }
   .now b {
     font-size: 16px;
+  }
+  .now .mono {
+    display: none;
   }
   .work-foot {
     padding-right: 86px;
@@ -316,11 +319,10 @@
     font-size: 22px;
   }
   .ring {
-    left: 68%;
     top: 52%;
   }
   .slide {
-    --h: 46vh;
+    --h: 50vh;
   }
   .wquote {
     font-size: 14px;
@@ -340,4 +342,14 @@
   .dword {
     font-size: clamp(48px, 15vh, 120px);
   }
+}
+
+/* side photos dim with distance from the front (set by gallery.js) */
+.slide-ph::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: var(--dim, 0);
+  pointer-events: none;
 }

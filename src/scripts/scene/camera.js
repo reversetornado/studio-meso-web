@@ -34,22 +34,3 @@ export function updateCamera(camera, { t, A, a, Lt, close, bp, e }, mouse) {
   camera.position.lerp(pos, 0.12);
   camera.lookAt(tgt);
 }
-
-/**
- * Work section: orbit the discipline model that is being built next to the
- * project photos. `u` (0..1) runs across that discipline's projects, so every
- * model turns from the same three-quarter view to the same end view.
- */
-const wPos = new THREE.Vector3(),
-  wTgt = new THREE.Vector3(0, 1.6, 0);
-export function updateWorkCamera(camera, { u, t }, mouse, snap) {
-  const az = -0.95 + u * 1.25,
-    el = 0.62 - u * 0.12,
-    r = isMobile ? 115 : 100;
-  wPos.set(r * Math.cos(el) * Math.sin(az), wTgt.y + r * Math.sin(el), r * Math.cos(el) * Math.cos(az));
-  wPos.x += mouse.x * 0.8;
-  wPos.y += mouse.y * 0.5;
-  if (snap) camera.position.copy(wPos);
-  else camera.position.lerp(wPos, 0.1);
-  camera.lookAt(wTgt);
-}

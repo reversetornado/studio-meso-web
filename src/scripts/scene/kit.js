@@ -7,7 +7,7 @@
  * See models/*.js for examples, and docs/ARCHITECTURE.md#3d-models.
  */
 import * as THREE from 'three';
-import { cl, sm, eio } from '../core/util.js';
+import { cl, sm, eio, lite } from '../core/util.js';
 
 export function createMaterials() {
   return {
@@ -186,7 +186,10 @@ export function createModel(parent, M, { size = 9, scale = 1.9, onLand } = {}) {
     const X = x - half,
       Z = z - half;
     const m = new THREE.Mesh(geo, mat);
-    m.castShadow = o.cast !== false && !mat.transparent;
+    // only pieces big enough to matter cast shadows (each caster is an extra draw)
+    geo.boundingBox || geo.computeBoundingBox();
+    const sz = geo.boundingBox.getSize(new THREE.Vector3());
+    m.castShadow = o.cast !== false && !mat.transparent && Math.max(sz.x, sz.y, sz.z) > 0.35;
     m.receiveShadow = true;
     const r = () => Math.random() - 0.5;
     const P = new THREE.Vector3(X, y, Z);
@@ -196,7 +199,7 @@ export function createModel(parent, M, { size = 9, scale = 1.9, onLand } = {}) {
     // dissolve direction: up and outward, like blocks lifting off
     const D = new THREE.Vector3(X * 0.3 + r() * 2, 4 + Math.random() * 6, Z * 0.3 + r() * 2);
     let lm = null;
-    if (o.edges) {
+    if (o.edges && !lite) {
       lm = new THREE.LineBasicMaterial({ color: '#ff8a5f', transparent: true, opacity: 0, depthWrite: false });
       m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 28), lm));
     }
@@ -238,7 +241,10 @@ export function createModel(parent, M, { size = 9, scale = 1.9, onLand } = {}) {
       const s = 1 - o;
       pc.m.rotation.set(pc.r0.x * (1 - q) + pc.rx, pc.r0.y * (1 - q) + pc.ry + o * 0.4, pc.r0.z * (1 - q) + pc.rz);
       pc.m.scale.setScalar(Math.max(g * s, 0.0001));
-      if (pc.lm) pc.lm.opacity = (1 - q) * 0.85 * g + (q > 0.999 ? 0 : 0.1);
+      if (pc.lm) {
+        pc.lm.opacity = (1 - q) * 0.85 * g + (q > 0.999 ? 0 : 0.1);
+        pc.lm.visible = pc.lm.opacity > 0.01; // landed pieces drop their outline draw
+      }
       if (q > 0.985 && !pc.done) {
         pc.done = true;
         if (p < 0.99 && onLand) onLand(pc.lv / maxLv);

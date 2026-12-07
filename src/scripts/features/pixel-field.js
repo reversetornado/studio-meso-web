@@ -3,7 +3,7 @@
  * a fainter major line every five cells, tiny ticks where majors cross),
  * blocks that light up under the cursor, and a few walkers that trace maze
  * paths (right-angle turns only, like the mark) and fade slowly. The grid is
- * drawn once into a pattern tile; only the walkers redraw, at about 30 fps.
+ * drawn once as a CSS background; only the walkers redraw, at 20 to 30 fps.
  * Pauses when the tab is hidden and stays a static grid for reduced motion.
  */
 import { $, lite, reducedMotion } from '../core/util.js';
@@ -33,7 +33,6 @@ export function initPixelField() {
     tile = null,
     tileLight = null,
     last = 0,
-    lastY = -1,
     dirty = true,
     dirtyTile = true;
   const lit = new Map(); // "col,row" -> life 0..1
@@ -69,8 +68,11 @@ export function initPixelField() {
     t.fillRect(T - 3, -0.25, 3, 0.5);
     t.fillRect(-0.25, T - 3, 0.5, 3);
     tileLight = light;
-    tile = g.createPattern(c, 'repeat');
-    tile.setTransform?.(new DOMMatrix().scale(1 / dpr));
+    // the grid never changes while scrolling, so it is a CSS background of
+    // the canvas (painted once); the canvas itself only draws the walkers
+    cv.style.backgroundImage = `url(${c.toDataURL()})`;
+    cv.style.backgroundSize = `${T}px ${T}px`;
+    tile = true;
   };
   size();
   addEventListener('resize', size);
@@ -95,24 +97,17 @@ export function initPixelField() {
     if (document.hidden || now - last < FRAME_MS) return;
     last = now;
     const still = !lit.size && !trail.length && !animate;
-    if (still && !dirty && scrollY === lastY) return;
+    if (still && !dirty && state.light === tileLight) return;
     dirty = false;
-    lastY = scrollY;
 
     const light = state.light;
     const or = light ? '232,86,42' : '255,112,67';
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
-    const off = (scrollY * 0.15) % (CELL * MAJOR);
     if (!tile || tileLight !== light || dirtyTile) {
       dirtyTile = false;
       makeTile(light);
     }
-    g.save();
-    g.translate(0, -off);
-    g.fillStyle = tile;
-    g.fillRect(0, 0, W, H + CELL * MAJOR);
-    g.restore();
 
     for (const [k, v] of lit) {
       const [c, r] = k.split(',').map(Number);

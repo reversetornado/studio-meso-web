@@ -9,7 +9,7 @@
  * Uses its own small three.js renderer and only renders while on screen.
  */
 import * as THREE from 'three';
-import { $, $$, cl, siteData, escapeHtml, isMobile, reducedMotion } from '../core/util.js';
+import { $, $$, cl, siteData, escapeHtml, isMobile, reducedMotion, lite } from '../core/util.js';
 import { state, on } from '../core/state.js';
 import { blip } from './audio.js';
 
@@ -34,12 +34,12 @@ export async function initGlobe() {
   const places = siteData.places || [];
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+    renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: !lite, alpha: true });
   } catch {
     cv.closest('.globe-wrap').classList.add('no-gl');
     return;
   }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, lite ? 1 : 1.5));
   renderer.setClearColor(0, 0);
 
   const scene = new THREE.Scene();

@@ -104,19 +104,38 @@ const cuts = () =>
   ]));
 
 /** Per-frame updates for scroll-linked effects. */
-export function updateSections(vh, velocity) {
+/**
+ * Per-frame scroll effects. Each block runs only while its section is on
+ * screen, reads layout before writing styles (no forced re-layouts), and
+ * writes only values that changed.
+ */
+let lastWordsLit = -1,
+  wallCols = 0;
+addEventListener('resize', () => (wallCols = 0));
+export function updateSections(vh) {
+  // manifesto: words light up as you read down
   const ms = $('#studio').getBoundingClientRect();
-  const mp = cl((vh * 0.85 - ms.top) / (ms.height * 0.75));
-  const w = words();
-  w.forEach((el, i) => (el.style.opacity = i / w.length < mp ? 1 : 0.14));
-
-  const tm = $('#team').getBoundingClientRect();
-  if (tm.top < vh && tm.bottom > 0) {
-    for (const [el, k] of cuts()) {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--py', ((r.top + r.height / 2 - vh / 2) * k * -1).toFixed(1) + 'px');
+  if (ms.top < vh && ms.bottom > 0) {
+    const w = words();
+    const lit = Math.ceil(cl((vh * 0.85 - ms.top) / (ms.height * 0.75)) * w.length);
+    if (lit !== lastWordsLit) {
+      w.forEach((el, i) => (el.style.opacity = i < lit ? 1 : 0.14));
+      lastWordsLit = lit;
     }
   }
+
+  // team: gentle parallax per portrait
+  const tm = $('#team').getBoundingClientRect();
+  if (tm.top < vh && tm.bottom > 0) {
+    const list = cuts();
+    const rs = list.map(([el]) => el.getBoundingClientRect());
+    list.forEach(([el, k], i) => {
+      const r = rs[i];
+      if (r.bottom < -200 || r.top > vh + 200) return;
+      el.style.setProperty('--py', Math.round((r.top + r.height / 2 - vh / 2) * k * -1) + 'px');
+    });
+  }
+
   // client wall: tiles flip from MESO blocks to clients in a diagonal wave
   const wl = $('#wall');
   if (wl) {
@@ -124,13 +143,17 @@ export function updateSections(vh, velocity) {
     if (r.top < vh && r.bottom > 0) {
       const p = cl((vh - r.top) / (vh * 0.5 + r.height * 0.35));
       const t = tiles();
-      const cols = getComputedStyle(wl).gridTemplateColumns.split(' ').length;
+      wallCols ||= getComputedStyle(wl).gridTemplateColumns.split(' ').length;
+      const cols = wallCols;
       const span = cols + Math.ceil(t.length / cols) - 2 || 1;
       t.forEach((el, i) => {
         const d = ((i % cols) + Math.floor(i / cols)) / span;
-        el.style.setProperty('--f', cl(p * 1.6 - d * 0.6).toFixed(3));
+        const f = cl(p * 1.6 - d * 0.6).toFixed(2);
+        if (el._f !== f) {
+          el._f = f;
+          el.style.setProperty('--f', f);
+        }
       });
     }
   }
-  document.documentElement.style.setProperty('--skew', `${cl(velocity * -0.08, -8, 8)}deg`);
 }
