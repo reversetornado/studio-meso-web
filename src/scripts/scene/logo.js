@@ -109,6 +109,8 @@ export async function createLogo(scene) {
     colB = new THREE.Color('#f1582d'),
     colG = new THREE.Color('#2b2a29'),
     colB2 = new THREE.Color('#ff7f52');
+  const colInk = new THREE.Color('#3a3431'); // wordmark blocks on the day theme
+  const isText = new Uint8Array(N);
   let minX = 1e9,
     maxX = -1e9;
   for (let i = 0; i < N; i++) {
@@ -131,8 +133,18 @@ export async function createLogo(scene) {
     ph[i] = Math.random() * 100;
     sc[i] = 0.78 + Math.random() * 0.34;
     const r2 = Math.random();
-    cubes.setColorAt(i, isBrand ? (r2 < 0.8 ? colB : colB2) : r2 < 0.06 ? colB : r2 < 0.12 ? colG : colS);
+    const c = isBrand ? (r2 < 0.8 ? colB : colB2) : r2 < 0.06 ? colB : r2 < 0.12 ? colG : colS;
+    isText[i] = c === colS ? 1 : 0;
+    cubes.setColorAt(i, c);
   }
+  // "STUDIO MESO" is cream on the night theme and charcoal on the day theme
+  let inkLight = null;
+  const tintText = (light) => {
+    if (inkLight === light) return;
+    inkLight = light;
+    for (let i = 0; i < N; i++) if (isText[i]) cubes.setColorAt(i, light ? colInk : colS);
+    cubes.instanceColor.needsUpdate = true;
+  };
   for (let i = 0; i < N; i++) dl[i] = ((tgt[i * 3] - minX) / (maxX - minX)) * 0.55 + Math.random() * 0.25;
   cubes.instanceColor.needsUpdate = true;
 
@@ -194,6 +206,7 @@ export async function createLogo(scene) {
    * mouse: NDC vector, hasMouse, mvx: pointer speed (decays here)
    */
   function update({ t, dt, A, burst, intro, camera, mouse, hasMouse, light, pointer }) {
+    tintText(light);
     group.visible = burst < 0.999;
     if (!group.visible) return;
     ray.setFromCamera(mouse, camera);

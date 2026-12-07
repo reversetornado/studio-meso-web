@@ -74,8 +74,8 @@ export function updateGallery(vh) {
   if (r.top >= vh || r.bottom <= 0) return idle;
   const span = wk.offsetHeight - vh;
   const n = slides.length,
-    wide = innerWidth > 900;
-  const raw = (-r.top / span) * (n - 1); // runs below 0 while the section scrolls in
+    wide = innerWidth > 900 || (innerWidth > innerHeight && innerHeight < 600); // split view, as in main.js
+  const raw = (-r.top / span) * (n - 0.3); // below 0 while the section scrolls in; past n-1 for the closing line
   const pos = cl(raw, 0, n - 1),
     a = Math.floor(pos),
     x0 = lerp(centers[a], centers[Math.min(a + 1, n - 1)], pos - a);
@@ -110,6 +110,19 @@ export function updateGallery(vh) {
       $('#wType').textContent = pr.type;
     }
   }
+  // one line per project; after the last photo, the closing line
+  const q = $('#wQuote');
+  const line =
+    raw > n - 0.75 && q.dataset.closing
+      ? q.dataset.closing
+      : siteData.projects.find((x) => x.id === slides[f].dataset.k)?.line || '';
+  if (q.dataset.now !== line) {
+    q.dataset.now = line;
+    q.classList.remove('in');
+    void q.offsetWidth;
+    q.textContent = line;
+    q.classList.add('in');
+  }
 
   // 3D: build the current group's model across its photos, then clear it
   const models = {};
@@ -132,5 +145,7 @@ export function updateGallery(vh) {
     curGroup = gi;
     if (!first || gi > 0) setDiscipline(gi);
   }
-  return { active: true, models, u, group: gi, enter: cl(1 - r.top / vh) };
+  // the 3D canvas is fixed; move it with the section while it enters and leaves
+  const shift = r.top > 0 ? r.top : r.bottom < vh ? r.bottom - vh : 0;
+  return { active: true, models, u, group: gi, enter: cl(1 - r.top / vh), shift };
 }

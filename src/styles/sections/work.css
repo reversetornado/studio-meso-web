@@ -7,13 +7,13 @@
 .work .stick {
   pointer-events: auto;
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  padding: clamp(86px, 12vh, 120px) 0 clamp(20px, 4vh, 40px);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  padding: clamp(78px, 12vh, 120px) 0 clamp(16px, 4vh, 40px);
 }
 .work-head {
   display: flex;
   justify-content: space-between;
-  align-items: end;
+  align-items: flex-start;
   gap: 24px;
   flex-wrap: wrap;
   padding: 0 var(--edge);
@@ -103,7 +103,7 @@
 }
 .work-foot {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 300px minmax(0, 1fr) auto;
   align-items: center;
   gap: clamp(16px, 3vw, 40px);
   padding: 0 var(--edge);
@@ -113,7 +113,13 @@
   grid-template-columns: auto auto;
   column-gap: 12px;
   align-items: baseline;
-  min-width: 220px;
+  width: 300px;
+}
+.now b,
+.now span:last-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .now .mono {
   grid-row: span 2;
@@ -129,6 +135,9 @@
   color: var(--mute);
 }
 .wbar {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  margin-bottom: 10px;
   height: 2px;
   background: var(--line);
 }
@@ -147,6 +156,20 @@
   .wdisc {
     display: none;
   }
+  .work-foot {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .now {
+    width: auto;
+    min-width: 0;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .wquote {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    white-space: normal;
+    margin-bottom: 8px;
+  }
 }
 @media (max-width: 700px) {
   .slide {
@@ -160,12 +183,7 @@
     font-size: 16px;
   }
   .work-foot {
-    grid-template-columns: 1fr auto;
     padding-right: 86px;
-  }
-  .work-foot .wbar {
-    grid-column: 1 / -1;
-    grid-row: 2;
   }
   .work-head > p {
     display: none;
@@ -175,15 +193,55 @@
 /* Discipline panel: as the photos of one discipline pass, its 3D model builds
    on the left (rendered by the WebGL canvas behind this section). */
 .wdisc {
-  min-width: 230px;
+  /* fixed size, so the box never jumps as disciplines change */
+  width: 290px;
+  flex: none;
   padding: 14px 18px 16px;
   border-radius: var(--radius-md);
 }
 .wdisc h3 {
   margin: 6px 0 12px;
-  font-size: 19px;
+  font-size: 18px;
+  line-height: 1.2;
+  height: 2.4em;
+  display: flex;
+  align-items: flex-start;
+  overflow: hidden;
   letter-spacing: -0.02em;
 }
+/* the line under the photos: one per project, then a closing line */
+.wquote {
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(15px, 1.45vw, 22px);
+  font-weight: 650;
+  font-variation-settings: var(--wide);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.wquote::before {
+  content: '';
+  display: inline-block;
+  width: 0.42em;
+  height: 0.42em;
+  margin-right: 0.5em;
+  vertical-align: 0.12em;
+  background: var(--or);
+}
+.wquote.in {
+  animation: wq 0.9s var(--ease);
+}
+@keyframes wq {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(6px);
+  }
+}
+
 .dindex {
   list-style: none;
   margin: 0;
@@ -241,5 +299,45 @@
     font-size: 16vw;
     top: 30%;
     bottom: auto;
+  }
+}
+
+/* phones held sideways: split like desktop, with less chrome */
+@media (orientation: landscape) and (max-height: 600px) {
+  .work .stick {
+    padding-top: 64px;
+  }
+  .work-head .lbl,
+  .wdisc,
+  .dword {
+    display: none;
+  }
+  .work-head h2 {
+    font-size: 22px;
+  }
+  .ring {
+    left: 68%;
+    top: 52%;
+  }
+  .slide {
+    --h: 46vh;
+  }
+  .wquote {
+    font-size: 14px;
+  }
+}
+/* short screens (landscape tablets, small laptops): keep everything in view */
+@media (max-height: 820px) and (min-width: 901px) {
+  .dindex {
+    display: none;
+  }
+  .wdisc h3 {
+    margin-bottom: 0;
+  }
+  .slide {
+    --h: min(40vh, 360px);
+  }
+  .dword {
+    font-size: clamp(48px, 15vh, 120px);
   }
 }

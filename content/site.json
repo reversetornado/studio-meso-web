@@ -291,7 +291,8 @@
         "img/projects/imperial-sugandh-1.webp",
         "img/projects/imperial-sugandh-2.webp",
         "img/projects/imperial-sugandh-3.webp"
-      ]
+      ],
+      "line": "Heritage you can walk into."
     },
     {
       "id": "imperial-dubai",
@@ -310,7 +311,8 @@
       "images": [
         "img/projects/imperial-dubai-2.webp",
         "img/projects/imperial-dubai-3.webp"
-      ]
+      ],
+      "line": "Two floors. One unforgettable first impression."
     },
     {
       "id": "akanksha-frankfurt",
@@ -332,7 +334,8 @@
         "img/projects/akanksha-frankfurt-4.webp",
         "img/projects/akanksha-unified-1.webp",
         "img/projects/akanksha-unified-2.webp"
-      ]
+      ],
+      "line": "Hide the product, and everyone wants to look."
     },
     {
       "id": "aac-istanbul",
@@ -351,7 +354,8 @@
       "images": [
         "img/projects/aac-istanbul-2.webp",
         "img/projects/aac-istanbul-3.webp"
-      ]
+      ],
+      "line": "A brand idea, turned into architecture."
     },
     {
       "id": "pentachem-dubai",
@@ -370,7 +374,8 @@
       "images": [
         "img/projects/pentachem-dubai-2.webp",
         "img/projects/pentachem-dubai-3.webp"
-      ]
+      ],
+      "line": "Chemistry, made warm enough to linger in."
     },
     {
       "id": "surbhi",
@@ -389,7 +394,8 @@
       "images": [
         "img/projects/surbhi-2.webp",
         "img/projects/surbhi-3.webp"
-      ]
+      ],
+      "line": "Fabric tells the story. The space turns the page."
     },
     {
       "id": "abhinav",
@@ -545,7 +551,8 @@
         "img/projects/parsons-2.webp",
         "img/projects/parsons-3.webp",
         "img/projects/parsons-4.webp"
-      ]
+      ],
+      "line": "Thirty-seven years, told in a single walk."
     },
     {
       "id": "museum",
@@ -556,7 +563,8 @@
       "image": "img/projects/museum.webp",
       "ratio": 1.333,
       "featured": true,
-      "_todo": "Confirm project name with the studio"
+      "_todo": "Confirm project name with the studio",
+      "line": "Some stories need room to breathe."
     },
     {
       "id": "havells",
@@ -566,7 +574,8 @@
       "model": "retail",
       "image": "img/projects/havells.webp",
       "ratio": 0.536,
-      "featured": true
+      "featured": true,
+      "line": "A store you can read from across the street."
     },
     {
       "id": "madhulika",
@@ -576,7 +585,8 @@
       "model": "retail",
       "image": "img/projects/madhulika.webp",
       "ratio": 2.528,
-      "featured": true
+      "featured": true,
+      "line": "Good food deserves a room that remembers it."
     },
     {
       "id": "lullabuy",
@@ -588,7 +598,8 @@
       "ratio": 1.25,
       "featured": true,
       "city": "Gwalior",
-      "country": "India"
+      "country": "India",
+      "line": "Built for small hands and big wonder."
     },
     {
       "id": "ahsoyum",
@@ -615,7 +626,8 @@
       "images": [
         "img/projects/office-delhi-1.webp",
         "img/projects/office-delhi-2.webp"
-      ]
+      ],
+      "line": "Daylight is the best furniture."
     },
     {
       "id": "cooffiz",
@@ -625,7 +637,8 @@
       "model": "offices",
       "image": "img/projects/cooffiz.webp",
       "ratio": 1.772,
-      "featured": true
+      "featured": true,
+      "line": "Where strangers start working like a team."
     },
     {
       "id": "office",
@@ -645,7 +658,8 @@
       "model": "residential",
       "image": "img/projects/dining.webp",
       "ratio": 1.333,
-      "featured": true
+      "featured": true,
+      "line": "The table is where a home gathers."
     },
     {
       "id": "kurkure",
@@ -664,7 +678,8 @@
       "images": [
         "img/projects/kurkure-tram-1.webp",
         "img/projects/kurkure-tram-2.webp"
-      ]
+      ],
+      "line": "A city icon, wearing a brand for a festival."
     },
     {
       "id": "sweets",
@@ -674,14 +689,16 @@
       "model": "branding",
       "image": "img/projects/sweets.webp",
       "ratio": 1.502,
-      "featured": true
+      "featured": true,
+      "line": "Celebration, wrapped before it is opened."
     }
   ],
   "work": {
     "label": "Featured projects",
     "title": "Spaces that <em>work.</em>",
     "text": "Each discipline builds itself in 3D as its projects pass by. Scroll to turn.",
-    "detailText": "Designed and delivered by Studio MESO, from concept to turnkey execution."
+    "detailText": "Designed and delivered by Studio MESO, from concept to turnkey execution.",
+    "closing": "Your space could be next. Let’s make it work."
   },
   "services": {
     "label": "Services",

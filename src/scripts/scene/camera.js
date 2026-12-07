@@ -43,7 +43,7 @@ export function updateCamera(camera, { t, A, a, Lt, close, bp, e }, mouse) {
 const wPos = new THREE.Vector3(),
   wTgt = new THREE.Vector3(0, 1.6, 0);
 export function updateWorkCamera(camera, { u, t }, mouse, snap) {
-  const az = -0.95 + u * 1.25 + t * 0.002,
+  const az = -0.95 + u * 1.25,
     el = 0.62 - u * 0.12,
     r = isMobile ? 115 : 100;
   wPos.set(r * Math.cos(el) * Math.sin(az), wTgt.y + r * Math.sin(el), r * Math.cos(el) * Math.cos(az));

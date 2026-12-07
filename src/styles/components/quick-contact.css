@@ -533,3 +533,8 @@ body.sheet-open .fab {
     display: none;
   }
 }
+@media (max-height: 600px) {
+  .fab-hint {
+    display: none;
+  }
+}

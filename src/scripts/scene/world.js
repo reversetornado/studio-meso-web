@@ -57,7 +57,7 @@ export function createWorld(scene, { clack }) {
   contact.rotation.x = -Math.PI / 2;
   contact.position.y = 0.01;
   group.add(contact);
-  const grid = new THREE.GridHelper(60, 60, '#f1582d', '#8a7d74');
+  const grid = new THREE.GridHelper(60, 60, '#8a7d74', '#8a7d74');
   grid.material.transparent = true;
   grid.material.opacity = 0;
   grid.position.y = 0.005;
@@ -79,7 +79,7 @@ export function createWorld(scene, { clack }) {
       const s = T.models[id] || { p: 0, out: 0 };
       m.update(s.p, s.out, s.fade ?? g);
     }
-    grid.material.opacity = 0.4 * g * (1 - T.Lt * 0.78);
+    grid.material.opacity = 0.3 * g * (1 - T.Lt * 0.8);
     M.glow.emissiveIntensity = 0.5 + T.Lt * 2.6;
     M.fabric.emissiveIntensity = 0.18 + T.Lt * 1.1;
     M.screen.emissiveIntensity = 0.35 + T.Lt * 0.8;
@@ -88,5 +88,22 @@ export function createWorld(scene, { clack }) {
     contact.material.opacity = g;
     sun.intensity = (light ? 2.6 : 2.3) - T.Lt * 0.6;
   }
-  return { group, update };
+  /** Compile all materials (incl. shadow depth) once, with every model shown. */
+  function warm(renderer, camera) {
+    const was = group.visible;
+    group.visible = true;
+    const roots = Object.values(models).map((m) => [m.root, m.root.visible]);
+    roots.forEach(([r]) => (r.visible = true));
+    try {
+      renderer.compile(scene, camera);
+      renderer.shadowMap.needsUpdate = true;
+      renderer.render(scene, camera);
+      renderer.clear();
+    } catch (e) {
+      console.warn('warm-up skipped', e);
+    }
+    roots.forEach(([r, v]) => (r.visible = v));
+    group.visible = was;
+  }
+  return { group, update, warm };
 }

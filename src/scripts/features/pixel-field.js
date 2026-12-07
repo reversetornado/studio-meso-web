@@ -6,12 +6,13 @@
  * drawn once into a pattern tile; only the walkers redraw, at about 30 fps.
  * Pauses when the tab is hidden and stays a static grid for reduced motion.
  */
-import { $, isMobile, reducedMotion } from '../core/util.js';
+import { $, lite, reducedMotion } from '../core/util.js';
 import { state } from '../core/state.js';
 
 const CELL = 20;
 const MAJOR = 5; // cells between major lines
-const WALKERS = isMobile ? 1 : 3;
+const WALKERS = lite ? 1 : 3;
+const FRAME_MS = lite ? 50 : 33; // about 20 or 30 fps
 const DIRS = [
   [1, 0],
   [0, 1],
@@ -91,7 +92,7 @@ export function initPixelField() {
 
   function draw(now) {
     requestAnimationFrame(draw);
-    if (document.hidden || now - last < 33) return;
+    if (document.hidden || now - last < FRAME_MS) return;
     last = now;
     const still = !lit.size && !trail.length && !animate;
     if (still && !dirty && scrollY === lastY) return;
@@ -115,7 +116,7 @@ export function initPixelField() {
 
     for (const [k, v] of lit) {
       const [c, r] = k.split(',').map(Number);
-      g.fillStyle = `rgba(${or},${(v * 0.1).toFixed(3)})`;
+      g.fillStyle = `rgba(${or},${(v * 0.07).toFixed(3)})`;
       g.fillRect(c * CELL + 4, r * CELL + 4, CELL - 8, CELL - 8);
       v - 0.025 <= 0 ? lit.delete(k) : lit.set(k, v - 0.025);
     }
@@ -143,10 +144,11 @@ export function initPixelField() {
     // hairline trails, fading slowly
     g.lineWidth = 1;
     g.lineCap = 'square';
-    const peak = light ? 0.2 : 0.16;
+    const peak = light ? 0.13 : 0.1;
+    const line = light ? '70,50,40' : '255,236,224'; // trails in ink, not orange
     for (let i = trail.length - 1; i >= 0; i--) {
       const s = trail[i];
-      g.strokeStyle = `rgba(${or},${(s.v * s.v * peak).toFixed(3)})`;
+      g.strokeStyle = `rgba(${line},${(s.v * s.v * peak).toFixed(3)})`;
       g.beginPath();
       g.moveTo(s.a[0] * CELL + 0.5, s.a[1] * CELL + 0.5);
       g.lineTo(s.b[0] * CELL + 0.5, s.b[1] * CELL + 0.5);
@@ -154,7 +156,7 @@ export function initPixelField() {
       s.v -= 0.006;
       if (s.v <= 0) trail.splice(i, 1);
     }
-    g.fillStyle = `rgba(${or},${light ? 0.45 : 0.4})`;
+    g.fillStyle = `rgba(${or},${light ? 0.35 : 0.3})`;
     for (const wk of walkers) g.fillRect(wk.c * CELL - 1.5, wk.r * CELL - 1.5, 3, 3);
   }
   requestAnimationFrame(draw);

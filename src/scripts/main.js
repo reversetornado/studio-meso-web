@@ -58,7 +58,10 @@ try {
   logo = await createLogo(stage.scene);
   progress(70);
   world = createWorld(stage.scene, { clack });
-  progress(90);
+  progress(80);
+  // compile every shader now, behind the entry screen, so nothing stalls mid-scroll
+  world.warm(stage.renderer, stage.camera);
+  progress(85);
   const applyGL = (light) => stage.setTheme(light);
   on('light', applyGL);
   applyGL(state.light);
@@ -98,8 +101,28 @@ function enter(withSound) {
 }
 $('#enterS').addEventListener('click', () => enter(true));
 $('#enterQ').addEventListener('click', () => enter(false));
-progress(100);
-setTimeout(() => $('#gate').classList.add('ready'), 300);
+preloadImages((f) => progress(85 + f * 15)).then(() => {
+  progress(100);
+  setTimeout(() => $('#gate').classList.add('ready'), 300);
+});
+
+/**
+ * Fetch and decode the images people meet while scrolling (work photos,
+ * team, services) while the entry screen is up, so they appear instantly.
+ * Gives up after 8 s on slow connections; the rest keep loading lazily.
+ */
+function preloadImages(onProgress) {
+  const imgs = [...document.querySelectorAll('#work img, #team img, #services img, #studio img, #insights img')];
+  if (!imgs.length) return Promise.resolve();
+  let done = 0;
+  const one = (img) => {
+    img.loading = 'eager';
+    return (img.decode ? img.decode() : Promise.resolve())
+      .catch(() => {})
+      .finally(() => onProgress(++done / imgs.length));
+  };
+  return Promise.race([Promise.all(imgs.map(one)), new Promise((r) => setTimeout(r, 8000))]);
+}
 
 /* ---------- frame loop ---------- */
 const clock = new THREE.Clock();
@@ -136,6 +159,7 @@ function frame(now) {
   if (workMode) return renderWork(W, t);
   if (wasWork) {
     wasWork = false;
+    $('#gl').style.transform = '';
     stage.camera.clearViewOffset();
     logo.group.visible = true;
   }
@@ -156,6 +180,7 @@ function frame(now) {
     pointer,
   });
   world.update(T, { light: state.light, sun: stage.sun });
+  stage.renderer.shadowMap.needsUpdate = true;
   stage.renderer.render(stage.scene, stage.camera);
 }
 requestAnimationFrame(frame);
@@ -165,6 +190,7 @@ let wasWork = false;
 function renderWork(W, t) {
   const cam = stage.camera;
   const enter = !wasWork;
+  $('#gl').style.transform = W.shift ? `translate3d(0,${W.shift.toFixed(1)}px,0)` : '';
   if (enter) {
     wasWork = true;
     logo.group.visible = false;
@@ -173,9 +199,21 @@ function renderWork(W, t) {
   // leaving the photo arc clear
   const w = innerWidth,
     h = innerHeight;
-  if (w > 900) cam.setViewOffset(w, h, w * 0.2, -h * 0.14, w, h);
+  // split view (model left, photos right) on wide screens and phones held sideways
+  if (w > 900 || (w > h && h < 600)) cam.setViewOffset(w, h, w * 0.2, -h * (h < 600 ? 0.04 : 0.14), w, h);
   else cam.setViewOffset(w, h, 0, h * 0.15, w, h);
+  // Nothing to draw when the page and pointer are still: after the camera has
+  // settled, skip frames entirely (keeps old devices cool and scrolling smooth).
+  const sig = `${scrollY}|${mouse.x.toFixed(3)}|${mouse.y.toFixed(3)}|${w}x${h}|${state.light}`;
+  if (sig !== workSig || enter) {
+    workSig = sig;
+    workSettle = 45;
+  } else if (workSettle-- <= 0) return;
+  const moved = workSettle === 45;
   updateWorkCamera(cam, { u: W.u, t }, mouse, enter);
   world.update({ tr: 1, Lt: 1, models: W.models }, { light: state.light, sun: stage.sun });
+  if (moved) stage.renderer.shadowMap.needsUpdate = true;
   stage.renderer.render(stage.scene, cam);
 }
+let workSig = '',
+  workSettle = 0;

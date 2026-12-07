@@ -19,7 +19,7 @@
   --b2: #3e3346;
   --b3: #22323f;
   --b4: #b98a5e;
-  --bop: 0.26;
+  --bop: 0.16;
   --ink: #f6f1ec;
   --ink2: #d7d0ca;
   --mute: #a79e98;
@@ -42,9 +42,9 @@
   --b2: #e2d8ea;
   --b3: #d3e2ea;
   --b4: #f3d3a8;
-  --bop: 0.42;
-  --ink: #1c1816;
-  --ink2: #3d3632;
+  --bop: 0.24;
+  --ink: #3a3431; /* warm charcoal, never pure black */
+  --ink2: #5c534d;
   --mute: #7a706a;
   --or: #e64a1f;
   --or2: #f1582d;

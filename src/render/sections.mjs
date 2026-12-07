@@ -8,6 +8,27 @@
  * order it should appear, and add its styles in src/styles/sections/.
  */
 import { esc, rich, plain, attr, map, logo, icon } from './util.mjs';
+import { GLYPH } from '../scripts/scene/models/parts.js';
+
+/**
+ * The MESO mark as a backdrop graphic: its 48 modules as faint blocks, a
+ * couple of them in brand orange. Turned and mirrored per person (seed), so
+ * every portrait sits on a different view of the same mark.
+ */
+const markBg = (seed) => {
+  const cells = [];
+  GLYPH.forEach((row, r) => [...row].forEach((ch, c) => ch === '#' && cells.push([r, c])));
+  const hot = new Set([(seed * 7) % cells.length, (seed * 13 + 5) % cells.length]);
+  const rot = (seed % 4) * 90,
+    flip = seed % 2 ? -1 : 1;
+  const rects = cells
+    .map(
+      ([r, c], i) =>
+        `<rect${hot.has(i) ? ' class="o"' : ''} x="${c + 0.07}" y="${(r * 1.1 + 0.07).toFixed(2)}" width=".86" height=".96" style="--k:${((r + c) * 0.035).toFixed(3)}s"/>`,
+    )
+    .join('');
+  return `<svg class="mem-bg" viewBox="-0.5 -0.5 11 11" aria-hidden="true"><g transform="rotate(${rot} 5 5) translate(5 5) scale(${flip} 1) translate(-5 -4.95)">${rects}</g></svg>`;
+};
 
 const btn = (href, label, variant = '', extra = '') =>
   `<a class="btn ${variant}" href="${esc(href)}" ${extra}>${label}</a>`;
@@ -83,7 +104,7 @@ export const studio = (c) => `
 
 const member = (m, i) => `
 <figure class="mem" data-rv style="--d:${((i % 4) * 0.12).toFixed(2)}s;--bob:-${(i * 1.3).toFixed(1)}s;--px:${[0.06, -0.04, 0.09, -0.02][i % 4]};--bx:${['8%', '70%', '14%', '62%'][i % 4]};--by:${['10%', '22%', '30%', '6%'][(i + 1) % 4]}">
-  <div class="mem-cut"><img src="${esc(m.photo)}" alt="${esc(m.name)}, ${esc(m.role)}" loading="lazy" width="400" height="460"></div>
+  <div class="mem-cut">${markBg(i + 1)}<img src="${esc(m.photo)}" alt="${esc(m.name)}, ${esc(m.role)}" loading="lazy" width="400" height="460"></div>
   <figcaption>
     <span class="mem-focus">${esc(m.focus)}</span>
     <b class="mem-name">${esc(m.name)}</b>
@@ -99,7 +120,7 @@ export const team = (c) => {
   <div class="wrap">
     <div class="team-head" data-rv>${lbl(2, t.label)}<h2>${rich(t.title)}</h2></div>
     <div class="lead">
-      <figure class="lead-fig" data-rv><div class="mem-cut lead-cut"><img src="${esc(L.photo)}" alt="${esc(L.name)}, ${esc(L.role)}" loading="lazy" width="600" height="700"></div></figure>
+      <figure class="lead-fig" data-rv><div class="mem-cut lead-cut">${markBg(0)}<img src="${esc(L.photo)}" alt="${esc(L.name)}, ${esc(L.role)}" loading="lazy" width="600" height="700"></div></figure>
       <div class="lead-t" data-rv style="--d:.15s">
         <span class="mem-focus">${esc(L.focus)}</span>
         <b class="lead-name">${esc(L.name)}</b><span class="mem-role">${esc(L.role)}</span>
@@ -151,6 +172,7 @@ export const work = (c) => {
     <div class="work-foot">
       <div class="now" aria-live="polite"><span class="mono" id="wIdx">01 / ${String(featured.length).padStart(2, '0')}</span><b id="wName">${esc(featured[0].name)}</b><span id="wType">${esc(featured[0].type)}</span></div>
       <div class="wbar"><i id="wbar"></i></div>
+  <p class="wquote" id="wQuote" data-closing="${esc(w.closing || '')}" aria-live="polite">${esc(featured[0].line || '')}</p>
       ${btn('#projects', `Open the library ${arrow}`, 'btn-sm')}
     </div>
     <ol class="sr">${map(featured, (p) => `<li>${esc(p.name)}: ${esc(p.type)}</li>`)}</ol>
@@ -338,7 +360,7 @@ export const pages = (c) => {
   <div class="wrap">
     ${pageTop('Founder', `${L.name.split(' ')[0]} <em>${L.name.split(' ').slice(1).join(' ')}.</em>`)}
     <div class="kgrid">
-      <figure class="mem-cut lead-cut"><img src="${esc(L.photo)}" alt="${esc(L.name)}" loading="lazy"></figure>
+      <figure class="mem-cut lead-cut">${markBg(3)}<img src="${esc(L.photo)}" alt="${esc(L.name)}" loading="lazy"></figure>
       <div>
         <span class="mem-focus">${esc(L.focus)}</span><p class="mem-role">${esc(L.role)}, ${esc(c.site.name)}</p>
         ${map(L.bio, (b) => `<p class="body">${esc(b)}</p>`)}
@@ -469,20 +491,23 @@ export const head = (c) => {
 /** The subset of content the browser scripts need at runtime. */
 export const runtimeData = (c) => ({
   stages: c.process.stages,
-  projects: c.projects.map(({ id, name, type, category, model, image, images, text, city, country, event, year }) => ({
-    id,
-    name,
-    type,
-    category,
-    model,
-    image,
-    images,
-    text,
-    city,
-    country,
-    event,
-    year,
-  })),
+  projects: c.projects.map(
+    ({ id, name, type, category, model, image, images, text, city, country, event, year, line }) => ({
+      line,
+      id,
+      name,
+      type,
+      category,
+      model,
+      image,
+      images,
+      text,
+      city,
+      country,
+      event,
+      year,
+    }),
+  ),
   contact: c.contact,
   disciplines: c.services.items.map(({ title, short, text, category, model }) => ({
     title,

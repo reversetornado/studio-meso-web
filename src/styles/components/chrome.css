@@ -92,6 +92,7 @@
   gap: 2px;
 }
 .nav-links a {
+  white-space: nowrap;
   text-decoration: none;
   font-size: 13px;
   font-weight: 500;
@@ -148,6 +149,19 @@
   }
   50% {
     height: 14px;
+  }
+}
+@media (max-width: 1260px) {
+  .nav-links a {
+    padding: 10px 9px;
+  }
+}
+/* mid widths: keep the links people use most, the rest are one scroll away */
+@media (max-width: 1120px) {
+  .nav-links a[href='#build'],
+  .nav-links a[href='#map'],
+  .nav-links a[href='#clients'] {
+    display: none;
   }
 }
 @media (max-width: 900px) {

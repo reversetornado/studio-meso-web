@@ -1,21 +1,24 @@
 /** three.js renderer, lights and camera shared by the logo and the pavilion. */
 import * as THREE from 'three';
 import { RoomEnvironment } from '../../vendor/RoomEnvironment.js';
-import { isMobile } from '../core/util.js';
+import { isMobile, lite } from '../core/util.js';
 
 export function createStage(canvas) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: !isMobile,
+    antialias: !lite,
     alpha: true,
     powerPreference: 'high-performance',
   });
   renderer.setClearColor(0x000000, 0);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.5 : 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, lite ? 1 : 1.5));
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.VSMShadowMap;
+  // shadows: soft PCF on capable devices, none on lite ones. The map is only
+  // redrawn when something moved (main.js sets shadowMap.needsUpdate).
+  renderer.shadowMap.enabled = !lite;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -27,13 +30,12 @@ export function createStage(canvas) {
   scene.add(hemi);
   const sun = new THREE.DirectionalLight('#fff1e0', 2.4);
   sun.position.set(16, 26, 12);
-  sun.castShadow = true;
-  const sm = isMobile ? 1024 : 2048;
+  sun.castShadow = !lite;
+  const sm = 1024;
   sun.shadow.mapSize.set(sm, sm);
   Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 80 });
   sun.shadow.bias = -0.0006;
-  sun.shadow.radius = 9;
-  sun.shadow.blurSamples = 16;
+  sun.shadow.radius = 4;
   scene.add(sun);
   const rim = new THREE.DirectionalLight('#ff8a5f', 1.1);
   rim.position.set(-14, 8, -16);

@@ -37,22 +37,33 @@
     transform 1.4s var(--ease) var(--d, 0s),
     opacity 1.4s var(--ease) var(--d, 0s);
 }
-.mem-cut::after {
-  /* one orange pixel of the MESO mark, placed differently per person */
-  content: '';
+.mem-bg {
+  /* the MESO mark, turned per person, drawn inside the glass block */
   position: absolute;
-  left: var(--bx, 10%);
-  top: var(--by, 12%);
-  width: 16%;
-  aspect-ratio: 1;
-  background: var(--brand);
+  left: 50%;
+  top: 2%;
+  width: 96%;
+  translate: -50% 0;
   z-index: 0;
-  box-shadow: 0 18px 40px -16px rgb(241 88 45 / 0.7);
-  transform: scale(0);
-  transition: transform 1.2s var(--ease) calc(var(--d, 0s) + 0.3s);
+  padding: 0;
+  box-sizing: border-box;
+  overflow: visible;
 }
-.in .mem-cut::after,
-.page.show .mem-cut::after {
+.mem-bg rect {
+  fill: var(--ink);
+  opacity: 0.09;
+  rx: 0.06;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  transition: transform 0.9s var(--ease) calc(var(--d, 0s) + var(--k, 0s) + 0.2s);
+}
+.mem-bg rect.o {
+  fill: var(--or);
+  opacity: 0.95;
+}
+.in .mem-bg rect,
+.page.show .mem-bg rect {
   transform: scale(1);
 }
 .mem-cut img {
