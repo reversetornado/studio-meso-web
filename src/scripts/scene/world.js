@@ -1,7 +1,7 @@
 /**
- * The built world of the scroll story: one model per discipline on a shared
- * ground, each assembling from blocks and dissolving into the next.
- * Order and timing come from scene/story.js (SEGMENTS).
+ * The built world: one model per discipline on a shared ground, each
+ * assembling from blocks. The pavilion is built in the story (scene/story.js);
+ * all six are built in #work next to their projects (features/gallery.js).
  */
 import * as THREE from 'three';
 import { sm, cl } from '../core/util.js';
@@ -76,10 +76,10 @@ export function createWorld(scene, { clack }) {
     if (!group.visible) return;
     const g = sm(cl(T.tr * 1.3));
     for (const [id, m] of Object.entries(models)) {
-      const s = T.models[id];
-      m.update(s.p, s.out, g);
+      const s = T.models[id] || { p: 0, out: 0 };
+      m.update(s.p, s.out, s.fade ?? g);
     }
-    grid.material.opacity = 0.5 * g * (1 - T.Lt * 0.7);
+    grid.material.opacity = 0.4 * g * (1 - T.Lt * 0.78);
     M.glow.emissiveIntensity = 0.5 + T.Lt * 2.6;
     M.fabric.emissiveIntensity = 0.18 + T.Lt * 1.1;
     M.screen.emissiveIntensity = 0.35 + T.Lt * 0.8;

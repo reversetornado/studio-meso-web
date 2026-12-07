@@ -14,6 +14,7 @@ sections/work.css
 sections/services.css
 sections/map.css
 sections/recognition.css
+sections/insights.css
 sections/clients.css
 sections/contact.css
 sections/pages.css

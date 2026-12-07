@@ -233,14 +233,10 @@ export function createModel(parent, M, { size = 9, scale = 1.9, onLand } = {}) {
     for (const pc of pieces) {
       const q = eio(cl((p - (pc.lv / maxLv) * 0.7) / 0.3));
       const o = eio(cl((out - pc.dOut) / 0.5));
-      pc.m.position.lerpVectors(pc.E, pc.P, q).addScaledVector(pc.D, o);
+      pc.m.position.lerpVectors(pc.E, pc.P, q).addScaledVector(pc.D, o * 0.08);
       pc.m.position.y += (1 - g) * -2;
       const s = 1 - o;
-      pc.m.rotation.set(
-        pc.r0.x * (1 - q) + pc.rx + o * 2,
-        pc.r0.y * (1 - q) + pc.ry + o * 3,
-        pc.r0.z * (1 - q) + pc.rz,
-      );
+      pc.m.rotation.set(pc.r0.x * (1 - q) + pc.rx, pc.r0.y * (1 - q) + pc.ry + o * 0.4, pc.r0.z * (1 - q) + pc.rz);
       pc.m.scale.setScalar(Math.max(g * s, 0.0001));
       if (pc.lm) pc.lm.opacity = (1 - q) * 0.85 * g + (q > 0.999 ? 0 : 0.1);
       if (q > 0.985 && !pc.done) {

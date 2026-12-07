@@ -17,7 +17,7 @@ export const office = {
     GLYPH.forEach((row, r) =>
       [...row].forEach((ch, c) => {
         if (ch !== '#') return;
-        add(box(0.26, 0.26, 0.08), M.orange, 1.6 + c * 0.3, 3.0 - r * 0.3, 0.52, 2 + (r + c) * 0.04);
+        add(box(0.26, 0.29, 0.08), M.orange, 1.65 + c * 0.3, 3.05 - r * 0.32, 0.52, 2 + (r + c) * 0.04);
       }),
     );
 

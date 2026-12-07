@@ -23,8 +23,25 @@ Everything visitors read comes from `content/site.json`. After editing, run `npm
 | `image`    | Path under `public/`. Use WebP, about 1600 px on the long side, under 300 KB. |
 | `ratio`    | Image width ÷ height, for example 1600x900 gives 1.78. Sets the photo width in the 3D work arc. |
 | `featured` | `true` shows it in the homepage work arc. Every project appears in the library. |
+| `model`    | Featured projects only: which discipline's 3D model builds beside it (`exhibitions`, `museums`, `retail`, `offices`, `residential`, `branding`). |
+| `images`   | Optional extra photos, shown as thumbnails in the project detail. |
+| `text`, `event`, `city`, `country`, `year` | Optional story and facts for the project detail. |
 
-The order in the file is the order on the site.
+The order in the file is the order in the library. In the homepage arc, featured projects are grouped by discipline in the order of `services.items`; while a group's photos pass, its 3D model builds from the first photo and clears after the last.
+
+## Knowledge series
+
+`insights.items` are short research articles. Each gets a card on the homepage and its own page at `/insights/<slug>/` (also listed in the sitemap).
+
+| Field | Meaning |
+| ----- | ------- |
+| `slug` | URL, lowercase and dashes |
+| `title`, `kicker` | Headline and topic label |
+| `date`, `readMin` | `YYYY-MM` and minutes to read |
+| `image` | Cover under `public/img/insights/` |
+| `summary` | Two or three sentences for the card and the article lead |
+| `description` | Search snippet, max 170 characters |
+| `sections` | Each has `h` plus any of `p` (paragraph), `list` (bullets) and `stats` (`v` value, `l` label) |
 
 ## Team
 
@@ -45,14 +62,14 @@ Each member has `name`, `role` (full title), `focus` (one or two words shown in 
 | `public/img/clients/`     | Square client logo tiles                 |
 | `public/img/brand/`       | Logos, icon, share image (`og-cover.jpg`, 1200x630) |
 
-## Services and the 3D tour
+## Services and the 3D models
 
-Each entry in `services.items` is one discipline in the revolving 3D tour, one row in the Services list and, if it has `seo`, one landing page.
+Each entry in `services.items` is one discipline in the featured-work arc, one row in the Services list and, if it has `seo`, one landing page.
 
 | Field   | Meaning |
 | ------- | ------- |
-| `model` | Which 3D model the tour shows: `exhibitions`, `museums`, `retail`, `offices`, `residential` or `branding` |
-| `short` | One word for the tour index and the large outline word (max 14 characters) |
+| `model` | Which 3D model the discipline shows: `exhibitions`, `museums`, `retail`, `offices`, `residential` or `branding` |
+| `short` | One word for the discipline index and the large outline word (max 14 characters) |
 | `seo`   | Landing page: `slug` (URL), `metaTitle` (max 75), `description` (max 170), `h1` (rich), `body` (paragraphs), `faq` (`q`/`a`) |
 
 Only state facts that are true; the chat assistant also reads these.

@@ -31,7 +31,15 @@ export function systemPrompt() {
   const k = c.contact;
   const services = c.services.items.map((s) => `- ${s.title}: ${s.text}`).join('\n');
   const process = c.process.stages.map((s, i) => `${i + 1}. ${s.title}: ${s.text}`).join('\n');
-  const projects = c.projects.map((p) => `- ${p.name} (${p.type})`).join('\n');
+  const projects = c.projects
+    .map(
+      (p) =>
+        `- ${p.name} (${p.type}${p.city ? `, ${p.city}` : ''}${p.year ? `, ${p.year}` : ''})${p.text ? `: ${p.text}` : ''}`,
+    )
+    .join('\n');
+  const studies = (c.insights?.items || [])
+    .map((it) => `- "${it.title}" (${it.kicker}, page /insights/${it.slug}/): ${it.summary}`)
+    .join('\n');
   const awards = (c.recognition?.items || [])
     .map((a) => `- ${a.year} ${a.award}, ${a.event}, for ${a.client}`)
     .join('\n');
@@ -66,6 +74,9 @@ Where the studio has built:
 ${places}
 
 Clients include: ${clients}
+
+Knowledge series (studio research; point curious visitors to the page):
+${studies}
 
 Contact: phone ${k.phoneDisplay}, WhatsApp +${k.whatsapp}, email ${k.email}. Studio hours ${k.hours}, Monday to Saturday (India time). Address: ${Object.values(k.address).join(', ')}.`;
 }

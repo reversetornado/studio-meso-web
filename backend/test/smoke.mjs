@@ -13,7 +13,7 @@ import { writeFileSync, rmSync } from 'node:fs';
 
 const ORIGIN = 'http://localhost:8766';
 const SECRET = 'app-secret';
-const seen = { claude: [], wa: [] };
+const seen = { claude: [], wa: [], mail: [] };
 let wamidN = 0;
 const RUN = Date.now().toString(36); // local D1 persists between runs, so ids must be unique
 
@@ -77,6 +77,11 @@ const fakeWa = http.createServer((req, res) => {
   let b = '';
   req.on('data', (c) => (b += c));
   req.on('end', () => {
+    if (req.url === '/emails') {
+      seen.mail.push(JSON.parse(b));
+      res.setHeader('content-type', 'application/json');
+      return res.end('{"id":"em_1"}');
+    }
     seen.wa.push(JSON.parse(b));
     res.setHeader('content-type', 'application/json');
     res.end(JSON.stringify({ messages: [{ id: `wamid.${RUN}.${++wamidN}` }] }));
@@ -98,6 +103,9 @@ writeFileSync(
     'WA_GRAPH_URL=http://127.0.0.1:8898',
     `WA_APP_SECRET=${SECRET}`,
     'WA_VERIFY_TOKEN=verify',
+    'RESEND_API_KEY=re_test',
+    'ALERT_EMAIL=studio@example.com',
+    'EMAIL_API_URL=http://127.0.0.1:8898/emails',
   ].join('\n'),
 );
 const dev = spawn('npx', ['wrangler', 'dev', '--local', '--port', '8787', '--ip', '127.0.0.1'], {
@@ -234,6 +242,11 @@ try {
   check(r.status === 400, 'non-image upload refused');
 
   // admin
+  check(
+    seen.mail.length >= 2 &&
+      seen.mail.every((m) => m.to[0] === 'studio@example.com' && m.subject.startsWith('New enquiry')),
+    `email copy of alerts sent (${seen.mail.length})`,
+  );
   check((await fetch(`${API}/v1/admin/leads.csv`)).status === 401, 'admin needs token');
   r = await fetch(`${API}/v1/admin/leads.csv`, { headers: { authorization: 'Bearer admintoken' } });
   const csv = await r.text();

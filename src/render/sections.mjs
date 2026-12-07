@@ -61,11 +61,6 @@ export const build = (c) => {
     <div class="cap glass" id="cap"><small id="cst">Stage 1 of ${p.stages.length}</small><div id="cbody"><h3>${esc(p.stages[0].title)}</h3><p>${esc(p.stages[0].text)}</p></div></div>
     <ol class="steps glass" id="steps">${map(p.stages, (s) => `<li>${esc(s.title)}<i></i></li>`)}</ol>
     <div class="pct" id="pct" aria-hidden="true">0<sup>%</sup></div>
-    <div class="tour" id="tour">
-      <div class="tour-card glass"><small class="mono" id="dnum">01 / ${String(c.services.items.length).padStart(2, '0')}</small><div id="dbody"></div></div>
-      <ol class="dindex" id="dindex">${map(c.services.items, (d, i) => `<li><span class="mono">${String(i + 1).padStart(2, '0')}</span>${esc(d.short)}</li>`)}</ol>
-      <p class="dword" id="dword" aria-hidden="true"></p>
-    </div>
     <div class="close" id="close">
       <div class="close-l glass"><p class="lbl">${esc(p.closing.label)}</p><h3>${rich(p.closing.title)}</h3><p>${esc(p.closing.text)}</p></div>
       <ul class="kw" id="kw">${map(p.outcomes, (o) => `<li><b>${esc(o.title)}</b><span>${esc(o.text)}</span></li>`)}</ul>
@@ -117,20 +112,38 @@ export const team = (c) => {
 </section>`;
 };
 
+/** Featured projects in the order of the disciplines (services.items), so each 3D model builds once. */
+export const featuredByDiscipline = (c) => {
+  const order = c.services.items.map((x) => x.model);
+  const rank = (p) => (order.indexOf(p.model) + 1 || 99) * 1000;
+  return c.projects
+    .map((p, i) => [p, i])
+    .filter(([p]) => p.featured)
+    .sort((x, y) => rank(x[0]) + x[1] - (rank(y[0]) + y[1]))
+    .map(([p]) => p);
+};
+
 export const work = (c) => {
   const w = c.work;
-  const featured = c.projects.filter((p) => p.featured);
+  const featured = featuredByDiscipline(c);
+  const ds = c.services.items;
+  const d0 = ds.find((d) => d.model === featured[0].model) || ds[0];
   return `
-<section id="work" class="work" aria-label="Featured projects">
+<section id="work" class="work" aria-label="Featured projects" style="--n:${featured.length}">
   <div class="stick">
+    <p class="dword" id="dword" aria-hidden="true">${esc(d0.short)}</p>
     <div class="work-head">
       <div>${lbl(3, w.label)}<h2>${rich(w.title)}</h2></div>
-      <p>${esc(w.text)}</p>
+      <div class="wdisc glass" id="wdisc">
+        <small class="mono" id="dnum">01 / ${String(ds.length).padStart(2, '0')}</small>
+        <h3 id="dtitle">${esc(d0.title)}</h3>
+        <ol class="dindex" id="dindex">${map(ds, (d, i) => `<li data-m="${esc(d.model)}"${i === 0 ? ' class="on"' : ''}><span class="mono">${String(i + 1).padStart(2, '0')}</span>${esc(d.short)}</li>`)}</ol>
+      </div>
     </div>
     <div class="ring-stage"><div class="ring" id="ring">${map(
       featured,
       (p, i) => `
-      <a class="slide" href="#projects" data-k="${esc(p.id)}" data-i="${i}" style="--r:${p.ratio}">
+      <a class="slide" href="#projects" data-k="${esc(p.id)}" data-m="${esc(p.model)}" data-i="${i}" style="--r:${p.ratio}">
         <span class="slide-ph"><img src="${esc(p.image)}" alt="${esc(p.name)}, ${esc(p.type)}" loading="lazy"><span class="tiles" aria-hidden="true"></span></span>
       </a>`,
     )}
@@ -206,8 +219,38 @@ export const clients = (c) => {
   return `
 <section id="clients" class="band">
   <div class="wrap" data-rv>
-    <div class="sec-head"><div>${lbl(7, k.label)}<h2>${rich(k.title)}</h2></div><p>${esc(k.text)}</p></div>
+    <div class="sec-head"><div>${lbl(8, k.label)}<h2>${rich(k.title)}</h2></div><p>${esc(k.text)}</p></div>
     <div class="wall" id="wall">${map(tiles, (f, i) => `<div class="tile" style="--i:${i}"><div class="tile-in"><div class="tile-f">${f}</div><div class="tile-b" aria-hidden="true"></div></div></div>`)}</div>
+  </div>
+</section>`;
+};
+
+/** Knowledge series: a quiet editorial shelf for readers who want the "why".
+ *  One lead story, the rest as a row; each links to its own static page. */
+export const insights = (c) => {
+  const k = c.insights;
+  if (!k?.items?.length) return '';
+  const [lead, ...rest] = k.items;
+  const meta = (it) =>
+    `<span class="ins-meta"><span class="mono">${esc(it.kicker)}</span><span>${it.readMin} min read</span></span>`;
+  return `
+<section id="insights" class="band insights">
+  <div class="wrap">
+    <div class="sec-head"><div>${lbl(7, k.label)}<h2>${rich(k.title)}</h2></div><p>${esc(k.text)}</p></div>
+    <a class="ins-lead glass" href="insights/${esc(lead.slug)}/" data-rv>
+      <span class="ins-img"><img src="${esc(lead.image)}" alt="" loading="lazy"></span>
+      <span class="ins-body">${meta(lead)}<h3>${esc(lead.title)}</h3><p>${esc(lead.summary)}</p><span class="ins-go">Read the study ${arrow}</span></span>
+    </a>
+    <div class="ins-row" data-rv>${map(
+      rest,
+      (it) => `
+      <a class="ins-card" href="insights/${esc(it.slug)}/">
+        <span class="ins-img"><img src="${esc(it.image)}" alt="" loading="lazy"></span>
+        ${meta(it)}<h3>${esc(it.title)}</h3><p>${esc(it.summary)}</p>
+      </a>`,
+    )}
+    </div>
+    <p class="ins-all"><a href="insights/">All studies ${arrow}</a></p>
   </div>
 </section>`;
 };
@@ -221,7 +264,7 @@ export const contact = (c) => {
   return `
 <section id="contact" class="band contact">
   <div class="wrap panel glass" data-rv>
-    ${lbl(8, c.cta.label, 'lbl-c')}
+    ${lbl(9, c.cta.label, 'lbl-c')}
     <h2 data-rv>${rich(c.cta.title)}</h2>
     <p class="sub" data-rv>${esc(c.cta.text)}</p>
     <div class="ctas">
@@ -242,7 +285,9 @@ export const contact = (c) => {
 };
 
 export const main = (c) =>
-  [hero, build, studio, team, work, map3d, services, recognition, clients, contact].map((f) => f(c)).join('\n');
+  [hero, build, studio, team, work, map3d, services, recognition, insights, clients, contact]
+    .map((f) => f(c))
+    .join('\n');
 
 /* ---------- overlay pages (hash routes) ---------- */
 const pageTop = (label, title) =>
@@ -257,7 +302,7 @@ export const pages = (c) => {
   <div class="wrap">
     ${pageTop('Projects', 'Our <em>work.</em>')}
     <div class="tabs glass" role="tablist" id="tabs">${map(cats, (x, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-c="${esc(x)}">${esc(x)}</button>`)}</div>
-    <div class="detail" id="detail"><img id="dImg" alt=""><div><p class="lbl" id="dType"></p><h3 id="dName"></h3><p>${esc(c.work.detailText)}</p>${btn('#enquire', 'Enquire about a similar project', 'btn-primary')}</div></div>
+    <div class="detail" id="detail"><div class="d-media"><img id="dImg" alt=""><div class="d-thumbs" id="dThumbs"></div></div><div><p class="lbl" id="dType"></p><h3 id="dName"></h3><p class="d-where mono" id="dWhere"></p><p id="dText" data-default="${esc(c.work.detailText)}">${esc(c.work.detailText)}</p>${btn('#enquire', 'Enquire about a similar project', 'btn-primary')}</div></div>
     <div class="pgrid" id="pgrid">${map(c.projects, (p) => `<button type="button" class="pc" data-k="${esc(p.id)}" data-c="${esc(p.category)}"><img src="${esc(p.image)}" alt="${esc(p.name)}, ${esc(p.type)}" loading="lazy"><span><b>${esc(p.name)}</b><i>${esc(p.type)}</i></span></button>`)}</div>
   </div>
 </section>
@@ -396,7 +441,20 @@ export const head = (c) => {
 /** The subset of content the browser scripts need at runtime. */
 export const runtimeData = (c) => ({
   stages: c.process.stages,
-  projects: c.projects.map(({ id, name, type, category, image }) => ({ id, name, type, category, image })),
+  projects: c.projects.map(({ id, name, type, category, model, image, images, text, city, country, event, year }) => ({
+    id,
+    name,
+    type,
+    category,
+    model,
+    image,
+    images,
+    text,
+    city,
+    country,
+    event,
+    year,
+  })),
   contact: c.contact,
   disciplines: c.services.items.map(({ title, short, text, category, model }) => ({
     title,

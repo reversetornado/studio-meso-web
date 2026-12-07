@@ -72,11 +72,37 @@ export function validate(c, root) {
     );
     file(p.image, w);
   });
+  const MODELS = ['exhibitions', 'museums', 'retail', 'offices', 'residential', 'branding'];
+  (c.projects || []).forEach((p, i) => {
+    if (p.featured)
+      need(
+        MODELS.includes(p.model),
+        `projects[${i}] (${p.id}): featured projects need model, one of ${MODELS.join(', ')}`,
+      );
+    (p.images || []).forEach((im) => file(im, `projects[${i}] (${p.id}).images`));
+  });
+  const slugs = new Set();
+  (c.insights?.items || []).forEach((it, i) => {
+    const w = `insights.items[${i}] (${it.slug})`;
+    need(
+      /^[a-z0-9-]+$/.test(it.slug || '') && !slugs.has(it.slug),
+      `${w}: slug must be unique, lowercase letters, digits or dashes`,
+    );
+    slugs.add(it.slug);
+    need(it.title && it.kicker && it.summary, `${w}: title, kicker and summary are required`);
+    need(it.description && it.description.length <= 170, `${w}: description needed, max 170 characters`);
+    need(/^\d{4}-\d{2}$/.test(it.date || ''), `${w}: date must be YYYY-MM`);
+    need(it.readMin > 0, `${w}: readMin must be a number of minutes`);
+    file(it.image, w);
+    need(Array.isArray(it.sections) && it.sections.length, `${w}: needs at least one section`);
+    (it.sections || []).forEach((sec, j) =>
+      need(sec.h && (sec.p || sec.list || sec.stats), `${w}.sections[${j}]: needs h and p, list or stats`),
+    );
+  });
   (c.services?.items || []).forEach((s, i) => {
     file(s.image, `services.items[${i}]`);
     need(cats.has(s.category), `services.items[${i}]: unknown category "${s.category}"`);
     // 3D models available to the discipline tour (src/scripts/scene/world.js)
-    const MODELS = ['exhibitions', 'museums', 'retail', 'offices', 'residential', 'branding'];
     need(MODELS.includes(s.model), `services.items[${i}]: model must be one of ${MODELS.join(', ')}`);
     need(s.short && s.short.length <= 14, `services.items[${i}]: short label needed (max 14 characters)`);
     if (s.seo) {

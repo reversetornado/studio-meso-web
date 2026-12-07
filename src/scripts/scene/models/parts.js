@@ -57,13 +57,15 @@ export function shelving(k, x0, z, w, rows, lv, palette) {
 
 /** the MESO maze mark as a 9 x 9 grid: '#' = solid block */
 export const GLYPH = [
-  '##.#####.',
-  '#.#....#.',
-  '#.#.##...',
-  '#......#.',
-  '########.',
-  '#......#.',
-  '####.#.#.',
-  '.......#.',
-  '#######.#',
+  '##.######.',
+  '#.#.#...#.',
+  '#.#..##...',
+  '#...#...#.',
+  '#########.',
+  '#.......#.',
+  '#####.#.#.',
+  '....#...#.',
+  '########.#',
 ];
+/** One module of the mark is slightly taller than wide (18.3 x 20.1 in the master artwork). */
+export const GLYPH_ASPECT = 20.1 / 18.3;

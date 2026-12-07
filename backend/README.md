@@ -81,6 +81,10 @@ npx wrangler secret put WA_PHONE_ID       # "Phone number ID" in the WhatsApp ap
 npx wrangler secret put WA_APP_SECRET     # App settings > Basic > App secret
 npx wrangler secret put WA_VERIFY_TOKEN   # any random string, used once below
 npx wrangler secret put OWNER_WHATSAPP    # your phone in international format, e.g. 9198XXXXXXXX
+# optional: an email copy of every alert (resend.com, free tier is enough)
+npx wrangler secret put RESEND_API_KEY
+npx wrangler secret put ALERT_EMAIL       # one or more addresses, comma-separated
+npx wrangler secret put ALERT_FROM        # e.g. "Studio MESO <alerts@studiomeso.co.in>" once the domain is verified
 
 npm run deploy
 ```

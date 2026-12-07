@@ -7,7 +7,27 @@ import { $, $$, cl } from '../core/util.js';
 import { blip } from './audio.js';
 
 export function initSections() {
-  // float-in reveal
+  // Apple-style reveal: lists and grids hand their reveal down to their items,
+  // so cards and rows arrive one after another; loose headings and copy in the
+  // content bands fade in too, without needing markup.
+  $$('[data-rv]').forEach((el) => {
+    const kids = [...el.children].filter((k) => !k.matches('script, template, .sr'));
+    if (kids.length >= 3 && getComputedStyle(el).display.match(/grid|flex/) && !el.matches('h1,h2,h3,p')) {
+      el.removeAttribute('data-rv');
+      kids.forEach((k, i) => {
+        k.setAttribute('data-rv', '');
+        k.style.setProperty('--d', `${Math.min(i, 6) * 0.08}s`);
+      });
+    }
+  });
+  $$('main .band').forEach((band) =>
+    $$('h2, h3, p, figure', band).forEach((el) => {
+      if (el.closest('[data-rv], .stick, dialog, [hidden]')) return;
+      el.setAttribute('data-rv', '');
+      const sib = [...el.parentElement.children].indexOf(el);
+      el.style.setProperty('--d', `${Math.min(sib, 5) * 0.07}s`);
+    }),
+  );
   const ro = new IntersectionObserver(
     (es) =>
       es.forEach((e) => {
@@ -29,7 +49,7 @@ export function initSections() {
       }),
     { rootMargin: '-45% 0px -45% 0px' },
   );
-  ['build', 'studio', 'team', 'work', 'map', 'services', 'recognition', 'clients'].forEach(
+  ['build', 'studio', 'team', 'work', 'map', 'services', 'recognition', 'insights', 'clients'].forEach(
     (i) => $('#' + i) && io.observe($('#' + i)),
   );
 

@@ -1,6 +1,6 @@
-/* Background: slow colour fields plus the pixel field (canvas #px): a sparse
-   drafting grid whose blocks light up around the cursor and along maze paths,
-   echoing the MESO mark. Drawn by src/scripts/features/pixel-field.js. */
+/* Background: very faint, slow colour fields plus the pixel field (canvas #px):
+   a hairline drafting grid whose blocks light up around the cursor, with fine
+   maze lines that wander and fade, echoing the MESO mark. Drawn by src/scripts/features/pixel-field.js. */
 .sky {
   position: fixed;
   inset: 0;
@@ -12,7 +12,7 @@
 .sky i {
   position: absolute;
   border-radius: 50%;
-  filter: blur(100px);
+  filter: blur(140px);
   opacity: calc(var(--bop) * 0.8);
   transition:
     background 0.8s,
@@ -50,7 +50,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  opacity: 0.06;
+  opacity: 0.035;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }

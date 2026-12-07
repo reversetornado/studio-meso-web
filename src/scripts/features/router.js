@@ -22,6 +22,32 @@ function openDetail(id) {
   $('#dImg').alt = `${p.name}, ${p.type}`;
   $('#dName').textContent = p.name;
   $('#dType').textContent = p.type;
+  $('#dWhere').textContent = [p.event, [p.city, p.country].filter(Boolean).join(', '), p.year]
+    .filter(Boolean)
+    .join(' · ');
+  const dt = $('#dText');
+  dt.textContent = p.text || dt.dataset.default;
+  // extra photos as thumbnails that swap into the main frame
+  const all = [p.image, ...(p.images || []).filter((s) => s !== p.image)];
+  const th = $('#dThumbs');
+  th.replaceChildren(
+    ...(all.length > 1 ? all : []).map((src, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = i === 0 ? 'on' : '';
+      b.setAttribute('aria-label', `Photo ${i + 1} of ${all.length}`);
+      const im = document.createElement('img');
+      im.src = src;
+      im.alt = '';
+      im.loading = 'lazy';
+      b.append(im);
+      b.addEventListener('click', () => {
+        $('#dImg').src = src;
+        th.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+      });
+      return b;
+    }),
+  );
   $('#detail').classList.add('show');
   $('#projects').scrollTo({ top: 0, behavior: 'smooth' });
   blip(620, 0.6, 0.04);

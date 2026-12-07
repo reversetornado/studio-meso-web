@@ -32,7 +32,12 @@ const clip = (s, n) =>
  * Template "meso_lead_alert" (create it in WhatsApp Manager, category Utility, language en):
  *   "New enquiry ({{1}}): {{2}}, {{3}}. {{4}}  Phone: {{5}}. Reply to this message to answer them in the website chat."
  */
-export function alertLead(env, lead, title = 'website') {
+export async function alertLead(env, lead, title = 'website') {
+  const [wamid] = await Promise.all([sendTemplate(env, lead, title), emailAlert(env, lead, title)]);
+  return wamid;
+}
+
+function sendTemplate(env, lead, title) {
   return send(env, {
     type: 'template',
     template: {
@@ -75,4 +80,41 @@ export async function verifySignature(env, raw, header) {
   let diff = 0;
   for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ want.charCodeAt(i);
   return diff === 0;
+}
+
+/**
+ * Optional email copy of every alert, through Resend (resend.com). Set the
+ * secrets RESEND_API_KEY and ALERT_EMAIL (comma-separated for several people);
+ * ALERT_FROM must be an address on a domain verified in Resend, and until then
+ * "onboarding@resend.dev" works for sending to the Resend account's own email.
+ * Email cannot be replied into the chat; WhatsApp swipe-reply does that.
+ */
+export async function emailAlert(env, lead, title) {
+  if (!env.RESEND_API_KEY || !env.ALERT_EMAIL) return null;
+  const lines = [
+    ['Source', title],
+    ['Name', lead.name],
+    ['Phone', lead.phone],
+    ['Email', lead.email],
+    ['Project', [lead.project_type, lead.city].filter(Boolean).join(', ')],
+    ['Summary', lead.summary],
+  ].filter(([, v]) => v);
+  try {
+    const r = await fetch(env.EMAIL_API_URL || 'https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        from: env.ALERT_FROM || 'Studio MESO website <onboarding@resend.dev>',
+        to: env.ALERT_EMAIL.split(',').map((x) => x.trim()),
+        subject: `New enquiry (${clip(title, 40)}): ${clip(lead.name, 60)}`,
+        text: lines.map(([k, v]) => `${k}: ${clip(v, 1500)}`).join('\n') + '\n\nFull history: admin CSV export.',
+        ...(lead.email ? { reply_to: lead.email } : {}),
+      }),
+    });
+    if (!r.ok) console.error('email alert failed', r.status, (await r.text()).slice(0, 300));
+    return r.ok;
+  } catch (e) {
+    console.error('email alert failed', e.message);
+    return null;
+  }
 }

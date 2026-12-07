@@ -3,7 +3,7 @@
  * wayfinding totem, a poster wall and applications (cards, tote, cup).
  * Discipline: Branding & communication.
  */
-import { platform, GLYPH } from './parts.js';
+import { platform, GLYPH, GLYPH_ASPECT } from './parts.js';
 
 export const brand = {
   id: 'branding',
@@ -18,8 +18,9 @@ export const brand = {
     GLYPH.forEach((row, r) =>
       [...row].forEach((ch, c) => {
         if (ch !== '#') return;
-        const y = 0.43 + (8 - r) * s + s / 2;
-        add(box(s * 0.96, s * 0.96, s * 2), M.orange, 4.5 - 4 * s + c * s, y, 3.4, 1 + (8 - r) * 0.5 + c * 0.03, {
+        const h = s * GLYPH_ASPECT;
+        const y = 0.43 + (8 - r) * h + h / 2;
+        add(box(s * 0.96, h * 0.96, s * 2), M.orange, 4.5 - 4.5 * s + c * s, y, 3.4, 1 + (8 - r) * 0.5 + c * 0.03, {
           edges: true,
         });
       }),

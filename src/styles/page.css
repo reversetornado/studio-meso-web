@@ -265,3 +265,112 @@ main,
     grid-template-columns: 50px 1fr;
   }
 }
+
+/* ---------- Knowledge series (dist/insights/) ---------- */
+.article-head {
+  max-width: 760px;
+  padding: clamp(24px, 5vw, 56px) 0 clamp(20px, 3vw, 32px);
+}
+.article-head .lead {
+  font-size: clamp(17px, 1.6vw, 20px);
+  line-height: 1.55;
+  color: var(--ink2);
+  margin: 18px 0 0;
+}
+.article-img {
+  margin: 0 0 clamp(32px, 5vw, 64px);
+}
+.article-img img {
+  width: 100%;
+  border-radius: var(--radius-lg);
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.article-body {
+  max-width: 680px;
+  margin: 0 auto;
+}
+.article-body section {
+  margin-bottom: clamp(32px, 4vw, 48px);
+}
+.article-body h2 {
+  font-size: clamp(22px, 2.4vw, 28px);
+}
+.article-body p,
+.article-body li {
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--ink2);
+}
+.article-body ul {
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.article-body li {
+  padding: 12px 0 12px 26px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+}
+.article-body li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 22px;
+  width: var(--cell, 8px);
+  height: var(--cell, 8px);
+  background: var(--brand);
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin: 24px 0 0;
+}
+.stats div {
+  border-top: 2px solid var(--or);
+  padding-top: 12px;
+}
+.stats dt {
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 700;
+  font-variation-settings: var(--wide);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.stats dd {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--ink2);
+}
+.studies {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: clamp(20px, 3vw, 36px);
+  padding-bottom: clamp(40px, 6vw, 80px);
+}
+.study {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  text-decoration: none;
+}
+.study img {
+  border-radius: var(--radius-md);
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  width: 100%;
+  margin-bottom: 6px;
+}
+.study .mono {
+  color: var(--or);
+  text-transform: uppercase;
+}
+.study h3 {
+  margin: 0;
+}
+.study p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink2);
+}

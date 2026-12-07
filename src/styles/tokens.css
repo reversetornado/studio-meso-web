@@ -15,11 +15,11 @@
 
   color-scheme: dark;
   --bg: #16131a;
-  --b1: #f1582d;
-  --b2: #553a5c;
-  --b3: #24415a;
+  --b1: #c8573a;
+  --b2: #3e3346;
+  --b3: #22323f;
   --b4: #b98a5e;
-  --bop: 0.55;
+  --bop: 0.26;
   --ink: #f6f1ec;
   --ink2: #d7d0ca;
   --mute: #a79e98;
@@ -38,11 +38,11 @@
 :root[data-theme='light'] {
   color-scheme: light;
   --bg: #efe7df;
-  --b1: #ff9a72;
-  --b2: #d9c4ec;
-  --b3: #bfdcef;
+  --b1: #f3b79c;
+  --b2: #e2d8ea;
+  --b3: #d3e2ea;
   --b4: #f3d3a8;
-  --bop: 0.75;
+  --bop: 0.42;
   --ink: #1c1816;
   --ink2: #3d3632;
   --mute: #7a706a;

@@ -6,10 +6,14 @@
  */
 import * as THREE from 'three';
 import { cl, lerp, eio, sm, isMobile } from '../core/util.js';
+import { GLYPH } from './models/parts.js';
 
 const LOGO_SRC = 'img/brand/logo-light-text.png';
 const LOGO_W = 615,
   LOGO_H = 184;
+// The mark occupies x 0..183, y 0..181 of the logo artwork as a 10 x 9 grid of modules.
+const MARK_W = 183,
+  MARK_H = 181;
 
 const loadImage = (src) =>
   new Promise((r) => {
@@ -44,9 +48,28 @@ function sampleLogo(img, step) {
             bi = k;
           }
         }
-      if (best > 110)
+      if (best > 110 && i + step / 2 > MARK_W + 4)
         pts.push([i + step / 2 - LOGO_W / 2, LOGO_H / 2 - (y + step / 2), d[bi] > 200 && d[bi + 1] < 160]);
     }
+  // The mark itself is built from its true modules, each split into an exact
+  // sub-grid of blocks, so its edges line up with the artwork.
+  const cols = GLYPH[0].length,
+    rows = GLYPH.length,
+    mw = MARK_W / cols,
+    mh = MARK_H / rows,
+    sub = Math.max(2, Math.round(mw / step));
+  GLYPH.forEach((row, r) =>
+    [...row].forEach((ch, c) => {
+      if (ch !== '#') return;
+      for (let sy = 0; sy < sub; sy++)
+        for (let sx = 0; sx < sub; sx++)
+          pts.push([
+            c * mw + ((sx + 0.5) * mw) / sub - LOGO_W / 2,
+            LOGO_H / 2 - (r * mh + ((sy + 0.5) * mh) / sub),
+            true,
+          ]);
+    }),
+  );
   return pts;
 }
 

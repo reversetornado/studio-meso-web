@@ -22,7 +22,7 @@ import { initQuickContact } from './features/quick-contact.js';
 import { createStage } from './scene/stage.js';
 import { createLogo } from './scene/logo.js';
 import { createWorld } from './scene/world.js';
-import { updateCamera } from './scene/camera.js';
+import { updateCamera, updateWorkCamera } from './scene/camera.js';
 import { readTimeline, updateOverlays } from './scene/story.js';
 
 const loader = $('#gbar');
@@ -108,6 +108,7 @@ let lastY = scrollY,
 
 function frame(now) {
   requestAnimationFrame(frame);
+
   state.lenis?.raf(now);
   const t = clock.getElapsedTime();
   const dt = Math.min((now - (lastNow || now)) / 1000 || 0.016, 0.05);
@@ -123,11 +124,19 @@ function frame(now) {
   const T = readTimeline(y, vh);
   updateOverlays(T);
   updateSections(vh, velocity);
-  updateGallery(vh);
+  const W = updateGallery(vh);
   updateAudio({ heroP: T.A, buildP: T.bp, lit: T.Lt, speed });
 
   if (!stage) return;
-  $('#gl').style.visibility = T.past ? 'hidden' : 'visible';
+  const workMode = T.past && W.active;
+  $('#gl').style.visibility = T.past && !workMode ? 'hidden' : 'visible';
+  document.body.classList.toggle('work-3d', workMode);
+  if (workMode) return renderWork(W, t);
+  if (wasWork) {
+    wasWork = false;
+    stage.camera.clearViewOffset();
+    logo.group.visible = true;
+  }
   if (T.past) return;
 
   const intro = state.entered ? eio(cl((now - introT0) / 2600)) : 0.35 + Math.sin(t * 0.8) * 0.05;
@@ -148,3 +157,23 @@ function frame(now) {
   stage.renderer.render(stage.scene, stage.camera);
 }
 requestAnimationFrame(frame);
+
+/* ---------- work section: the discipline models next to the project photos ---------- */
+let wasWork = false;
+function renderWork(W, t) {
+  const cam = stage.camera;
+  const enter = !wasWork;
+  if (enter) {
+    wasWork = true;
+    logo.group.visible = false;
+  }
+  // push the model to the left half on desktop and the top band on phones,
+  // leaving the photo arc clear
+  const w = innerWidth,
+    h = innerHeight;
+  if (w > 900) cam.setViewOffset(w, h, w * 0.2, -h * 0.14, w, h);
+  else cam.setViewOffset(w, h, 0, h * 0.15, w, h);
+  updateWorkCamera(cam, { u: W.u, t }, mouse, enter);
+  world.update({ tr: 1, Lt: 1, models: W.models }, { light: state.light, sun: stage.sun });
+  stage.renderer.render(stage.scene, cam);
+}

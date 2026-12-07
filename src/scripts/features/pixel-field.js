@@ -1,13 +1,17 @@
 /**
- * Background "drafting sheet": a faint dot grid on the MESO cell, blocks that
- * light up under the cursor, and one walker that traces a maze path
- * (right-angle turns only, like the mark) and fades. Runs at about 30 fps,
- * pauses when the tab is hidden, and stays a static grid for reduced motion.
+ * Background "drafting sheet": a hairline grid on the MESO cell (fine dots,
+ * a fainter major line every five cells, tiny ticks where majors cross),
+ * blocks that light up under the cursor, and a few walkers that trace maze
+ * paths (right-angle turns only, like the mark) and fade slowly. The grid is
+ * drawn once into a pattern tile; only the walkers redraw, at about 30 fps.
+ * Pauses when the tab is hidden and stays a static grid for reduced motion.
  */
 import { $, isMobile, reducedMotion } from '../core/util.js';
 import { state } from '../core/state.js';
 
-const CELL = 28;
+const CELL = 20;
+const MAJOR = 5; // cells between major lines
+const WALKERS = isMobile ? 1 : 3;
 const DIRS = [
   [1, 0],
   [0, 1],
@@ -24,10 +28,13 @@ export function initPixelField() {
     dpr = 1,
     cols = 0,
     rows = 0,
-    walker = null,
+    walkers = [],
+    tile = null,
+    tileLight = null,
     last = 0,
     lastY = -1,
-    dirty = true;
+    dirty = true,
+    dirtyTile = true;
   const lit = new Map(); // "col,row" -> life 0..1
   const trail = [];
   const animate = !reducedMotion;
@@ -40,7 +47,29 @@ export function initPixelField() {
     cv.height = H * dpr;
     cols = Math.ceil(W / CELL);
     rows = Math.ceil(H / CELL);
-    dirty = true;
+    dirty = dirtyTile = true;
+  };
+  // one MAJOR x MAJOR tile of the grid, colours by theme
+  const makeTile = (light) => {
+    const T = CELL * MAJOR;
+    const c = document.createElement('canvas');
+    c.width = c.height = T * dpr;
+    const t = c.getContext('2d');
+    t.scale(dpr, dpr);
+    const ink = light ? '70,50,40' : '255,240,230';
+    t.fillStyle = `rgba(${ink},${light ? 0.09 : 0.055})`;
+    for (let x = 0; x < MAJOR; x++) for (let y = 0; y < MAJOR; y++) t.fillRect(x * CELL - 0.5, y * CELL - 0.5, 1, 1);
+    t.fillStyle = `rgba(${ink},${light ? 0.035 : 0.022})`;
+    t.fillRect(0, 0, T, 0.5);
+    t.fillRect(0, 0, 0.5, T);
+    t.fillStyle = `rgba(${ink},${light ? 0.16 : 0.1})`;
+    t.fillRect(-3, -0.25, 6, 0.5);
+    t.fillRect(-0.25, -3, 0.5, 6);
+    t.fillRect(T - 3, -0.25, 3, 0.5);
+    t.fillRect(-0.25, T - 3, 0.5, 3);
+    tileLight = light;
+    tile = g.createPattern(c, 'repeat');
+    tile.setTransform?.(new DOMMatrix().scale(1 / dpr));
   };
   size();
   addEventListener('resize', size);
@@ -64,7 +93,7 @@ export function initPixelField() {
     requestAnimationFrame(draw);
     if (document.hidden || now - last < 33) return;
     last = now;
-    const still = !lit.size && !trail.length && (!animate || isMobile);
+    const still = !lit.size && !trail.length && !animate;
     if (still && !dirty && scrollY === lastY) return;
     dirty = false;
     lastY = scrollY;
@@ -73,45 +102,60 @@ export function initPixelField() {
     const or = light ? '232,86,42' : '255,112,67';
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
-    const off = (scrollY * 0.15) % CELL;
-    g.fillStyle = light ? 'rgba(60,40,30,.12)' : 'rgba(255,240,230,.07)';
-    for (let c = 0; c <= cols; c++)
-      for (let r = 0; r <= rows + 1; r++) g.fillRect(c * CELL - 1, r * CELL - off - 1, 2, 2);
+    const off = (scrollY * 0.15) % (CELL * MAJOR);
+    if (!tile || tileLight !== light || dirtyTile) {
+      dirtyTile = false;
+      makeTile(light);
+    }
+    g.save();
+    g.translate(0, -off);
+    g.fillStyle = tile;
+    g.fillRect(0, 0, W, H + CELL * MAJOR);
+    g.restore();
 
     for (const [k, v] of lit) {
       const [c, r] = k.split(',').map(Number);
-      g.fillStyle = `rgba(${or},${(v * 0.16).toFixed(3)})`;
-      g.fillRect(c * CELL + 3, r * CELL + 3, CELL - 6, CELL - 6);
-      v - 0.04 <= 0 ? lit.delete(k) : lit.set(k, v - 0.04);
+      g.fillStyle = `rgba(${or},${(v * 0.1).toFixed(3)})`;
+      g.fillRect(c * CELL + 4, r * CELL + 4, CELL - 8, CELL - 8);
+      v - 0.025 <= 0 ? lit.delete(k) : lit.set(k, v - 0.025);
     }
 
-    if (isMobile || !animate) return;
-    if (!walker || walker.left <= 0) walker = newWalker();
-    if (Math.random() < 0.22) {
-      const opts = DIRS.filter((d) => d[0] !== -walker.d[0] || d[1] !== -walker.d[1]);
-      walker.d = opts[Math.floor(Math.random() * opts.length)];
+    if (!animate) return;
+    while (walkers.length < WALKERS) walkers.push(newWalker());
+    for (let w = 0; w < walkers.length; w++) {
+      const wk = walkers[w];
+      if (wk.left <= 0) {
+        walkers[w] = newWalker();
+        continue;
+      }
+      if (Math.random() < 0.18) {
+        const opts = DIRS.filter((d) => d[0] !== -wk.d[0] || d[1] !== -wk.d[1]);
+        wk.d = opts[Math.floor(Math.random() * opts.length)];
+      }
+      const a = [wk.c, wk.r];
+      wk.c += wk.d[0];
+      wk.r += wk.d[1];
+      wk.left--;
+      if (wk.c < 0 || wk.r < 0 || wk.c > cols || wk.r > rows) wk.left = 0;
+      else trail.push({ a, b: [wk.c, wk.r], v: 1 });
     }
-    const a = [walker.c, walker.r];
-    walker.c += walker.d[0];
-    walker.r += walker.d[1];
-    walker.left--;
-    if (walker.c < 0 || walker.r < 0 || walker.c > cols || walker.r > rows) walker.left = 0;
-    else trail.push({ a, b: [walker.c, walker.r], v: 1 });
 
-    g.lineWidth = 2;
+    // hairline trails, fading slowly
+    g.lineWidth = 1;
     g.lineCap = 'square';
+    const peak = light ? 0.2 : 0.16;
     for (let i = trail.length - 1; i >= 0; i--) {
       const s = trail[i];
-      g.strokeStyle = `rgba(${or},${(s.v * 0.22).toFixed(3)})`;
+      g.strokeStyle = `rgba(${or},${(s.v * s.v * peak).toFixed(3)})`;
       g.beginPath();
-      g.moveTo(s.a[0] * CELL, s.a[1] * CELL);
-      g.lineTo(s.b[0] * CELL, s.b[1] * CELL);
+      g.moveTo(s.a[0] * CELL + 0.5, s.a[1] * CELL + 0.5);
+      g.lineTo(s.b[0] * CELL + 0.5, s.b[1] * CELL + 0.5);
       g.stroke();
-      s.v -= 0.012;
+      s.v -= 0.006;
       if (s.v <= 0) trail.splice(i, 1);
     }
-    g.fillStyle = `rgba(${or},.5)`;
-    g.fillRect(walker.c * CELL - 3, walker.r * CELL - 3, 6, 6);
+    g.fillStyle = `rgba(${or},${light ? 0.45 : 0.4})`;
+    for (const wk of walkers) g.fillRect(wk.c * CELL - 1.5, wk.r * CELL - 1.5, 3, 3);
   }
   requestAnimationFrame(draw);
 }

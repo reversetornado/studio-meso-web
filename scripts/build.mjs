@@ -71,7 +71,8 @@ async function build() {
     .join('\n');
   writeFileSync(join(DIST, 'css/page.css'), pageCss);
   const landing = SEO.servicePages(content);
-  for (const pg of landing) {
+  const studies = SEO.insightPages(content);
+  for (const pg of [...landing, ...studies]) {
     mkdirSync(dirname(join(DIST, pg.path)), { recursive: true });
     writeFileSync(join(DIST, pg.path), pg.html);
   }
@@ -86,6 +87,12 @@ async function build() {
         .map(
           (it) =>
             `  <url><loc>${SEO.serviceUrl(content, it)}</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>\n`,
+        )
+        .join('') +
+      studies
+        .map(
+          (pg) =>
+            `  <url><loc>${new URL(pg.path.replace(/index\.html$/, ''), s.url).href}</loc><lastmod>${today}</lastmod><priority>0.6</priority></url>\n`,
         )
         .join('') +
       `</urlset>\n`,
@@ -112,7 +119,7 @@ async function build() {
   );
 
   console.log(
-    `Built dist/ in ${Date.now() - t0} ms (${(html.length / 1024).toFixed(0)} KB HTML, ${(css.length / 1024).toFixed(0)} KB CSS, ${landing.length} service pages)`,
+    `Built dist/ in ${Date.now() - t0} ms (${(html.length / 1024).toFixed(0)} KB HTML, ${(css.length / 1024).toFixed(0)} KB CSS, ${landing.length} service pages, ${studies.length} insight pages)`,
   );
 }
 
