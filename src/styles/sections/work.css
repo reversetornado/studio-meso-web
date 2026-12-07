@@ -1,0 +1,153 @@
+/* Horizontal project reel. Images are frameless: rounded photo, soft shadow,
+   plain caption underneath. */
+.work {
+  height: 640vh;
+}
+.work .stick {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.reel {
+  display: flex;
+  gap: clamp(18px, 2.4vw, 34px);
+  align-items: flex-end;
+  padding: 0 var(--edge);
+  will-change: transform;
+}
+.reel-intro {
+  flex: none;
+  width: min(360px, 80vw);
+  align-self: center;
+  margin-right: 3vw;
+}
+.reel-intro p:not(.lbl) {
+  color: var(--ink2);
+  margin: 16px 0 24px;
+  max-width: 30ch;
+  font-size: 15px;
+}
+.card {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: var(--ch);
+  width: calc(var(--ch) * var(--r) * 0.9);
+  max-width: 86vw;
+  text-decoration: none;
+  color: inherit;
+}
+.card-ph {
+  flex: 1;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 34px 60px -34px var(--sh);
+  background: var(--gl);
+}
+.card-ph img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.12);
+  will-change: transform;
+  transition: filter 0.5s;
+}
+.card:hover .card-ph img {
+  filter: brightness(1.06);
+}
+.card-cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  font-size: 13px;
+  padding: 0 2px;
+}
+.card-cap b {
+  font-weight: 600;
+  font-size: 14px;
+}
+.card-cap span {
+  color: var(--mute);
+}
+.card:focus-visible {
+  outline: none;
+}
+.card:focus-visible .card-ph {
+  outline: 2px solid var(--or2);
+  outline-offset: 4px;
+}
+.reel-lib {
+  flex: none;
+  align-self: center;
+  width: min(320px, 80vw);
+  margin-left: 3vw;
+}
+.reel-lib h3 {
+  margin: 0 0 18px;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chips a {
+  position: relative;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  height: 38px;
+  padding: 0 15px;
+  border-radius: 999px;
+  background: var(--btn);
+  box-shadow: inset 0 0 0 1px var(--rim-b);
+  display: inline-flex;
+  align-items: center;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.chips a:hover {
+  background: var(--brand);
+  color: #fff;
+}
+.lib-btn {
+  position: absolute;
+  top: clamp(84px, 12vh, 120px);
+  right: var(--edge);
+  z-index: 2;
+}
+.wbar {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: clamp(20px, 5vh, 44px);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.wbar i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--or);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+@media (max-width: 600px) {
+  :root {
+    --ch: 48vh;
+  }
+  .lib-btn {
+    top: auto;
+    bottom: 70px;
+  }
+  .wbar {
+    right: 90px;
+  }
+}

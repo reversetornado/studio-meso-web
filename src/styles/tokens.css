@@ -1,0 +1,57 @@
+/* Design tokens. Change colours, type and spacing here only.
+   Two themes: dusk (default) and day, toggled by <html data-theme>. */
+:root {
+  --edge: max(16px, 6vw, calc((100vw - 1120px) / 2)); /* shared left/right margin for every section */
+  --ch: min(52vh, 460px); /* project card height in the reel */
+  --radius-lg: clamp(24px, 3vw, 36px);
+  --radius-md: 20px;
+  --radius-sm: 14px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --sans: 'Montserrat', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --brand: #f1582d;
+
+  color-scheme: dark;
+  --bg: #16131a;
+  --b1: #f1582d;
+  --b2: #553a5c;
+  --b3: #24415a;
+  --b4: #b98a5e;
+  --bop: 0.55;
+  --ink: #f6f1ec;
+  --ink2: #d7d0ca;
+  --mute: #a79e98;
+  --or: #f1582d;
+  --or2: #ff8d63;
+  --gl: rgb(255 255 255/0.05);
+  --gl2: rgb(255 255 255/0.09);
+  --rim-a: rgb(255 255 255/0.42);
+  --rim-b: rgb(255 255 255/0.04);
+  --rim-c: rgb(255 255 255/0.16);
+  --btn: rgb(255 255 255/0.07);
+  --btn-h: rgb(255 255 255/0.13);
+  --sh: rgb(0 0 0/0.45);
+  --line: rgb(255 255 255/0.12);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #efe7df;
+  --b1: #ff9a72;
+  --b2: #d9c4ec;
+  --b3: #bfdcef;
+  --b4: #f3d3a8;
+  --bop: 0.75;
+  --ink: #1c1816;
+  --ink2: #3d3632;
+  --mute: #7a706a;
+  --or: #e64a1f;
+  --or2: #f1582d;
+  --gl: rgb(255 255 255/0.38);
+  --gl2: rgb(255 255 255/0.55);
+  --rim-a: rgb(255 255 255/0.95);
+  --rim-b: rgb(255 255 255/0.25);
+  --rim-c: rgb(255 255 255/0.7);
+  --btn: rgb(255 255 255/0.45);
+  --btn-h: rgb(255 255 255/0.7);
+  --sh: rgb(80 50 30/0.16);
+  --line: rgb(30 20 10/0.11);
+}

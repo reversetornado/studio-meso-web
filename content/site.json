@@ -1,0 +1,200 @@
+{
+  "_readme": "Single source of truth for all website copy, people, projects and contact details. Edit this file, then run `npm run build`. See docs/CONTENT-GUIDE.md.",
+
+  "site": {
+    "name": "Studio MESO",
+    "legalName": "Studio MESO",
+    "url": "https://studiomeso.co.in/",
+    "locale": "en_IN",
+    "title": "Studio MESO | Exhibition, Museum & Interior Design, Delhi NCR",
+    "description": "Delhi NCR design studio for exhibition stands, museums, experience centres, retail, offices and homes. From concept narrative to turnkey execution.",
+    "keywords": ["exhibition stand design Delhi", "exhibition pavilion design", "museum design India", "experience centre design", "retail store design", "office interior design Delhi", "brand identity design", "turnkey exhibition contractor"],
+    "ogImage": "img/brand/og-cover.jpg",
+    "foundingYear": 2012,
+    "yearsOfPractice": 14,
+    "copyrightYear": 2026
+  },
+
+  "contact": {
+    "email": "hey@studiomeso.co.in",
+    "phone": "+919891503409",
+    "phoneDisplay": "+91 98915 03409",
+    "whatsapp": "919891503409",
+    "hours": "9:00 am to 6:00 pm",
+    "hoursSchema": "Mo-Sa 09:00-18:00",
+    "address": {
+      "street": "2nd Floor, B5 Park End, Vikas Marg, near Preet Vihar Metro Station",
+      "locality": "Delhi",
+      "region": "Delhi",
+      "postalCode": "110092",
+      "country": "IN"
+    },
+    "uploadEndpoint": "",
+    "_uploadEndpointNote": "Leave empty until a backend exists. When set (e.g. https://api.studiomeso.co.in/v1/enquiries), the 'Send photos of your space' sheet POSTs multipart/form-data there. See docs/ARCHITECTURE.md#upload-endpoint."
+  },
+
+  "social": [
+    { "id": "instagram", "label": "Instagram", "url": "https://www.instagram.com/studiomeso_design/" },
+    { "id": "linkedin", "label": "LinkedIn", "url": "https://www.linkedin.com/company/studiomeso.co.in/" },
+    { "id": "facebook", "label": "Facebook", "url": "https://www.facebook.com/StudioMesopotamia/" },
+    { "id": "x", "label": "X", "url": "https://x.com/meso_studio" }
+  ],
+
+  "nav": [
+    { "label": "Process", "href": "#build" },
+    { "label": "Studio", "href": "#studio" },
+    { "label": "Team", "href": "#team" },
+    { "label": "Work", "href": "#work" },
+    { "label": "Services", "href": "#services" },
+    { "label": "Clients", "href": "#clients" },
+    { "label": "All projects", "href": "#projects" }
+  ],
+
+  "hero": {
+    "h1": "Studio MESO, spatial and communication design studio, Delhi NCR",
+    "intro": "A multidisciplinary design studio for Spatial and Communication Design. From conceptual narratives to turnkey execution.",
+    "cue": "Scroll to build the mark",
+    "tagline": "Crafting <em>iconic spaces</em><br>with purpose."
+  },
+
+  "process": {
+    "stages": [
+      { "title": "Meet & agree", "text": "We begin by listening. Your brief, your audience and your constraints become the foundation everything else stands on." },
+      { "title": "Idea & concept", "text": "Narrative first. Structure, circulation and story are sketched and shared as visuals before a single material is chosen." },
+      { "title": "Design & create", "text": "Envelope, light and material resolve into a design that is sustainable, buildable and unmistakably yours." },
+      { "title": "Build & install", "text": "We see it through: fabrication, installation and handover, with hands-on support until the lights come on." }
+    ],
+    "closing": {
+      "label": "What design gives back",
+      "title": "Premium design that <em>pays&nbsp;back.</em>",
+      "text": "We harness the power of design and execution to add value to the setup you already have, from conceptual narrative to turnkey execution."
+    },
+    "outcomes": [
+      { "title": "Better visibility", "text": "Stand out on a crowded show floor or high street." },
+      { "title": "More footfall", "text": "Spaces people want to step into, and stay in." },
+      { "title": "Stronger brand recall", "text": "A story visitors remember after they leave." },
+      { "title": "More revenue", "text": "Environments built to turn attention into business." }
+    ]
+  },
+
+  "studio": {
+    "label": "Our story",
+    "manifesto": "We are a multidisciplinary design studio specializing in Spatial and Communication Design. For over 14 years, we have partnered with global brands and government institutions to deliver immersive environments that work.",
+    "pillars": [
+      { "title": "A spark of <em>energy</em>", "text": "We don't believe in the dull or the dated. Spaces and visuals that are fun, stimulating, and impossible to ignore." },
+      { "title": "The art of the <em>narrative</em>", "text": "We act as the bridge, using minimalist, intuitive design to tell your story simply, clearly, and beautifully." },
+      { "title": "Solving the <em>puzzle</em>", "text": "We dive into your challenges to uncover solutions that aren't just beautiful, but strategically built to work in the real world." }
+    ]
+  },
+
+  "team": {
+    "label": "The team",
+    "title": "The people behind <em>every detail.</em>",
+    "lead": {
+      "id": "kajal",
+      "name": "Kajal Gutgutia",
+      "focus": "Vision & design",
+      "role": "Design Principal, Founder",
+      "photo": "img/team/kajal.webp",
+      "summary": "Every design decision at Studio MESO is hers. Kajal leads each project from the first narrative to the final install, and personally shapes the graphics, materials and detailing that make a MESO space recognisable.",
+      "bio": [
+        "Kajal founded Studio MESO as a multidisciplinary practice for spatial and communication design. Every design decision passes through her: she sets the narrative of each project and personally shapes the graphics, materials and finishing details, across museums, exhibition pavilions, stores, offices and homes.",
+        "Her belief is simple: every great collaboration starts with a conversation. Listen first, understand the client's world, then build something extraordinary together."
+      ],
+      "facts": [
+        { "label": "Role", "value": "Design Principal and Founder" },
+        { "label": "Leads", "value": "All design decisions, graphics and detailing" },
+        { "label": "Practice", "value": "14+ years of spatial and communication design, Delhi NCR" },
+        { "label": "Education", "value": "Institutions to be confirmed by the studio" }
+      ]
+    },
+    "members": [
+      { "id": "abhijeet", "name": "Abhijeet Kumar", "focus": "Architecture", "role": "General Manager, Design & Architecture", "photo": "img/team/abhijeet.webp" },
+      { "id": "shelka", "name": "Shelka Aggarwal", "focus": "Interiors", "role": "Senior Executive, Interior Design", "photo": "img/team/shelka.webp" },
+      { "id": "sandeep", "name": "Sandeep Sharma", "focus": "Partnerships", "role": "Business Development Manager", "photo": "img/team/sandeep.webp" },
+      { "id": "bridhi", "name": "Bridhi Garodia", "focus": "Brand & graphics", "role": "Executive, Brand Strategy & Graphics", "photo": "img/team/bridhi.webp" },
+      { "id": "debroop", "name": "Debroop Roy Choudhury", "focus": "Architecture", "role": "Executive, Architecture", "photo": "img/team/debroop.webp" },
+      { "id": "armaan", "name": "Armaan Hasan", "focus": "3D visualisation", "role": "Executive, 3D Visualisation", "photo": "img/team/armaan.webp" },
+      { "id": "manjima", "name": "Manjima Das", "focus": "Architecture", "role": "Executive, Architecture", "photo": "img/team/manjima.webp" },
+      { "id": "jay", "name": "Jay Kumar Hind", "focus": "Operations", "role": "Operations & Accounts", "photo": "img/team/jay.webp" }
+    ]
+  },
+
+  "categories": ["Exhibitions", "Museums", "Retail & F&B", "Offices & homes", "Branding"],
+
+  "projects": [
+    { "id": "imperial", "name": "Imperial", "type": "Exhibition pavilion", "category": "Exhibitions", "image": "img/projects/imperial.webp", "ratio": 1.92, "featured": true },
+    { "id": "museum", "name": "Experiential gallery", "type": "Museums", "category": "Museums", "image": "img/projects/museum.webp", "ratio": 1.333, "featured": true, "_todo": "Confirm project name with the studio" },
+    { "id": "kurkure", "name": "Kurkure", "type": "Brand kiosk", "category": "Retail & F&B", "image": "img/projects/kurkure.webp", "ratio": 1.058, "featured": true },
+    { "id": "aarav", "name": "Aarav", "type": "Exhibition stand", "category": "Exhibitions", "image": "img/projects/aarav.webp", "ratio": 1.753, "featured": true },
+    { "id": "madhulika", "name": "Madhulika", "type": "Restaurant", "category": "Retail & F&B", "image": "img/projects/madhulika.webp", "ratio": 2.528, "featured": true },
+    { "id": "havells", "name": "Havells", "type": "Retail store", "category": "Retail & F&B", "image": "img/projects/havells.webp", "ratio": 0.536, "featured": true },
+    { "id": "ahsoyum", "name": "Ah So Yum", "type": "Food kiosk", "category": "Retail & F&B", "image": "img/projects/ahsoyum.webp", "ratio": 1.333, "featured": true },
+    { "id": "cooffiz", "name": "Co-offiz", "type": "Office", "category": "Offices & homes", "image": "img/projects/cooffiz.webp", "ratio": 1.772, "featured": true },
+    { "id": "lullabuy", "name": "Lullabuy", "type": "Kids store, Gwalior", "category": "Retail & F&B", "image": "img/projects/lullabuy.webp", "ratio": 1.25, "featured": true },
+    { "id": "residence", "name": "Residence", "type": "Living room", "category": "Offices & homes", "image": "img/projects/residence.webp", "ratio": 1.058, "featured": true },
+    { "id": "booth", "name": "Exhibition stand", "type": "Trade fair", "category": "Exhibitions", "image": "img/projects/booth.webp", "ratio": 1.333, "featured": true, "_todo": "Confirm client name with the studio" },
+    { "id": "sweets", "name": "Sweets Time", "type": "Brand identity", "category": "Branding", "image": "img/projects/sweets.webp", "ratio": 1.502, "featured": true },
+    { "id": "office", "name": "Open-plan workspace", "type": "Office", "category": "Offices & homes", "image": "img/projects/office.webp", "ratio": 1.333, "featured": false },
+    { "id": "dining", "name": "Residence", "type": "Dining room", "category": "Offices & homes", "image": "img/projects/dining.webp", "ratio": 1.333, "featured": false }
+  ],
+
+  "work": {
+    "label": "Featured projects",
+    "title": "Spaces that <em>work.</em>",
+    "text": "A selection from fourteen years of museums, pavilions, stores, offices and homes.",
+    "detailText": "Designed and delivered by Studio MESO, from concept to turnkey execution."
+  },
+
+  "services": {
+    "label": "Services",
+    "title": "Six disciplines. <em>One studio.</em>",
+    "text": "Every project, from a museum to a home, begins with the same question: what should a person feel when they walk in?",
+    "common": "One studio carries it from the first conversation to the final install: narrative, design, detailing, fabrication and handover.",
+    "items": [
+      { "title": "Museums & experiential spaces", "text": "Showcases of heritage, innovation, technology and entrepreneurial journeys: cultural spaces of state, national and international pride.", "image": "img/projects/museum.webp", "category": "Museums" },
+      { "title": "Exhibitions & events", "text": "Thematic pavilions, exposition design and brand showcases, from trade shows to visitor centres and public venues.", "image": "img/projects/imperial2.webp", "category": "Exhibitions" },
+      { "title": "Stores & restaurants", "text": "Retail strategy made spatial, for every format: big or small, modest or luxurious, high-street or shop-in-shop.", "image": "img/projects/madhulika.webp", "category": "Retail & F&B" },
+      { "title": "Offices", "text": "Corporate interiors, boutique offices and co-work formats, planned for collaboration, interactivity and creative thinking.", "image": "img/projects/office.webp", "category": "Offices & homes" },
+      { "title": "Residential", "text": "Studio apartments to villas and penthouses, including the material, hardware and product selection.", "image": "img/projects/dining.webp", "category": "Offices & homes" },
+      { "title": "Branding & communication strategy", "text": "An identity tied to your mission, vision and philosophy, with a distinctive story that carries across every touchpoint.", "image": "img/projects/sweets.webp", "category": "Branding" }
+    ]
+  },
+
+  "clients": {
+    "label": "Clients",
+    "title": "We've worked with <em>amazing brands.</em>",
+    "text": "Global brands, national institutions and growing businesses.",
+    "logos": [
+      { "name": "Kurkure", "image": "img/clients/kurkure.webp" },
+      { "name": "Punjab National Bank", "image": "img/clients/pnb.webp" },
+      { "name": "Abhinav Perfumers", "image": "img/clients/abhinav-perfumers.webp" },
+      { "name": "National Rail Museum", "image": "img/clients/national-rail-museum.webp" },
+      { "name": "Tianu", "image": "img/clients/tianu.webp" },
+      { "name": "Lay’s", "image": "img/clients/lays.webp" },
+      { "name": "PVR", "image": "img/clients/pvr.webp" },
+      { "name": "Orient BlackSwan", "image": "img/clients/orient-blackswan.webp" },
+      { "name": "Beruru", "image": "img/clients/beruru.webp" }
+    ],
+    "names": ["Woodland", "Haldiram’s", "Future Group", "Vedas Exports", "Havells", "Madhulika", "Paragon", "Ichiban", "Health Freaks", "Fintellect", "Co-offiz", "Armonia"]
+  },
+
+  "cta": {
+    "label": "We're ready. Are you?",
+    "title": "<em>Transform</em> your vision into reality.",
+    "text": "Great stories aren't told alone. Tell us about your space, your brand or your next exhibition."
+  },
+
+  "enquiry": {
+    "types": ["Exhibition or event", "Museum or experience centre", "Store or restaurant", "Office", "Residence", "Branding and communication"]
+  },
+
+  "quickContact": {
+    "fabLabel": "Talk to Studio MESO",
+    "hint": "Tap to reach us",
+    "title": "Reach us in one tap.",
+    "text": "Call, message or send us photos of your space.",
+    "photoTitle": "Send photos of your space",
+    "photoText": "Snap or pick a few photos. Add your number and we'll call you back with ideas."
+  }
+}

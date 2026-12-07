@@ -1,0 +1,197 @@
+/* Team: cut-out portraits float on glass discs in a staggered, parallax
+   layout. Each person's main discipline is written in a light, wide
+   gradient line that draws itself in as they arrive. */
+.team-head {
+  margin-bottom: clamp(40px, 6vw, 80px);
+}
+.mem-cut {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  aspect-ratio: 1/1.08;
+  translate: 0 var(--py, 0px);
+  will-change: translate;
+}
+.mem-cut::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  width: 74%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--or) 26%, transparent), transparent 70%),
+    linear-gradient(160deg, var(--gl2), transparent 70%);
+  box-shadow:
+    inset 0 1px 0 -0.5px var(--rim-a),
+    inset 0 0 0 1px var(--rim-b),
+    0 30px 60px -30px var(--sh);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transform: scale(0.6);
+  opacity: 0;
+  transition:
+    transform 1.4s var(--ease) var(--d, 0s),
+    opacity 1.4s var(--ease) var(--d, 0s);
+}
+.mem-cut img {
+  position: relative;
+  z-index: 1;
+  max-height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  -webkit-mask-image: linear-gradient(#000 72%, transparent 99%);
+  mask-image: linear-gradient(#000 72%, transparent 99%);
+  filter: drop-shadow(0 24px 24px var(--sh));
+  animation: bob 7s ease-in-out infinite;
+  animation-delay: var(--bob, 0s);
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+.in .mem-cut::before,
+.in.mem-cut::before,
+.page.show .mem-cut::before {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.mem-focus {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(18px, 1.6vw, 22px);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  background: linear-gradient(90deg, var(--ink) 20%, var(--or));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.3s var(--ease) calc(var(--d, 0s) + 0.45s);
+}
+.mem-focus::before {
+  content: '';
+  width: 18px;
+  height: 1px;
+  background: var(--or);
+  flex: none;
+}
+.mem-name {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.mem-role {
+  display: block;
+  font-size: 12px;
+  color: var(--mute);
+  margin-top: 2px;
+  opacity: 0;
+  transition: opacity 1s var(--ease) calc(var(--d, 0s) + 0.8s);
+}
+.in .mem-focus,
+.page.show .mem-focus {
+  clip-path: inset(0 0 0 0);
+}
+.in .mem-role,
+.page.show .mem-role {
+  opacity: 1;
+}
+
+.lead {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(24px, 5vw, 80px);
+  align-items: center;
+  margin-bottom: clamp(70px, 9vw, 140px);
+}
+.lead-fig {
+  margin: 0;
+  justify-self: center;
+  width: min(400px, 100%);
+}
+.lead-cut::before {
+  width: 82%;
+  top: 8%;
+}
+.lead-t .mem-focus {
+  font-size: clamp(22px, 2vw, 28px);
+}
+.lead-name {
+  display: block;
+  margin-top: 10px;
+  font-size: clamp(24px, 2.6vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.lead-t .mem-role {
+  font-size: 13px;
+  margin-top: 4px;
+}
+.lead-t p {
+  color: var(--ink2);
+  max-width: 44ch;
+  margin: 18px 0 26px;
+}
+
+.crew {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(30px, 4vw, 60px) clamp(18px, 2.4vw, 34px);
+}
+.mem {
+  margin: 0;
+}
+.mem:nth-child(4n + 2),
+.mem:nth-child(4n + 4) {
+  margin-top: clamp(50px, 7vw, 110px);
+}
+.mem figcaption {
+  margin-top: 16px;
+  padding-left: 2px;
+}
+.mem[data-rv] {
+  transform: translateY(80px);
+  filter: blur(10px);
+}
+.mem[data-rv].in {
+  transform: none;
+  filter: none;
+}
+.mem[data-rv] {
+  transition:
+    opacity 1.2s var(--ease) var(--d, 0s),
+    transform 1.4s var(--ease) var(--d, 0s),
+    filter 1.2s var(--ease) var(--d, 0s);
+}
+@media (max-width: 900px) {
+  .crew {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mem:nth-child(4n + 2),
+  .mem:nth-child(4n + 4) {
+    margin-top: 0;
+  }
+  .mem:nth-child(even) {
+    margin-top: 70px;
+  }
+  .lead {
+    grid-template-columns: 1fr;
+  }
+}

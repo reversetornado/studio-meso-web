@@ -1,0 +1,236 @@
+/* Overlay pages opened by hash: #projects, #kajal, #enquire */
+.page {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 96px var(--edge) 60px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(24px) scale(0.99);
+  transition:
+    opacity 0.6s,
+    transform 0.7s var(--ease),
+    visibility 0.6s;
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(150%);
+  backdrop-filter: blur(30px) saturate(150%);
+}
+.page.show {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.ptop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 5px;
+  border-radius: 999px;
+  margin: 0 0 34px;
+  width: fit-content;
+  max-width: 100%;
+}
+.tabs button {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--ink2);
+  font: 500 13px var(--sans);
+  height: 38px;
+  padding: 0 15px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background 0.3s,
+    color 0.3s;
+  position: relative;
+  z-index: 2;
+}
+.tabs button:hover {
+  color: var(--ink);
+}
+.tabs button[aria-selected='true'] {
+  background: var(--brand);
+  color: #fff;
+}
+.pgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 34px 24px;
+}
+.pc {
+  appearance: none;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.pc img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 30px 50px -32px var(--sh);
+  transition:
+    transform 0.6s var(--ease),
+    filter 0.4s;
+}
+.pc:hover img {
+  transform: translateY(-4px);
+  filter: brightness(1.05);
+}
+.pc span {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px;
+  font-size: 13px;
+}
+.pc b {
+  font-weight: 600;
+}
+.pc i {
+  font-style: normal;
+  color: var(--mute);
+}
+.pc.hide {
+  display: none;
+}
+.detail {
+  display: none;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 50px);
+  align-items: center;
+  margin-bottom: 50px;
+}
+.detail.show {
+  display: grid;
+}
+.detail img {
+  width: 100%;
+  max-height: 62vh;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  box-shadow: 0 40px 70px -40px var(--sh);
+}
+.detail h3 {
+  margin: 0 0 6px;
+  font-size: 28px;
+  letter-spacing: -0.03em;
+}
+.detail p {
+  color: var(--ink2);
+  margin: 0 0 20px;
+}
+.kgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(24px, 5vw, 70px);
+  align-items: center;
+}
+.kgrid > figure {
+  margin: 0;
+}
+.facts {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0;
+}
+.facts li {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.facts b {
+  font-weight: 600;
+  color: var(--mute);
+}
+.form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 760px;
+  margin-top: 30px;
+}
+.form label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink2);
+}
+.form .full {
+  grid-column: 1/-1;
+}
+.form input,
+.form select,
+.form textarea {
+  font: 16px var(--sans);
+  color: var(--ink);
+  padding: 13px 16px;
+  border-radius: 14px;
+  border: 0;
+  background: var(--btn);
+  box-shadow: inset 0 0 0 1px var(--line);
+  min-height: 48px;
+}
+.form textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+.done {
+  display: none;
+  max-width: 640px;
+  padding: 30px;
+  border-radius: 28px;
+}
+.done.show {
+  display: block;
+}
+.done h3 {
+  margin: 0 0 6px;
+}
+.done > p {
+  margin: 0;
+  color: var(--ink2);
+}
+.done pre {
+  white-space: pre-wrap;
+  font: 14px/1.6 var(--sans);
+  color: var(--ink2);
+  background: var(--gl);
+  padding: 16px;
+  border-radius: 16px;
+  margin: 16px 0;
+}
+@media (max-width: 700px) {
+  .detail,
+  .kgrid,
+  .form {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .facts li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

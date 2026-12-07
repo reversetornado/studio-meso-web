@@ -1,0 +1,342 @@
+/**
+ * Section renderers. Each function takes the parsed content/site.json (`c`)
+ * and returns static HTML. Runs at build time only (Node), so every word on
+ * the site is in the delivered HTML: indexable by search engines and readable
+ * without JavaScript.
+ *
+ * To add a section: write a function here, add it to `main()` below in the
+ * order it should appear, and add its styles in src/styles/sections/.
+ */
+import { esc, rich, plain, attr, map, logo, icon } from './util.mjs';
+
+const btn = (href, label, variant = '', extra = '') =>
+  `<a class="btn ${variant}" href="${esc(href)}" ${extra}>${label}</a>`;
+const arrow = `<span class="btn-ar" aria-hidden="true">${icon('arrow')}</span>`;
+
+/* ---------- chrome ---------- */
+export const gate = (c) => `
+<div id="gate" class="gate">
+  <div class="gate-box glass">
+    ${logo('gate-logo')}
+    <div class="gate-bar"><i id="gbar"></i></div>
+    <div class="gate-btns">
+      <button class="btn btn-primary" id="enterS" type="button">Enter with sound</button>
+      <button class="btn" id="enterQ" type="button">Enter quietly</button>
+    </div>
+    <p class="gate-note">Best with headphones, in Chrome or Safari.</p>
+  </div>
+</div>`;
+
+export const nav = (c) => `
+<nav class="nav glass hide" id="nav" aria-label="Main">
+  <a class="nav-logo" href="#hero">${logo()}</a>
+  <div class="nav-links" id="links">${map(c.nav, (n) => `<a href="${esc(n.href)}">${esc(n.label)}</a>`)}</div>
+  <button class="btn btn-icon" id="mode" type="button" aria-label="Switch to day mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path id="modeP" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  <button class="btn btn-icon btn-snd" id="snd" type="button" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-l">Sound off</span></button>
+  ${btn('#enquire', "Let's talk", 'btn-primary btn-sm')}
+</nav>`;
+
+/* ---------- scroll story ---------- */
+export const hero = (c) => `
+<section id="hero" class="hero">
+  <div class="stick">
+    <h1 class="sr">${esc(c.hero.h1)}</h1>
+    <div class="hero-copy" id="hcopy">
+      <p>${esc(c.hero.intro)}</p>
+      <div class="cue"><i></i>${esc(c.hero.cue)}</div>
+    </div>
+    <p class="hero-tag" id="tag">${rich(c.hero.tagline)}</p>
+  </div>
+</section>`;
+
+export const build = (c) => {
+  const p = c.process;
+  return `
+<section id="build" class="build" aria-label="How we work">
+  <div class="stick">
+    <div class="build-top" id="btop">Scroll to assemble</div>
+    <div class="cap glass" id="cap"><small id="cst">Stage 1 of ${p.stages.length}</small><div id="cbody"><h3>${esc(p.stages[0].title)}</h3><p>${esc(p.stages[0].text)}</p></div></div>
+    <ol class="steps glass" id="steps">${map(p.stages, (s) => `<li>${esc(s.title)}<i></i></li>`)}</ol>
+    <div class="pct" id="pct" aria-hidden="true">0<sup>%</sup></div>
+    <div class="close" id="close">
+      <div class="close-l glass"><p class="lbl">${esc(p.closing.label)}</p><h3>${rich(p.closing.title)}</h3><p>${esc(p.closing.text)}</p></div>
+      <ul class="kw" id="kw">${map(p.outcomes, (o) => `<li><b>${esc(o.title)}</b><span>${esc(o.text)}</span></li>`)}</ul>
+    </div>
+  </div>
+  <ol class="sr">${map(p.stages, (s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`)}</ol>
+</section>`;
+};
+
+/* ---------- content bands ---------- */
+export const studio = (c) => `
+<section id="studio" class="band">
+  <div class="wrap panel glass" data-rv>
+    <p class="lbl">${esc(c.studio.label)}</p>
+    <p class="mani" id="mani">${esc(c.studio.manifesto)}</p>
+    <div class="pillars">${map(c.studio.pillars, (p, i) => `<div data-rv style="--d:${i * 0.12}s"><h3>${rich(p.title)}</h3><p>${esc(p.text)}</p></div>`)}</div>
+  </div>
+</section>`;
+
+const member = (m, i) => `
+<figure class="mem" data-rv style="--d:${((i % 4) * 0.12).toFixed(2)}s;--bob:-${(i * 1.3).toFixed(1)}s;--px:${[0.06, -0.04, 0.09, -0.02][i % 4]}">
+  <div class="mem-cut"><img src="${esc(m.photo)}" alt="${esc(m.name)}, ${esc(m.role)}" loading="lazy" width="400" height="460"></div>
+  <figcaption>
+    <span class="mem-focus">${esc(m.focus)}</span>
+    <b class="mem-name">${esc(m.name)}</b>
+    <span class="mem-role">${esc(m.role)}</span>
+  </figcaption>
+</figure>`;
+
+export const team = (c) => {
+  const t = c.team,
+    L = t.lead;
+  return `
+<section id="team" class="band team" aria-label="The team">
+  <div class="wrap">
+    <div class="team-head" data-rv><p class="lbl">${esc(t.label)}</p><h2>${rich(t.title)}</h2></div>
+    <div class="lead">
+      <figure class="lead-fig" data-rv><div class="mem-cut lead-cut"><img src="${esc(L.photo)}" alt="${esc(L.name)}, ${esc(L.role)}" loading="lazy" width="600" height="700"></div></figure>
+      <div class="lead-t" data-rv style="--d:.15s">
+        <span class="mem-focus">${esc(L.focus)}</span>
+        <b class="lead-name">${esc(L.name)}</b><span class="mem-role">${esc(L.role)}</span>
+        <p>${esc(L.summary)}</p>
+        ${btn('#kajal', `Read her profile ${arrow}`)}
+      </div>
+    </div>
+    <div class="crew" id="crew">${map(t.members, member)}</div>
+  </div>
+</section>`;
+};
+
+export const work = (c) => {
+  const w = c.work;
+  const featured = c.projects.filter((p) => p.featured);
+  const cats = ['All', ...c.categories];
+  return `
+<section id="work" class="work" aria-label="Featured projects">
+  <div class="stick">
+    ${btn('#projects', `Open the library ${arrow}`, 'btn-sm lib-btn')}
+    <div class="reel" id="reel">
+      <div class="reel-intro"><p class="lbl">${esc(w.label)}</p><h2>${rich(w.title)}</h2><p>${esc(w.text)}</p>${btn('#projects', `View all projects ${arrow}`)}</div>
+      ${map(featured, (p) => `<a class="card" href="#projects" data-k="${esc(p.id)}" style="--r:${p.ratio}"><span class="card-ph"><img src="${esc(p.image)}" alt="${esc(p.name)}, ${esc(p.type)}" loading="lazy"></span><span class="card-cap"><b>${esc(p.name)}</b><span>${esc(p.type)}</span></span></a>`)}
+      <div class="reel-lib"><p class="lbl">The library</p><h3>Explore every project.</h3><div class="chips">${map(cats, (k) => `<a href="#projects" data-cat="${esc(k)}">${esc(k)}</a>`)}</div></div>
+    </div>
+    <div class="wbar"><i id="wbar"></i></div>
+  </div>
+</section>`;
+};
+
+export const services = (c) => {
+  const s = c.services;
+  return `
+<section id="services" class="band">
+  <div class="wrap panel glass" data-rv>
+    <div class="sec-head"><div><p class="lbl">${esc(s.label)}</p><h2>${rich(s.title)}</h2></div><p data-rv>${esc(s.text)}</p></div>
+    <div class="rows" id="rows">${map(
+      s.items,
+      (it, i) => `
+      <div class="row${i === 0 ? ' open' : ''}" data-rv role="button" tabindex="0" aria-expanded="${i === 0}" style="--d:${(i % 3) * 0.12}s">
+        <h3>${esc(it.title)}</h3><p>${esc(it.text)}</p><span class="row-ar" aria-hidden="true">${icon('arrow')}</span>
+        <div class="more"><div><img src="${esc(it.image)}" alt="" loading="lazy"><div><p>${esc(s.common)}</p>${btn('#projects', `See related projects ${arrow}`, 'btn-sm', `data-cat="${esc(it.category)}"`)}</div></div></div>
+      </div>`,
+    )}
+    </div>
+  </div>
+</section>`;
+};
+
+export const clients = (c) => {
+  const k = c.clients;
+  const logos = `<div class="t">${map(k.logos, (l) => `<div class="lg"><img src="${esc(l.image)}" alt="${esc(l.name)}" loading="lazy"></div>`)}</div>`;
+  const names = `<div class="t">${map(k.names, (n) => `<span>${esc(n)}</span>`)}</div>`;
+  const dup = (h) => h + h.replace('class="t"', 'class="t" aria-hidden="true"');
+  return `
+<section id="clients" class="band">
+  <div class="wrap panel glass clients" data-rv>
+    <div class="sec-head"><div><p class="lbl">${esc(k.label)}</p><h2>${rich(k.title)}</h2></div><p data-rv>${esc(k.text)}</p></div>
+    <div class="mq" id="mq1">${dup(logos)}</div>
+    <div class="mq r" id="mq2">${dup(names)}</div>
+  </div>
+</section>`;
+};
+
+const socials = (c, cls = 'soc') =>
+  `<div class="${cls}">${map(c.social, (s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener me" aria-label="Studio MESO on ${esc(s.label)}">${icon(s.id)}<span>${esc(s.label)}</span></a>`)}</div>`;
+
+export const contact = (c) => {
+  const k = c.contact,
+    a = k.address;
+  return `
+<section id="contact" class="band contact">
+  <div class="wrap panel glass" data-rv>
+    <p class="lbl lbl-c">${esc(c.cta.label)}</p>
+    <h2 data-rv>${rich(c.cta.title)}</h2>
+    <p class="sub" data-rv>${esc(c.cta.text)}</p>
+    <div class="ctas">
+      ${btn('#enquire', `Let's talk ${arrow}`, 'btn-primary mag')}
+      ${btn(`tel:${k.phone}`, `Call ${esc(k.phoneDisplay)}`, 'mag')}
+    </div>
+    <footer class="foot">
+      <div class="foot-logo">${logo()}</div>
+      <div><h4>Studio</h4><address>${esc(a.street)}, ${esc(a.locality)} ${esc(a.postalCode)}</address></div>
+      <div><h4>Write</h4><p><a href="mailto:${esc(k.email)}">${esc(k.email)}</a></p><h4>Call</h4><p><a href="tel:${esc(k.phone)}">${esc(k.phoneDisplay)}</a></p></div>
+      <div><h4>Hours</h4><p>${esc(k.hours)}</p></div>
+      <div><h4>Follow</h4>${socials(c)}</div>
+      <div class="legal"><span>© ${c.site.copyrightYear} ${esc(c.site.legalName)}. All rights reserved.</span></div>
+    </footer>
+    <p class="big" aria-hidden="true">MESO.</p>
+  </div>
+</section>`;
+};
+
+export const main = (c) => [hero, build, studio, team, work, services, clients, contact].map((f) => f(c)).join('\n');
+
+/* ---------- overlay pages (hash routes) ---------- */
+const pageTop = (label, title) =>
+  `<div class="ptop"><div><p class="lbl">${esc(label)}</p><h2>${rich(title)}</h2></div>${btn('#site', `Close ${icon('close')}`, 'btn-sm')}</div>`;
+
+export const pages = (c) => {
+  const L = c.team.lead,
+    k = c.contact;
+  const cats = ['All', ...c.categories];
+  return `
+<section class="page" id="projects" aria-label="All projects">
+  <div class="wrap">
+    ${pageTop('Projects', 'Our <em>work.</em>')}
+    <div class="tabs glass" role="tablist" id="tabs">${map(cats, (x, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-c="${esc(x)}">${esc(x)}</button>`)}</div>
+    <div class="detail" id="detail"><img id="dImg" alt=""><div><p class="lbl" id="dType"></p><h3 id="dName"></h3><p>${esc(c.work.detailText)}</p>${btn('#enquire', 'Enquire about a similar project', 'btn-primary')}</div></div>
+    <div class="pgrid" id="pgrid">${map(c.projects, (p) => `<button type="button" class="pc" data-k="${esc(p.id)}" data-c="${esc(p.category)}"><img src="${esc(p.image)}" alt="${esc(p.name)}, ${esc(p.type)}" loading="lazy"><span><b>${esc(p.name)}</b><i>${esc(p.type)}</i></span></button>`)}</div>
+  </div>
+</section>
+<section class="page" id="kajal" aria-label="${esc(L.name)}">
+  <div class="wrap">
+    ${pageTop('Founder', `${L.name.split(' ')[0]} <em>${L.name.split(' ').slice(1).join(' ')}.</em>`)}
+    <div class="kgrid">
+      <figure class="mem-cut lead-cut"><img src="${esc(L.photo)}" alt="${esc(L.name)}" loading="lazy"></figure>
+      <div>
+        <span class="mem-focus">${esc(L.focus)}</span><p class="mem-role">${esc(L.role)}, ${esc(c.site.name)}</p>
+        ${map(L.bio, (b) => `<p class="body">${esc(b)}</p>`)}
+        <ul class="facts">${map(L.facts, (f) => `<li><b>${esc(f.label)}</b><span>${esc(f.value)}</span></li>`)}</ul>
+        <div class="btn-row">${btn('#enquire', `Start a project ${arrow}`, 'btn-primary')}${btn('#projects', 'See the work')}</div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="page" id="enquire" aria-label="Start a project">
+  <div class="wrap">
+    ${pageTop('Start a project', 'Tell us about your <em>space.</em>')}
+    <p class="body">Every great collaboration starts with a conversation. Or write to ${esc(k.email)}, or call ${esc(k.phoneDisplay)}, ${esc(k.hours)}.</p>
+    <form class="form" id="form">
+      <label>Your name<input id="fName" required autocomplete="name"></label>
+      <label>Company or brand<input id="fCo" autocomplete="organization"></label>
+      <label>Email<input id="fMail" type="email" required autocomplete="email"></label>
+      <label>Phone<input id="fPh" type="tel" autocomplete="tel"></label>
+      <label class="full">What are you planning?<select id="fType">${map(c.enquiry.types, (t) => `<option>${esc(t)}</option>`)}</select></label>
+      <label class="full">A few lines about the project<textarea id="fMsg" placeholder="Timeline, location, size, budget range"></textarea></label>
+      <div class="full"><button class="btn btn-primary" type="submit">Prepare my enquiry ${arrow}</button></div>
+    </form>
+    <div class="done glass" id="done"><h3>Your enquiry is ready.</h3><p>It has not been sent yet. Copy it and email it to ${esc(k.email)}, or open it in your mail app.</p><pre id="dText"></pre><div class="btn-row"><button class="btn btn-primary" type="button" id="copyB">Copy enquiry</button><a class="btn" id="mailB" href="mailto:${esc(k.email)}">Open in mail app</a></div></div>
+  </div>
+</section>`;
+};
+
+/* ---------- floating MESO contact button + sheet ---------- */
+export const quick = (c) => {
+  const q = c.quickContact,
+    k = c.contact;
+  return `
+<button class="fab" id="fab" type="button" aria-haspopup="dialog" aria-controls="sheet" aria-label="${esc(q.fabLabel)}">
+  <span class="fab-ring" aria-hidden="true"></span>
+  <img src="img/brand/glyph.png" alt="" width="183" height="181">
+  <span class="fab-hint" aria-hidden="true">${esc(q.hint)}</span>
+</button>
+<div class="sheet-scrim" id="scrim" hidden></div>
+<div class="sheet glass" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT" hidden>
+  <div class="sheet-grab" aria-hidden="true"></div>
+  <div class="sheet-head"><div><h3 id="sheetT">${esc(q.title)}</h3><p>${esc(q.text)}</p></div><button class="btn btn-icon" type="button" data-close aria-label="Close">${icon('close')}</button></div>
+  <div class="qa">
+    <a class="qa-i" href="tel:${esc(k.phone)}">${icon('phone')}<b>Call</b><span>${esc(k.phoneDisplay)}</span></a>
+    <a class="qa-i" href="https://wa.me/${esc(k.whatsapp)}" target="_blank" rel="noopener">${icon('whatsapp')}<b>WhatsApp</b><span>Message us</span></a>
+    <a class="qa-i" href="mailto:${esc(k.email)}">${icon('mail')}<b>Email</b><span>${esc(k.email)}</span></a>
+  </div>
+  <div class="up" id="up">
+    <label class="up-drop" for="upFiles">${icon('camera')}<span><b>${esc(q.photoTitle)}</b><small>${esc(q.photoText)}</small></span><input id="upFiles" type="file" accept="image/*" multiple></label>
+    <div class="up-prev" id="upPrev"></div>
+    <div class="up-form" id="upForm" hidden>
+      <input id="upName" placeholder="Your name" autocomplete="name">
+      <input id="upPhone" type="tel" placeholder="Phone number" autocomplete="tel">
+      <button class="btn btn-primary" id="upSend" type="button">Send to Studio MESO ${arrow}</button>
+      <p class="up-msg" id="upMsg" role="status"></p>
+    </div>
+  </div>
+  ${socials(c, 'soc soc-row')}
+</div>`;
+};
+
+/* ---------- head: SEO, social cards, structured data ---------- */
+export const head = (c) => {
+  const s = c.site,
+    k = c.contact,
+    a = k.address;
+  const abs = (p) => new URL(p, s.url).href;
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': ['ProfessionalService', 'LocalBusiness'],
+        '@id': abs('#studio'),
+        name: s.name,
+        url: s.url,
+        logo: abs('img/brand/icon-512.png'),
+        image: abs(s.ogImage),
+        description: s.description,
+        email: k.email,
+        telephone: k.phone,
+        foundingDate: String(s.foundingYear),
+        founder: { '@type': 'Person', name: c.team.lead.name, jobTitle: c.team.lead.role },
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: a.street,
+          addressLocality: a.locality,
+          addressRegion: a.region,
+          postalCode: a.postalCode,
+          addressCountry: a.country,
+        },
+        openingHours: k.hoursSchema,
+        areaServed: 'IN',
+        sameAs: c.social.map((x) => x.url),
+        knowsAbout: c.services.items.map((x) => x.title),
+      },
+      { '@type': 'WebSite', '@id': abs('#website'), url: s.url, name: s.name, publisher: { '@id': abs('#studio') } },
+    ],
+  };
+  return `
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(s.title)}</title>
+<meta name="description" content="${esc(s.description)}">
+<meta name="keywords" content="${esc(s.keywords.join(', '))}">
+<link rel="canonical" href="${esc(s.url)}">
+<meta name="theme-color" content="#16131a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${esc(s.name)}">
+<meta property="og:locale" content="${esc(s.locale)}">
+<meta property="og:title" content="${esc(s.title)}">
+<meta property="og:description" content="${esc(s.description)}">
+<meta property="og:url" content="${esc(s.url)}">
+<meta property="og:image" content="${esc(abs(s.ogImage))}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@${esc((c.social.find((x) => x.id === 'x')?.url || '').split('/').pop())}">
+<link rel="icon" type="image/png" sizes="32x32" href="img/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+};
+
+/** The subset of content the browser scripts need at runtime. */
+export const runtimeData = (c) => ({
+  stages: c.process.stages,
+  projects: c.projects.map(({ id, name, type, category, image }) => ({ id, name, type, category, image })),
+  contact: c.contact,
+});

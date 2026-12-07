@@ -1,0 +1,303 @@
+/* Hero (logo of blocks) and Build (pavilion assembles) scroll stages. */
+.hero {
+  height: 340vh;
+}
+.build {
+  height: 1050vh;
+}
+.stick {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hero-copy {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: clamp(28px, 6vh, 64px);
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.hero-copy p {
+  margin: 0;
+  max-width: 36ch;
+  font-size: 14px;
+  color: var(--ink2);
+}
+.cue {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--mute);
+  margin-right: 80px;
+}
+.cue i {
+  width: 1px;
+  height: 46px;
+  background: var(--line);
+  position: relative;
+  overflow: hidden;
+}
+.cue i::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -50%;
+  width: 100%;
+  height: 50%;
+  background: var(--or);
+  animation: cue 2.2s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+@keyframes cue {
+  to {
+    top: 110%;
+  }
+}
+.hero-tag {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(40px, 9vh, 110px);
+  text-align: center;
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(22px, 2.8vw, 38px);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  opacity: 0;
+  padding: 0 20px;
+}
+.build-top {
+  position: absolute;
+  top: 96px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--mute);
+  opacity: 0;
+}
+.cap {
+  position: absolute;
+  left: var(--edge);
+  bottom: clamp(24px, 8vh, 80px);
+  width: min(340px, calc(100% - 32px));
+  padding: 18px 20px 16px;
+  border-radius: 24px;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.cap small {
+  display: block;
+  color: var(--or);
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.cap h3 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.cap p {
+  margin: 0;
+  color: var(--ink2);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.cap .swap {
+  animation: sw 0.7s var(--ease);
+}
+@keyframes sw {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(6px);
+  }
+}
+.steps {
+  position: absolute;
+  right: var(--edge);
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  gap: 16px;
+  opacity: 0;
+  transition: opacity 0.5s;
+  padding: 16px 18px;
+  border-radius: 20px;
+  margin: 0;
+  list-style: none;
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: flex-end;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mute);
+  transition: color 0.4s;
+}
+.steps li i {
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: width 0.4s;
+}
+.steps li.on {
+  color: var(--ink);
+}
+.steps li.on i {
+  width: 44px;
+  background: var(--or);
+}
+.pct {
+  position: absolute;
+  right: calc(var(--edge) + 76px);
+  bottom: clamp(24px, 8vh, 80px);
+  font-size: clamp(40px, 5vw, 64px);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 0.85;
+  opacity: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  text-shadow: 0 10px 40px var(--sh);
+}
+.pct sup {
+  font-size: 0.3em;
+  font-weight: 600;
+  vertical-align: top;
+  margin-left: 4px;
+  color: var(--or);
+}
+.close {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+.close-l {
+  position: absolute;
+  left: var(--edge);
+  bottom: clamp(24px, 9vh, 90px);
+  width: min(360px, calc(100% - 32px));
+  padding: 20px 22px;
+  border-radius: 24px;
+}
+.close-l h3 {
+  margin: 0 0 10px;
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+.close-l p:last-child {
+  margin: 0;
+  color: var(--ink2);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.kw {
+  position: absolute;
+  right: var(--edge);
+  top: 50%;
+  transform: translateY(-50%);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(14px, 2.4vh, 26px);
+  text-align: right;
+}
+.kw li {
+  opacity: 0;
+  transform: translateY(22px);
+  filter: blur(8px);
+  transition:
+    opacity 1.1s var(--ease),
+    transform 1.1s var(--ease),
+    filter 1.1s;
+}
+.kw li.on {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+.kw b {
+  text-shadow:
+    0 2px 24px var(--bg),
+    0 0 2px var(--bg);
+  display: block;
+  font-size: clamp(24px, 3vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+.kw li:nth-child(even) b {
+  color: var(--or);
+}
+.kw span {
+  display: block;
+  font-size: 13px;
+  color: var(--ink2);
+  margin-top: 4px;
+}
+@media (max-width: 900px) {
+  .steps {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .kw {
+    top: 96px;
+    transform: none;
+    right: 20px;
+    left: 20px;
+    text-align: left;
+    gap: 8px;
+  }
+  .kw b {
+    font-size: 22px;
+  }
+  .kw span {
+    display: none;
+  }
+  .pct {
+    top: 92px;
+    bottom: auto;
+    right: 20px;
+    font-size: 52px;
+  }
+  .cap {
+    border-radius: 22px;
+  }
+  .cue {
+    margin-right: 0;
+  }
+  .hero-copy {
+    bottom: 96px;
+  }
+}
+/* captions sit over a bright model: give their glass a deeper tint for legibility */
+.cap,
+.close-l,
+.steps {
+  background: linear-gradient(
+    170deg,
+    color-mix(in srgb, var(--bg) 62%, transparent),
+    color-mix(in srgb, var(--bg) 42%, transparent)
+  );
+}

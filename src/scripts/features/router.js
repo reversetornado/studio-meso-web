@@ -1,0 +1,102 @@
+/**
+ * Hash routing for the overlay pages: #projects, #kajal, #enquire.
+ * #site (or any section id) closes them. Also owns the projects library
+ * (category tabs + detail view) and the enquiry form.
+ */
+import { $, $$, siteData } from '../core/util.js';
+import { state, set } from '../core/state.js';
+import { blip } from './audio.js';
+
+const PAGES = ['projects', 'enquire', 'kajal'];
+
+function setCategory(cat) {
+  $$('#tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.c === cat));
+  $$('.pc').forEach((x) => x.classList.toggle('hide', cat !== 'All' && x.dataset.c !== cat));
+  $('#detail').classList.remove('show');
+}
+
+function openDetail(id) {
+  const p = siteData.projects.find((x) => x.id === id);
+  if (!p) return;
+  $('#dImg').src = p.image;
+  $('#dImg').alt = `${p.name}, ${p.type}`;
+  $('#dName').textContent = p.name;
+  $('#dType').textContent = p.type;
+  $('#detail').classList.add('show');
+  $('#projects').scrollTo({ top: 0, behavior: 'smooth' });
+  blip(620, 0.6, 0.04);
+}
+
+function route() {
+  const h = location.hash.slice(1);
+  PAGES.forEach((id) => $('#' + id).classList.toggle('show', h === id));
+  const open = PAGES.includes(h);
+  set('pageOpen', open);
+  if (state.lenis) open ? state.lenis.stop() : state.entered && state.lenis.start();
+  document.body.style.overflow = open ? 'hidden' : '';
+  document.body.classList.toggle('page-open', open);
+  $$('#links a').forEach((a) => {
+    if (a.getAttribute('href') === '#projects') a.classList.toggle('cur', h === 'projects');
+  });
+}
+
+export function initRouter() {
+  addEventListener('hashchange', route);
+
+  // in-page anchors scroll smoothly (and close an open page first)
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    if (a.dataset.cat) setCategory(a.dataset.cat);
+    const t = document.getElementById(a.getAttribute('href').slice(1));
+    if (!t || t.classList.contains('page')) return;
+    e.preventDefault();
+    if (PAGES.includes(location.hash.slice(1))) location.hash = '#site';
+    setTimeout(
+      () => (state.lenis ? state.lenis.scrollTo(t, { duration: 2.6 }) : t.scrollIntoView({ behavior: 'smooth' })),
+      60,
+    );
+  });
+
+  $('#tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b) {
+      setCategory(b.dataset.c);
+      blip(700, 0.4, 0.04);
+    }
+  });
+  $('#pgrid').addEventListener('click', (e) => {
+    const b = e.target.closest('.pc');
+    if (b) openDetail(b.dataset.k);
+  });
+  $('#reel').addEventListener('click', (e) => {
+    const c = e.target.closest('.card');
+    if (!c) return;
+    e.preventDefault();
+    setCategory('All');
+    location.hash = '#projects';
+    setTimeout(() => openDetail(c.dataset.k), 80);
+  });
+
+  const { contact } = siteData;
+  $('#form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = (id) => $(id).value.trim();
+    const txt = `Hello Studio MESO,\n\nName: ${v('#fName')}\nCompany: ${v('#fCo') || '-'}\nEmail: ${v('#fMail')}\nPhone: ${v('#fPh') || '-'}\nProject: ${v('#fType')}\n\n${v('#fMsg') || ''}`;
+    $('#dText').textContent = txt;
+    $('#mailB').href =
+      `mailto:${contact.email}?subject=${encodeURIComponent('Project enquiry: ' + v('#fType'))}&body=${encodeURIComponent(txt)}`;
+    $('#form').style.display = 'none';
+    $('#done').classList.add('show');
+    blip(660, 1, 0.05);
+  });
+  $('#copyB').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('#dText').textContent);
+      $('#copyB').textContent = 'Copied';
+    } catch {
+      $('#copyB').textContent = 'Select the text above to copy';
+    }
+  });
+  return route;
+}

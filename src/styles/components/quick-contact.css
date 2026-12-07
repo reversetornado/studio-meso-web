@@ -1,0 +1,391 @@
+/* Floating MESO mark (always on screen) and the one-tap contact sheet. */
+.fab {
+  position: fixed;
+  z-index: 35;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  width: 62px;
+  height: 62px;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  background: var(--btn);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 -0.5px var(--rim-c),
+    0 18px 40px -14px var(--sh);
+  animation: fabFloat 5.5s ease-in-out infinite;
+  transition:
+    opacity 0.6s,
+    scale 0.4s var(--ease);
+}
+.fab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--fa, 0deg),
+    var(--rim-a),
+    var(--rim-b) 25%,
+    var(--brand) 50%,
+    var(--rim-b) 75%,
+    var(--rim-a)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: fabSpin 6s linear infinite;
+}
+.fab img {
+  width: 28px;
+  height: auto;
+  animation: fabTilt 5.5s ease-in-out infinite;
+}
+.fab:hover {
+  scale: 1.06;
+}
+.fab:active {
+  scale: 0.96;
+}
+.fab-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--brand);
+  opacity: 0;
+  animation: fabRing 3.2s var(--ease) infinite;
+  pointer-events: none;
+}
+.fab-hint {
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  translate: 0 -50%;
+  white-space: nowrap;
+  font: 500 13px var(--sans);
+  color: var(--ink);
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: var(--gl2);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow:
+    inset 0 0 0 1px var(--rim-b),
+    0 10px 30px -12px var(--sh);
+  opacity: 0;
+  transform: translateX(8px);
+  animation: fabHint 12s var(--ease) 4s infinite;
+  pointer-events: none;
+}
+body.locked .fab,
+body.page-open .fab {
+  opacity: 0;
+  pointer-events: none;
+}
+body.sheet-open .fab {
+  scale: 0.9;
+  opacity: 0;
+  pointer-events: none;
+}
+@property --fa {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes fabSpin {
+  to {
+    --fa: 360deg;
+  }
+}
+@keyframes fabFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes fabTilt {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  50% {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes fabRing {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+@keyframes fabHint {
+  0%,
+  4% {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  8%,
+  30% {
+    opacity: 1;
+    transform: none;
+  }
+  34%,
+  100% {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+
+.sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background: rgb(10 8 12/0.35);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.sheet-scrim.show {
+  opacity: 1;
+}
+.sheet {
+  position: fixed;
+  z-index: 45;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  width: min(400px, calc(100vw - 36px));
+  max-height: calc(100svh - 40px);
+  overflow: auto;
+  border-radius: 28px;
+  padding: 22px;
+  opacity: 0;
+  transform: translateY(16px) scale(0.97);
+  transform-origin: 100% 100%;
+  transition:
+    opacity 0.35s var(--ease),
+    transform 0.45s var(--ease);
+}
+.sheet.show {
+  opacity: 1;
+  transform: none;
+}
+.sheet-grab {
+  display: none;
+}
+.sheet-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: start;
+  margin-bottom: 18px;
+}
+.sheet-head h3 {
+  margin: 0 0 4px;
+  font-size: 19px;
+  letter-spacing: -0.025em;
+}
+.sheet-head p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink2);
+  line-height: 1.5;
+}
+.qa {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.qa-i {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+  text-decoration: none;
+  padding: 16px 8px 14px;
+  border-radius: 18px;
+  background: var(--btn);
+  box-shadow: inset 0 0 0 1px var(--rim-b);
+  transition:
+    background 0.25s,
+    transform 0.25s var(--ease);
+}
+.qa-i:hover {
+  background: var(--btn-h);
+}
+.qa-i:active {
+  transform: scale(0.97);
+}
+.qa-i .ic {
+  width: 22px;
+  height: 22px;
+  color: var(--or);
+  margin-bottom: 4px;
+}
+.qa-i b {
+  font-size: 13px;
+  font-weight: 600;
+}
+.qa-i span {
+  font-size: 11px;
+  color: var(--mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.up {
+  margin-top: 10px;
+}
+.up-drop {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 16px;
+  border-radius: 18px;
+  cursor: pointer;
+  border: 1px dashed color-mix(in srgb, var(--or) 55%, transparent);
+  background: color-mix(in srgb, var(--or) 7%, transparent);
+  transition: background 0.25s;
+}
+.up-drop:hover {
+  background: color-mix(in srgb, var(--or) 13%, transparent);
+}
+.up-drop .ic {
+  width: 26px;
+  height: 26px;
+  color: var(--or);
+}
+.up-drop b {
+  display: block;
+  font-size: 14px;
+}
+.up-drop small {
+  display: block;
+  font-size: 12px;
+  color: var(--ink2);
+  line-height: 1.45;
+  margin-top: 2px;
+}
+.up-drop input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.up-prev {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.up-prev img {
+  width: 58px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.up-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.up-form input {
+  font: 15px var(--sans);
+  color: var(--ink);
+  padding: 0 14px;
+  height: 46px;
+  border-radius: 14px;
+  border: 0;
+  background: var(--btn);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.up-form .btn {
+  width: 100%;
+}
+.up-msg {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--ink2);
+  line-height: 1.5;
+}
+.soc.soc-row {
+  flex-direction: row;
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.soc-row a {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--ink2);
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.soc-row a:hover {
+  background: var(--btn-h);
+  color: var(--or);
+}
+.soc-row span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+@media (max-width: 600px) {
+  .fab {
+    width: 56px;
+    height: 56px;
+    right: 16px;
+    bottom: 16px;
+  }
+  .fab img {
+    width: 25px;
+  }
+  .sheet {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    border-radius: 28px 28px 0 0;
+    padding: 14px 18px max(22px, env(safe-area-inset-bottom));
+    transform: translateY(100%);
+  }
+  .sheet.show {
+    transform: none;
+  }
+  .sheet-grab {
+    display: block;
+    width: 40px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--line);
+    margin: 0 auto 14px;
+  }
+}
