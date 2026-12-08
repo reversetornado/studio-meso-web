@@ -195,19 +195,66 @@
       {
         "title": "A spark of <em>energy</em>",
         "text": "We don't believe in the dull or the dated. Spaces and visuals that are fun, stimulating, and impossible to ignore.",
-        "icon": "spark"
+        "icon": "spark",
+        "tags": [
+          "Bold ideas",
+          "Energy",
+          "Fun that works"
+        ]
       },
       {
         "title": "The art of the <em>narrative</em>",
         "text": "We act as the bridge, using minimalist, intuitive design to tell your story simply, clearly, and beautifully.",
-        "icon": "bubble"
+        "icon": "bubble",
+        "tags": [
+          "Storytelling",
+          "Clarity",
+          "Minimal, intuitive"
+        ]
       },
       {
         "title": "Solving the <em>puzzle</em>",
         "text": "We dive into your challenges to uncover solutions that aren't just beautiful, but strategically built to work in the real world.",
-        "icon": "puzzle"
+        "icon": "puzzle",
+        "tags": [
+          "Research first",
+          "Strategy",
+          "Real-world fit"
+        ]
+      },
+      {
+        "title": "Premium, down to the <em>detail</em>",
+        "text": "Materials you want to touch, light that flatters, joinery that disappears. The finish is where people feel the difference.",
+        "icon": "gem",
+        "tags": [
+          "Materials",
+          "Lighting",
+          "Finishes",
+          "Detailing"
+        ]
+      },
+      {
+        "title": "Crafted by our own <em>hands</em>",
+        "text": "Concept, drawings, fabrication and install by one team. Nothing is lost between the render and the real thing.",
+        "icon": "hammer",
+        "tags": [
+          "In-house build",
+          "Quality checks",
+          "On-site supervision"
+        ]
+      },
+      {
+        "title": "Built to <em>perform</em>",
+        "text": "Every space is designed to be noticed, remembered and returned to. Beautiful is the start. Results are the point.",
+        "icon": "up",
+        "tags": [
+          "Footfall",
+          "Brand recall",
+          "Revenue"
+        ]
       }
-    ]
+    ],
+    "stepsTitle": "Six steps up. <em>That’s how premium is built.</em>"
   },
   "team": {
     "label": "The team",
@@ -1587,6 +1634,362 @@
     "Branding": [
       "A brand is a promise, kept everywhere.",
       "Logos are the start, not the end. We carry one clear idea through identity, graphics, signage and space, so every touchpoint speaks in the same voice and people recognise you before they read your name."
+    ]
+  },
+  "brief": {
+    "title": "Project <em>brief.</em>",
+    "intro": "The same sheet our design team starts every project with. Skip anything that doesn’t apply, ten minutes is plenty. When you’re done we turn it into a neat file you can email or WhatsApp to us.",
+    "sections": [
+      {
+        "h": "About you",
+        "say": "First, who are we talking to?",
+        "f": [
+          [
+            "Company name",
+            "t"
+          ],
+          [
+            "Contact person (name and designation)",
+            "t"
+          ],
+          [
+            "Mobile",
+            "t"
+          ],
+          [
+            "Email",
+            "t"
+          ],
+          [
+            "Website",
+            "t"
+          ]
+        ]
+      },
+      {
+        "h": "Your company",
+        "say": "Tell us your story in a few lines.",
+        "f": [
+          [
+            "About the company",
+            "a"
+          ],
+          [
+            "Project brief",
+            "a"
+          ]
+        ]
+      },
+      {
+        "h": "Location and area",
+        "say": "Where is it, and how big?",
+        "f": [
+          [
+            "Location (floor, building, city, country)",
+            "t"
+          ],
+          [
+            "Approx. area, and duration of visit and interaction",
+            "t"
+          ]
+        ]
+      },
+      {
+        "h": "Aim of the project",
+        "say": "What should people walk away with?",
+        "f": [
+          [
+            "Aim of the project",
+            "a"
+          ],
+          [
+            "Target audience (age group, gender, profile)",
+            "t"
+          ],
+          [
+            "Maximum group size at a time",
+            "n"
+          ],
+          [
+            "End result to be achieved (tangible and intangible)",
+            "a"
+          ],
+          [
+            "Type of data or information to be displayed",
+            "a"
+          ],
+          [
+            "How many layers of information",
+            "t"
+          ],
+          [
+            "Activities to be planned",
+            "a"
+          ],
+          [
+            "Preferred storytelling approach",
+            "c",
+            [
+              "A guided journey",
+              "Free exploration",
+              "Hero moment and zones",
+              "Not sure yet"
+            ]
+          ]
+        ]
+      },
+      {
+        "h": "Technology",
+        "say": "How should it feel to interact?",
+        "f": [
+          [
+            "Type of interaction",
+            "m",
+            [
+              "Visual",
+              "Tactile",
+              "Audio",
+              "Olfactory",
+              "Taste"
+            ]
+          ],
+          [
+            "Format of display",
+            "m",
+            [
+              "Textual",
+              "Visual",
+              "Photographic",
+              "Illustration"
+            ]
+          ],
+          [
+            "Specific technology required",
+            "t"
+          ],
+          [
+            "How many displays",
+            "n"
+          ],
+          [
+            "Any integration of tech",
+            "t"
+          ],
+          [
+            "Live streaming from online platforms",
+            "yn"
+          ],
+          [
+            "Automatic updates required",
+            "t"
+          ],
+          [
+            "AR, VR, touch",
+            "m",
+            [
+              "AR",
+              "VR",
+              "Touchscreen",
+              "Multi-touch",
+              "Projection mapping",
+              "None"
+            ]
+          ]
+        ]
+      },
+      {
+        "h": "Space and infrastructure",
+        "say": "The practical bits.",
+        "f": [
+          [
+            "Look and feel",
+            "a"
+          ],
+          [
+            "Info counter (how many)",
+            "yn"
+          ],
+          [
+            "People at the info counter",
+            "n"
+          ],
+          [
+            "Aligned to house or corporate colours?",
+            "c",
+            [
+              "Yes, corporate colours",
+              "Can be different",
+              "Open to ideas"
+            ]
+          ],
+          [
+            "Pre-function or waiting area",
+            "yn"
+          ],
+          [
+            "Zones that need to be physically separated",
+            "t"
+          ],
+          [
+            "Workshops, technical presentations or launches",
+            "yn"
+          ],
+          [
+            "Meeting or conference rooms",
+            "yn"
+          ],
+          [
+            "Open discussion areas",
+            "yn"
+          ],
+          [
+            "Store room",
+            "yn"
+          ],
+          [
+            "Shelf or display cases",
+            "yn"
+          ],
+          [
+            "Brochure rack",
+            "yn"
+          ],
+          [
+            "Pantry or store",
+            "yn"
+          ],
+          [
+            "Coffee machine or water dispenser",
+            "yn"
+          ],
+          [
+            "Type of lighting",
+            "c",
+            [
+              "Warm",
+              "Cool",
+              "Dramatic",
+              "Open for options"
+            ]
+          ],
+          [
+            "Type of flooring",
+            "t"
+          ]
+        ]
+      },
+      {
+        "h": "Life and access",
+        "say": "How long will it live?",
+        "f": [
+          [
+            "Life of the project",
+            "t"
+          ],
+          [
+            "Restricted access",
+            "yn"
+          ],
+          [
+            "Security features (please specify)",
+            "t"
+          ],
+          [
+            "People operating the back end",
+            "n"
+          ],
+          [
+            "Back-end area and functions required",
+            "t"
+          ]
+        ]
+      },
+      {
+        "h": "Products and graphics",
+        "say": "What will be on show?",
+        "f": [
+          [
+            "Products or models to display (list)",
+            "a"
+          ],
+          [
+            "Dimensions of each product",
+            "t"
+          ],
+          [
+            "Weight, if applicable",
+            "t"
+          ],
+          [
+            "Special requirements",
+            "t"
+          ],
+          [
+            "Entry signage, logo and branding",
+            "t"
+          ],
+          [
+            "Graphic posters or visuals",
+            "t"
+          ],
+          [
+            "Internal signage and labelling",
+            "t"
+          ],
+          [
+            "Statutory signage",
+            "t"
+          ]
+        ]
+      },
+      {
+        "h": "Audio and visual",
+        "say": "Screens, sound and light.",
+        "f": [
+          [
+            "Plasma screens",
+            "n"
+          ],
+          [
+            "TV or media player",
+            "n"
+          ],
+          [
+            "Video wall or backlit graphics",
+            "n"
+          ],
+          [
+            "Projectors",
+            "n"
+          ],
+          [
+            "Data monitors",
+            "n"
+          ]
+        ]
+      },
+      {
+        "h": "Last few things",
+        "say": "Nearly there!",
+        "f": [
+          [
+            "Date",
+            "t"
+          ],
+          [
+            "Marketing contact person",
+            "t"
+          ],
+          [
+            "Design presentation (preferred date or format)",
+            "t"
+          ],
+          [
+            "Other requirements",
+            "a"
+          ]
+        ]
+      }
     ]
   }
 }

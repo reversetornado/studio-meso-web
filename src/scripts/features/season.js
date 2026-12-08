@@ -46,6 +46,7 @@ const FIXED = [
     em: 'Proudly designed in India.',
     p: 'Every space we build carries a little bit of home. Here’s to the country that inspires it.',
     fx: 'flag',
+    flag: 'IN',
   },
   {
     m: 3,
@@ -64,6 +65,51 @@ const FIXED = [
     em: 'Free to dream big.',
     p: 'From Delhi to the world, proudly Indian in every corner we design.',
     fx: 'flag',
+    flag: 'IN',
+  },
+  {
+    m: 11,
+    d: 2,
+    n: 'UAE National Day',
+    h: 'Eid Al Etihad Mubarak',
+    em: 'to all our friends in Dubai.',
+    p: 'From the pavilions we built there to the people we built them with: happy National Day, UAE.',
+    fx: 'flag',
+    flag: 'AE',
+    where: 'Celebrated in Dubai, where we’ve built pavilions.',
+  },
+  {
+    m: 9,
+    d: 3,
+    n: 'German Unity Day',
+    h: 'Happy German Unity Day',
+    em: 'Alles Gute nach Frankfurt.',
+    p: 'To our friends at Ambiente and across Germany, a very happy Tag der Deutschen Einheit.',
+    fx: 'flag',
+    flag: 'DE',
+    where: 'Celebrated in Frankfurt, where our stands stood at Ambiente.',
+  },
+  {
+    m: 9,
+    d: 29,
+    n: 'Türkiye Republic Day',
+    h: 'Cumhuriyet Bayramı kutlu olsun',
+    em: 'Happy Republic Day, Türkiye.',
+    p: 'Warm wishes to Istanbul and everyone we’ve worked with there.',
+    fx: 'flag',
+    flag: 'TR',
+    where: 'Celebrated in Istanbul, where we’ve built pavilions.',
+  },
+  {
+    m: 6,
+    d: 14,
+    n: 'Bastille Day',
+    h: 'Bonne fête nationale',
+    em: 'Happy Bastille Day, Paris.',
+    p: 'Vive la France, and vive the people we’ve built with in Paris.',
+    fx: 'flag',
+    flag: 'FR',
+    where: 'Celebrated in Paris, where we’ve built pavilions.',
   },
   {
     m: 11,
@@ -74,6 +120,7 @@ const FIXED = [
     p: 'May your days be merry, your spaces warm and your holidays full of the people you love.',
     fx: 'snow',
     hat: 'xmas',
+    where: 'From Delhi to Frankfurt and Paris: the season of lights, markets and long dinners.',
   },
 ];
 const MOVABLE = {
@@ -208,6 +255,7 @@ function upcoming(now) {
 
 const fmt = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' });
 
+export const SCENE = { f: null };
 let FX = 'snow',
   hot = false;
 
@@ -231,6 +279,8 @@ function render() {
       : `${f.n} is ${days} days away`;
   $('#seasonH').innerHTML = `${f.h}<em>${f.em}</em>`;
   $('#seasonP').textContent = f.p;
+  $('#seasonWhere').textContent = f.where || 'And whatever the occasion, wherever it is, we’ll be there building it.';
+  SCENE.f = days <= 45 ? f : { fx: FX, n: 'season' };
 
   const h = now.getHours();
   const t = now.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase();
@@ -479,30 +529,10 @@ function startFx() {
   }).observe(cv);
 }
 
-/* ---------- Meso Jr. looks at you ---------- */
-function mascotEyes() {
-  const svg = document.querySelector('.mascot');
-  const pu = svg?.querySelector('.m-pupils');
-  if (!pu || reducedMotion) return;
-  addEventListener(
-    'pointermove',
-    (e) => {
-      const r = svg.getBoundingClientRect();
-      if (r.bottom < -200 || r.top > innerHeight + 200) return;
-      const dx = e.clientX - (r.left + r.width / 2),
-        dy = e.clientY - (r.top + r.height * 0.4);
-      const d = Math.hypot(dx, dy) || 1,
-        k = Math.min(1, d / 300) * 0.5;
-      pu.style.transform = `translate(${((dx / d) * k).toFixed(2)}px, ${((dy / d) * k).toFixed(2)}px)`;
-    },
-    { passive: true },
-  );
-}
-
 export function initSeason() {
   if (!$('#seasonCard')) return;
   render();
   setInterval(render, 60000);
   startFx();
-  mascotEyes();
+  import('./scene-fest.js').then((m) => m.initScene(SCENE));
 }

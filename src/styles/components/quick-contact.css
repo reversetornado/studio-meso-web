@@ -743,3 +743,67 @@ body.locked .fab-time {
     display: none;
   }
 }
+
+/* the team heads in the chat take turns to pop up, like they're saying hi */
+.faces img {
+  animation: faceHi 4.8s cubic-bezier(0.3, 1.6, 0.5, 1) infinite;
+  position: relative;
+}
+.faces img:nth-child(2) {
+  animation-delay: 0.6s;
+}
+.faces img:nth-child(3) {
+  animation-delay: 1.2s;
+}
+.faces img:nth-child(4) {
+  animation-delay: 1.8s;
+}
+@keyframes faceHi {
+  0%,
+  20%,
+  100% {
+    transform: none;
+    box-shadow: 0 0 0 2px var(--bg);
+  }
+  8% {
+    transform: translateY(-5px) scale(1.15);
+    box-shadow:
+      0 0 0 2px var(--bg),
+      0 0 0 4px var(--or);
+    z-index: 2;
+  }
+}
+.faces:hover img {
+  animation-play-state: paused;
+}
+/* quick action icons breathe, and jump on hover */
+.qa-i .ic {
+  animation: icFloat 3.6s ease-in-out infinite;
+}
+.qa-i:nth-child(2) .ic {
+  animation-delay: 0.4s;
+}
+.qa-i:nth-child(3) .ic {
+  animation-delay: 0.8s;
+}
+.qa-i:nth-child(4) .ic {
+  animation-delay: 1.2s;
+}
+@keyframes icFloat {
+  50% {
+    transform: translateY(-3px) rotate(-6deg);
+  }
+}
+.qa-i:hover .ic {
+  animation: icHop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+/* every small icon in a button gets a little life on hover */
+.btn:hover .ic,
+.soc a:hover .ic {
+  animation: icHop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes icHop {
+  40% {
+    transform: translateY(-5px) rotate(-10deg) scale(1.15);
+  }
+}

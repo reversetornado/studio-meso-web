@@ -235,10 +235,38 @@ export async function initGlobe() {
   addEventListener('resize', resize);
   new IntersectionObserver((es) => (visible = es[0].isIntersecting), { rootMargin: '100px' }).observe(cv);
 
+  // scroll tour: as the section passes, the globe turns and zooms to each
+  // place in the list in turn (paused for a few seconds after you drag or tap)
+  const sec = $('#map');
+  let touched = -1e9,
+    tourI = -1,
+    zoom = 1;
+  ['pointerdown', 'wheel'].forEach((ev) =>
+    cv.addEventListener(ev, () => (touched = performance.now()), { passive: true }),
+  );
+  $('#places')?.addEventListener('click', () => (touched = performance.now()));
+  const tour = () => {
+    if (!sec || !places.length || performance.now() - touched < 5000) return;
+    const r = sec.getBoundingClientRect(),
+      vh = innerHeight;
+    const p = cl((vh * 0.55 - r.top) / Math.max(1, r.height - vh * 0.3));
+    const i = p <= 0 || p >= 1 ? -1 : Math.min(places.length - 1, Math.floor(p * places.length));
+    if (i !== tourI) {
+      tourI = i;
+      if (i >= 0) flyTo(i);
+      else show(-1);
+    }
+  };
+
   const pv = new THREE.Vector3();
   function frame() {
     requestAnimationFrame(frame);
     if (!visible) return;
+    if (!reducedMotion) tour();
+    // zoom in a little on the chosen place
+    const zt = active >= 0 ? 0.82 : 1;
+    zoom += (zt - zoom) * 0.05;
+    camera.position.z = 4.4 * zoom;
     if (target) {
       rx += (target.x - rx) * 0.08;
       ry += (target.y - ry) * 0.08;

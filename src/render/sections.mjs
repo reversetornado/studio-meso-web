@@ -85,6 +85,8 @@ const PIX = {
   bubble: ['########', '#......#', '#.++++.#', '#......#', '#.+++..#', '#......#', '####.###', '...##...'],
   puzzle: ['..##....', '..##....', '######..', '#....###', '#....###', '######..', '..##....', '..##....'],
   trophy: ['#.####.#', '#.####.#', '.######.', '..####..', '...##...', '...##...', '..####..', '.######.'],
+  gem: ['..####..', '.#.##.#.', '########', '#.#..#.#', '.#....#.', '..#..#..', '...##...', '........'],
+  hammer: ['.######.', '.######.', '.##.....', '...#....', '...#....', '...#....', '...#....', '...#....'],
   up: ['....#...', '...###..', '..#####.', '....#...', '.+..#...', '.+..#.+.', '.+.+#.+.', '.+.+#.+.'],
 };
 export const pix = (name, cls = 'pix') => {
@@ -136,7 +138,8 @@ export const studio = (c) => `
     ${lbl(1, c.studio.label)}
     <div class="stats">${map(c.stats, (x) => `<div><b>${esc(x.value)}</b><span>${esc(x.label)}</span></div>`)}</div>
     <p class="mani" id="mani">${esc(c.studio.manifesto)}</p>
-    <div class="pillars">${map(c.studio.pillars, (p, i) => `<div class="pill" data-rv style="--d:${i * 0.18}s;--i:${i}"><span class="pill-n">0${i + 1}</span>${pix(p.icon, 'pix pill-ic')}<h3>${rich(p.title)}</h3><p>${esc(p.text)}</p><i class="pill-stair" aria-hidden="true"></i></div>`)}</div>
+    ${c.studio.stepsTitle ? `<h3 class="steps-h" data-rv>${rich(c.studio.stepsTitle)}</h3>` : ''}
+    <div class="pillars" style="--n:${c.studio.pillars.length}">${map(c.studio.pillars, (p, i) => `<div class="pill" data-rv style="--d:${(i * 0.14).toFixed(2)}s;--i:${i}"><span class="pill-n">Step 0${i + 1}</span>${pix(p.icon, 'pix pill-ic')}<div class="pill-t"><h3>${rich(p.title)}</h3><p>${esc(p.text)}</p>${p.tags ? `<ul class="pill-tags">${map(p.tags, (t) => `<li>${esc(t)}</li>`)}</ul>` : ''}</div><i class="pill-stair" aria-hidden="true"></i></div>`)}</div>
   </div>
 </section>`;
 
@@ -256,6 +259,41 @@ export const map3d = (c) => {
 </section>`;
 };
 
+/* A big pixel trophy that builds itself block by block (awards.js) */
+const TROPHY = [
+  '...hhhhhhhhhhh...',
+  '..hoooooooooood..',
+  'oohooooooooooodoo',
+  'o.hoooooyoooood.o',
+  'o.hooooyyyooood.o',
+  '.ohoooooyooooodo.',
+  '..hoooooooooood..',
+  '...hoooooooood...',
+  '....hoooooood....',
+  '......hoood......',
+  '.......hod.......',
+  '.......hod.......',
+  '.....hoooood.....',
+  '....hkkkkkkkd....',
+  '....hkykkkykd....',
+  '...hoooooooood...',
+];
+const bigTrophy = () => {
+  let r = '',
+    clip = '';
+  TROPHY.forEach((row, y) => {
+    const off = 0;
+    [...row].forEach((ch, x) => {
+      if (ch === '.') return;
+      const X = x + off;
+      const c = ch;
+      r += `<rect x="${X}" y="${y}" width="1.02" height="1.02" class="${c}" style="--n:${(15 - y) * 3 + ((x * 7) % 5)}"/>`;
+      clip += `<rect x="${X}" y="${y}" width="1.02" height="1.02"/>`;
+    });
+  });
+  return `<button type="button" class="trophy" id="trophy" aria-label="Celebrate our awards"><svg viewBox="-1 -1 19 18"><defs><clipPath id="tClip">${clip}</clipPath></defs><g class="t-cells">${r}</g><g clip-path="url(#tClip)"><rect class="t-shine" x="-6" y="-2" width="3" height="22" transform="skewX(-20)"/></g></svg><span class="t-glow" aria-hidden="true"></span></button>`;
+};
+
 export const recognition = (c) => {
   const r = c.recognition;
   return `
@@ -263,10 +301,10 @@ export const recognition = (c) => {
   <div class="wrap panel glass" data-rv>
     <div class="sec-head"><div>${lbl(6, r.label)}<h2>${rich(r.title)}</h2></div><p>${esc(r.text)}</p></div>
     <div class="landmarks">${map(r.landmarks, (l) => `<article data-rv><span class="mono">${esc(l.year)}</span><h3>${esc(l.title)}</h3><p>${esc(l.text)}</p></article>`)}</div>
-    <div class="aw-tally" data-rv>${(() => {
+    <div class="aw-hero">${bigTrophy()}<div class="aw-tally" data-rv>${(() => {
       const g = r.items.filter((a) => a.award.toLowerCase().startsWith('gold')).length;
       return `<div><b>${g}×</b><span>Gold</span></div><div><b>${r.items.length - g}×</b><span>Bronze</span></div><div><b>${r.landmarks.length}</b><span>National pitches won</span></div><p class="woo" aria-hidden="true">Woohoo!<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></p>`;
-    })()}</div>
+    })()}</div><p class="aw-tap">Go on, tap the trophy.</p></div>
     <ol class="awards">${map(r.items, (a, i) => {
       const t = a.award.toLowerCase().startsWith('gold') ? 'g' : 'b';
       return `<li class="aw aw-${t}" data-rv style="--d:${(i % 4) * 0.08}s">${pix('trophy', 'pix aw-ic')}<span class="mono">${esc(a.year)}</span><b>${esc(a.award)}</b><span class="aw-ev">${esc(a.event)}</span><i>${esc(a.client)}</i></li>`;
@@ -401,10 +439,10 @@ const MASCOT = [
   '......s.......',
   '..hhhhhhhhhh..',
   '..hooooooood..',
-  '..howwoowwod..',
-  '..howwoowwod..',
+  '..hooooooood..',
+  '..hooooooood..',
   '..hcoooooocd..',
-  '..hooookkood..',
+  '..hooooooood..',
   '.Lhooooooood..',
   '.Lhooooooood..',
   '..dddddddddd..',
@@ -414,25 +452,71 @@ const HATS = {
   xmas: ['.....rr.......', '....rrrr...ww.', '...rrrrrrrww..', '..wwwwwwwwww..'],
   party: ['......y.......', '.....pyp......', '....yppyy.....', '...ppyyppy....'],
 };
-const mascot = () => {
-  const R = (x, y, c) => `<rect x="${x}" y="${y}" width="1.03" height="1.03" class="${c}"/>`;
+const R = (x, y, c, w = 1.03, h = 1.03) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="${c}"/>`;
+// every face the pet can pull: eyes and mouths are swapped by data-eyes / data-mouth
+const EYES = {
+  open:
+    [4, 8].map((x) => R(x, 4, 'w', 2.03, 2.03)).join('') +
+    `<g class="m-pupils">${[4, 8].map((x) => R(x + 0.5, 4.5, 'p', 1, 1)).join('')}</g>`,
+  wide:
+    [4, 8].map((x) => R(x - 0.3, 3.7, 'w', 2.6, 2.6)).join('') +
+    [4, 8].map((x) => R(x + 0.6, 4.6, 'p', 0.8, 0.8)).join(''),
+  shut: [4, 8].map((x) => R(x, 5, 'k', 2, 0.6)).join(''),
+  happy: [4, 8].map((x) => R(x, 4.2, 'k', 2, 0.6) + R(x, 4.8, 'k', 0.6, 0.8) + R(x + 1.4, 4.8, 'k', 0.6, 0.8)).join(''),
+  x: [4, 8]
+    .map(
+      (x) =>
+        R(x, 4, 'k', 0.7, 0.7) +
+        R(x + 1.3, 4, 'k', 0.7, 0.7) +
+        R(x + 0.65, 4.65, 'k', 0.7, 0.7) +
+        R(x, 5.3, 'k', 0.7, 0.7) +
+        R(x + 1.3, 5.3, 'k', 0.7, 0.7),
+    )
+    .join(''),
+  love: [4, 8]
+    .map(
+      (x) =>
+        R(x - 0.1, 4, 'r', 0.95, 0.95) +
+        R(x + 1.15, 4, 'r', 0.95, 0.95) +
+        R(x, 4.8, 'r', 2, 0.7) +
+        R(x + 0.5, 5.4, 'r', 1, 0.6),
+    )
+    .join(''),
+  mad:
+    [4, 8].map((x) => R(x, 4.4, 'w', 2, 1.6) + R(x + 0.6, 4.9, 'p', 0.9, 0.9)).join('') +
+    R(3.8, 3.6, 'k', 1.2, 0.6) +
+    R(4.9, 4, 'k', 1.2, 0.6) +
+    R(7.9, 4, 'k', 1.2, 0.6) +
+    R(9, 3.6, 'k', 1.2, 0.6),
+  wink: R(4, 4, 'w', 2.03, 2.03) + R(4.5, 4.5, 'p', 1, 1) + R(8, 5, 'k', 2, 0.6),
+  sleepy: [4, 8].map((x) => R(x, 4.9, 'w', 2, 1.1) + R(x, 4.6, 'd', 2, 0.5) + R(x + 0.5, 5.1, 'p', 1, 0.8)).join(''),
+  stars: [4, 8].map((x) => R(x + 0.65, 3.9, 'y', 0.7, 2.2) + R(x - 0.1, 4.65, 'y', 2.2, 0.7)).join(''),
+};
+const MOUTH = {
+  smile: R(5, 7, 'k', 1, 0.6) + R(6, 7.4, 'k', 2, 0.6) + R(8, 7, 'k', 1, 0.6),
+  grin: R(5, 7, 'k', 4, 1.2) + R(5.4, 7, 'w', 3.2, 0.5),
+  open: R(6, 7, 'k', 2, 1.6) + R(6.3, 7.9, 'c', 1.4, 0.6),
+  o: R(6.4, 7.2, 'k', 1.2, 1.2),
+  flat: R(5.6, 7.4, 'k', 2.8, 0.5),
+  frown: R(5, 7.6, 'k', 1, 0.6) + R(6, 7.2, 'k', 2, 0.6) + R(8, 7.6, 'k', 1, 0.6),
+  tongue: R(5.6, 7, 'k', 2.8, 0.6) + R(7, 7.6, 'c', 1.1, 1),
+  wavy: R(5, 7.4, 'k', 1, 0.5) + R(6, 7, 'k', 1, 0.5) + R(7, 7.4, 'k', 1, 0.5) + R(8, 7, 'k', 1, 0.5),
+};
+const mascot = (id = '') => {
   let body = '',
-    eyes = '',
     ant = '',
     legs = '',
     larm = '';
   MASCOT.forEach((row, y) =>
-    [...row.replace(/\s/g, '')].slice(0, 14).forEach((ch, x) => {
+    [...row].slice(0, 14).forEach((ch, x) => {
       if (ch === '.') return;
-      if (ch === 'w') eyes += R(x, y, 'w');
-      else if (ch === 'a') ant += R(x, y, 'a');
+      if (ch === 'a') ant += R(x, y, 'a');
       else if (ch === 's') ant += R(x, y, 'k');
       else if (ch === 'k' && y === 11) legs += R(x, y, 'k');
       else if (ch === 'L') larm += R(x, y, 'o');
       else body += R(x, y, ch);
     }),
   );
-  const pupils = [4, 8].map((x) => `<rect x="${x + 0.5}" y="4.5" width="1" height="1" class="p"/>`).join('');
   const arm = [
     [12, 8],
     [12, 7],
@@ -446,9 +530,29 @@ const mascot = () => {
         `<g class="m-hat m-hat-${k}">${rows.map((row, y) => [...row].map((ch, x) => (ch === '.' ? '' : R(x, y - 1.6, ch))).join('')).join('')}</g>`,
     )
     .join('');
-  return `<svg class="mascot" viewBox="0 -3 14 15" aria-hidden="true"><ellipse class="m-shadow" cx="7" cy="12.1" rx="4.5" ry="0.5"/><g class="m-legs">${legs}</g><g class="m-body"><g class="m-ant">${ant}</g>${body}<g class="m-eyes">${eyes}<g class="m-pupils">${pupils}</g></g>${larm}<g class="m-arm">${arm}</g>${hats}</g></svg>`;
+  const eyes = Object.entries(EYES)
+    .map(([k, v]) => `<g class="m-e m-e-${k}">${v}</g>`)
+    .join('');
+  const mouths = Object.entries(MOUTH)
+    .map(([k, v]) => `<g class="m-m m-m-${k}">${v}</g>`)
+    .join('');
+  return `<svg class="mascot"${id ? ` id="${id}"` : ''} viewBox="0 -3 14 15" data-eyes="open" data-mouth="smile" role="img" aria-label="Meso Jr., the studio mascot. Click, stroke or drag him."><ellipse class="m-shadow" cx="7" cy="12.1" rx="4.5" ry="0.5"/><g class="m-legs">${legs}</g><g class="m-body"><g class="m-ant">${ant}</g>${body}<g class="m-eyes">${eyes}</g>${mouths}${larm}<g class="m-arm">${arm}</g>${hats}<g class="m-fx"></g></g></svg>`;
 };
 
+// the MESO mark, as hover pixels on the follow cards
+const FOL_MARK = [
+  '##.######.',
+  '#.#.#...#.',
+  '#.#..##...',
+  '#...#...#.',
+  '#########.',
+  '#.......#.',
+  '#####.#.#.',
+  '....#...#.',
+  '########.#',
+]
+  .flatMap((row, y) => [...row].map((ch, x) => (ch === '#' ? `<i style="--n:${x + y}"></i>` : '<b></b>')))
+  .join('');
 const FOLLOW_WHAT = {
   instagram: 'Builds, reels and the behind-the-scenes',
   linkedin: 'Studio news, wins and the people behind them',
@@ -465,8 +569,20 @@ export const contact = (c) => {
   <div class="wrap panel glass" data-rv>
     <div class="rise" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => `<i style="--x:${(i * 61) % 100}%;--t:${7 + (i % 5) * 1.6}s;--dl:-${(i * 1.3).toFixed(1)}s;--s:${6 + (i % 4) * 3}px"></i>`).join('')}</div>
     <div class="bye">
-      ${mascot()}
-      <div class="bye-bubble"><b id="byeHi">Hello!</b><p>${esc(c.cta.bye)}</p></div>
+      <div class="pet-wrap">${mascot('petA')}<p class="pet-say" aria-live="polite"></p></div>
+      <div class="bye-bubble"><b id="byeHi">Hello!</b><p>Thanks for walking all the way through our studio.</p></div>
+    </div>
+    <div class="dream" data-rv>
+      <canvas class="dream-px" id="dreamPx" width="240" height="240" aria-hidden="true"></canvas>
+      <div class="dream-t">
+        <p class="dream-k">Whatever you’re dreaming up,</p>
+        <p class="dream-w"><span class="dream-flip" id="dreamWord">a home.</span></p>
+        <p class="dream-s">We’d love to hear about it. <b>Over a cup of chai at the studio, or on a quick video call.</b> Your pick.</p>
+        <div class="dream-b">
+          <button type="button" class="btn btn-primary mag" data-brief>Fill our project brief ${arrow}</button>
+          <a class="btn mag" href="https://wa.me/${esc(c.contact.whatsapp)}?text=${encodeURIComponent('Hi Studio MESO! Could we set up a quick video call about a project?')}" target="_blank" rel="noopener">Book a video call</a>
+        </div>
+      </div>
     </div>
     ${lbl(10, c.cta.label, 'lbl-c')}
     <h2 data-rv>${rich(c.cta.title)}</h2>
@@ -508,7 +624,7 @@ export const contact = (c) => {
     <div class="fol-grid">${map(
       c.social,
       (s, i) =>
-        `<a class="fol fol-${esc(s.id)}" href="${esc(s.url)}" target="_blank" rel="noopener me" style="--i:${i}" data-rv><span class="fol-px" aria-hidden="true">${'<i></i>'.repeat(12)}</span><span class="fol-ic">${icon(s.id)}</span><b>${esc(s.label)}</b><span class="fol-what">${esc(FOLLOW_WHAT[s.id] || '')}</span><span class="fol-go">Follow us ${arrow}</span></a>`,
+        `<a class="fol fol-${esc(s.id)}" href="${esc(s.url)}" target="_blank" rel="noopener me" style="--i:${i}" data-rv><span class="fol-px" aria-hidden="true">${FOL_MARK}</span><span class="fol-ic">${icon(s.id)}</span><b>${esc(s.label)}</b><span class="fol-what">${esc(FOLLOW_WHAT[s.id] || '')}</span><span class="fol-go">Follow us ${arrow}</span></a>`,
     )}</div>
   </div>
 </section>
@@ -521,9 +637,25 @@ export const contact = (c) => {
         <h2 id="seasonH">Warm wishes <em>from Delhi.</em></h2>
         <p id="seasonP">Whatever you’re celebrating, we hope it’s a good one.</p>
         <div class="season-count" id="seasonCount" aria-live="off"></div>
+        <p class="season-where" id="seasonWhere"></p>
         <p class="season-tod mono" id="seasonTod"></p>
       </div>
+      <div class="season-scene"><canvas id="seasonScene" width="300" height="340" aria-label="A little festive scene. Tap things in it."></canvas><p class="season-hint mono" id="seasonHint">Tap the scene</p></div>
       <ul class="season-next" id="seasonNext"></ul>
+      <p class="season-any">No matter the occasion, <em>we’re there building it.</em></p>
+    </div>
+    <div class="pet-end glass">
+      <div class="pet-wrap">${mascot('petB')}<p class="pet-say" aria-live="polite"></p></div>
+      <div class="pet-note">
+        <p class="lbl">Leave a note<span class="pop">Meso Jr. delivers it personally.</span></p>
+        <h3>Liked the site? Hated the sound? <em>Tell us anything.</em></h3>
+        <form id="noteForm" class="note-f">
+          <textarea id="noteMsg" rows="3" maxlength="1200" placeholder="Your thoughts, a question, or just hi" required></textarea>
+          <input id="noteName" placeholder="Your name (optional)" autocomplete="name">
+          <div class="note-b"><button class="btn btn-primary btn-sm" type="submit" data-via="mail">Email it ${arrow}</button><button class="btn btn-sm" type="submit" data-via="wa">WhatsApp it</button></div>
+          <p class="note-ok" id="noteOk" hidden>Sent off! Meso Jr. is doing a happy dance.</p>
+        </form>
+      </div>
     </div>
     <footer class="foot">
       <div class="foot-logo">${logo()}</div>
@@ -548,6 +680,65 @@ export const main = (c) => (
 /* ---------- overlay pages (hash routes) ---------- */
 const pageTop = (label, title, pop = '') =>
   `<div class="ptop"><div><p class="lbl">${esc(label)}${pop ? `<span class="pop">${esc(pop)}</span>` : ''}</p><h2>${rich(title)}</h2></div>${btn('#site', `Close ${icon('close')}`, 'btn-sm')}</div>`;
+
+/** The discovery brief: the studio's own requirement sheet as a friendly
+ * step-by-step pop-up (src/scripts/features/brief.js). */
+export const briefDialog = (c) => {
+  const B = c.brief;
+  if (!B) return '';
+  const field = (f, si, fi) => {
+    const [label, type, opts] = f;
+    const id = `b${si}_${fi}`;
+    if (type === 'c' || type === 'm' || type === 'yn') {
+      const o = type === 'yn' ? ['Yes', 'No', 'Not sure'] : opts;
+      return `<fieldset class="bf bf-chips" data-k="${esc(label)}" data-t="${type}"><legend>${esc(label)}</legend><div>${map(o, (x) => `<label><input type="${type === 'm' ? 'checkbox' : 'radio'}" name="${id}" value="${esc(x)}"><span>${esc(x)}</span></label>`)}</div>${type === 'yn' ? `<input class="bf-more" name="${id}_n" placeholder="How many, or any detail" aria-label="${esc(label)}, detail">` : ''}</fieldset>`;
+    }
+    const tag =
+      type === 'a'
+        ? `<textarea name="${id}" rows="3"></textarea>`
+        : `<input name="${id}"${type === 'n' ? ' inputmode="numeric"' : ''}>`;
+    return `<label class="bf" data-k="${esc(label)}"><span>${esc(label)}</span>${tag}</label>`;
+  };
+  return `
+<dialog class="brief glass" id="brief" aria-label="Project brief">
+  <form method="dialog" class="brief-in" id="briefForm" novalidate>
+    <header class="brief-head">
+      <div><p class="lbl">Discovery sheet<span class="pop">Ten minutes now saves ten meetings later.</span></p><h2>${rich(B.title)}</h2><p class="brief-intro">${esc(B.intro)}</p></div>
+      <button type="button" class="brief-x" data-brief-close aria-label="Close">${icon('close')}</button>
+    </header>
+    <ol class="brief-steps" id="briefSteps">${map(B.sections, (x, i) => `<li><button type="button" data-go="${i}"><i>${String(i + 1).padStart(2, '0')}</i><span>${esc(x.h)}</span></button></li>`)}<li><button type="button" data-go="${B.sections.length}"><i>✓</i><span>Send</span></button></li></ol>
+    <div class="brief-body" data-lenis-prevent>
+      ${map(B.sections, (x, si) => `<section class="brief-sec" data-s="${si}"><h3>${esc(x.h)}</h3><p class="brief-say">${esc(x.say)}</p><div class="brief-grid">${map(x.f, (f, fi) => field(f, si, fi))}</div></section>`)}
+      <section class="brief-sec brief-done" data-s="${B.sections.length}">
+        <h3>All set. <em>Here’s your brief.</em></h3>
+        <p class="brief-say">Pick how you’d like to send it. Every option includes everything you filled in.</p>
+        <pre class="brief-out" id="briefOut"></pre>
+        <div class="brief-send">
+          <button type="button" class="btn btn-primary" data-send="file">Download as Word file ${arrow}</button>
+          <button type="button" class="btn" data-send="mail">Email it to us</button>
+          <button type="button" class="btn" data-send="wa">WhatsApp it</button>
+          <button type="button" class="btn" data-send="copy">Copy text</button>
+        </div>
+        <p class="brief-note" id="briefNote">Tip: download the file first, then attach it to the email that opens.</p>
+      </section>
+    </div>
+    <footer class="brief-foot">
+      <div class="brief-bar"><i id="briefBar"></i></div>
+      <button type="button" class="btn btn-sm" data-step="-1">Back</button>
+      <button type="button" class="btn btn-sm btn-primary" data-step="1">Next ${arrow}</button>
+      <button type="button" class="btn btn-sm brief-close-b" data-brief-close>${icon('close')} Close</button>
+    </footer>
+  </form>
+</dialog>`;
+};
+
+/** Pop-up reader for insight studies (src/scripts/features/reader.js). */
+export const readerDialog = () => `
+<dialog class="reader glass" id="reader" aria-label="Insight">
+  <div class="reader-top"><p class="lbl">Insights<span class="pop">Grab a chai, this one’s good.</span></p><div class="reader-tools"><a class="btn btn-sm" id="readerPage" href="insights/" target="_blank" rel="noopener">Open as a page</a><button type="button" class="brief-x" data-reader-close aria-label="Close">${icon('close')}</button></div></div>
+  <div class="reader-body" id="readerBody" data-lenis-prevent></div>
+  <div class="reader-foot"><button type="button" class="btn btn-sm" data-reader-close>${icon('close')} Close</button><button type="button" class="btn btn-sm btn-primary" data-brief data-reader-close>Talk to us about this ${arrow}</button></div>
+</dialog>`;
 
 /** a second close at the bottom, near the thumb and the button that opened it */
 export const pageDock = () =>
@@ -591,6 +782,7 @@ export const pages = (c) => {
   <div class="wrap">
     ${pageTop('Start a project', 'Tell us about your <em>space.</em>', 'Best decision you’ll make today.')}
     <p class="body">Every great collaboration starts with a conversation. Or write to ${esc(k.email)}, or call ${esc(k.phoneDisplay)}, ${esc(k.hours)}.</p>
+    <button type="button" class="brief-cta glass" data-brief><span><b>Planning something big?</b> Fill our detailed project brief, the same sheet our designers start with.</span><i>Open the brief ${arrow}</i></button>
     <form class="form" id="form">
       <label>Your name<input id="fName" required autocomplete="name"></label>
       <label>Company or brand<input id="fCo" autocomplete="organization"></label>

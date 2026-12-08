@@ -332,3 +332,15 @@
 .lite .mem-cut::before {
   animation: none !important;
 }
+/* real pixels radiating from each cut-out's outline (team-glow.js) */
+.mem-glow {
+  position: absolute;
+  inset: -44px;
+  width: calc(100% + 88px);
+  height: calc(100% + 88px);
+  z-index: 0;
+  pointer-events: none;
+}
+.mem-cut::after {
+  display: none;
+}

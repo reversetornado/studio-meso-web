@@ -244,6 +244,9 @@ main {
     opacity: 0.35;
   }
 }
+.pix rect {
+  animation: pixWave 3.2s ease-in-out calc(var(--n, 0) * 0.09s) infinite;
+}
 .lite .pix rect {
   animation: none !important;
 }

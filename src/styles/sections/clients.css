@@ -6,15 +6,19 @@
   gap: 10px;
   perspective: 1200px;
 }
+/* each tile is a real cube: the MESO block on its front face rolls over
+   (in 3D, with depth and light) to reveal the client on the face below */
 .tile {
   aspect-ratio: 1;
+  container-type: inline-size;
+  perspective: 700px;
 }
 .tile-in {
   position: relative;
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transform: rotateY(calc(180deg * (1 - var(--f, 0))));
+  transform: translateZ(-50cqi) rotateX(calc(90deg * var(--f, 0)));
 }
 .tile-f,
 .tile-b {
@@ -31,6 +35,8 @@
   box-shadow: inset 0 0 0 1px var(--rim-b);
   padding: 8%;
   text-align: center;
+  transform: rotateX(-90deg) translateZ(50cqi);
+  filter: brightness(calc(0.45 + var(--f, 0) * 0.55));
 }
 .tile-f img {
   width: 100%;
@@ -46,8 +52,10 @@
   line-height: 1.1;
 }
 .tile-b {
-  transform: rotateY(180deg);
+  transform: translateZ(50cqi);
   background: var(--brand);
+  filter: brightness(calc(1 - var(--f, 0) * 0.6));
+  box-shadow: inset 0 -6px 0 rgb(0 0 0 / 0.18);
 }
 .tile:nth-child(3n) .tile-b {
   background: #2b2a29;
