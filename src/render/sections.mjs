@@ -36,8 +36,21 @@ const arrow = `<span class="btn-ar" aria-hidden="true">${icon('arrow')}</span>`;
 /** Section label in the drawing-set style: index number + name. */
 /** Friendly asides that pop up beside a section label, like a quick word from the team. */
 let POPS = {};
+const LBL_IC = {
+  1: 'spark',
+  2: 'people',
+  3: 'frame',
+  4: 'globe',
+  5: 'puzzle',
+  6: 'trophy',
+  7: 'book',
+  8: 'heart',
+  9: 'pad',
+  10: 'hand',
+  11: 'bell',
+};
 const lbl = (n, text, cls = '') =>
-  `<p class="lbl ${cls}"><span class="lbl-n">${String(n).padStart(2, '0')}</span>${esc(text)}${POPS[n] ? `<span class="pop">${esc(POPS[n])}</span>` : ''}</p>`;
+  `<p class="lbl ${cls}"><span class="lbl-n">${String(n).padStart(2, '0')}</span>${LBL_IC[n] ? `<button type="button" class="lbl-ic" aria-label="Play">${pix(LBL_IC[n], 'pix')}</button>` : ''}${esc(text)}${POPS[n] ? `<span class="pop">${esc(POPS[n])}</span>` : ''}</p>`;
 
 /* ---------- chrome ---------- */
 export const gate = (c) => `
@@ -87,6 +100,13 @@ const PIX = {
   trophy: ['#.####.#', '#.####.#', '.######.', '..####..', '...##...', '...##...', '..####..', '.######.'],
   gem: ['..####..', '.#.##.#.', '########', '#.#..#.#', '.#....#.', '..#..#..', '...##...', '........'],
   hammer: ['.######.', '.######.', '.##.....', '...#....', '...#....', '...#....', '...#....', '...#....'],
+  globe: ['..####..', '.#.##.#.', '#..##..#', '########', '#..##..#', '#..##..#', '.#.##.#.', '..####..'],
+  people: ['.##..##.', '.##..##.', '........', '####.###', '####.###', '.##..##.', '.##..##.', '........'],
+  frame: ['########', '#......#', '#.+..+.#', '#..++..#', '#.++++.#', '#++++++#', '#......#', '########'],
+  book: ['.###.###', '#...#...', '#.+.#.+.', '#...#...', '#.+.#.+.', '#...#...', '.###.###', '....#...'],
+  pad: ['.######.', '#......#', '#.#..+.#', '##.#+.+#', '#.#..+.#', '#......#', '.######.', '........'],
+  hand: ['...#.#..', '..##.##.', '.#######', '########', '########', '.#######', '..######', '...####.'],
+  bell: ['...##...', '..####..', '.######.', '.######.', '.######.', '########', '........', '...##...'],
   up: ['....#...', '...###..', '..#####.', '....#...', '.+..#...', '.+..#.+.', '.+.+#.+.', '.+.+#.+.'],
 };
 export const pix = (name, cls = 'pix') => {
@@ -124,7 +144,8 @@ export const build = (c) => {
     </div>
     <div class="close" id="close">
       <div class="close-l glass"><p class="lbl">${esc(p.closing.label)}</p><p class="promise">${rich(p.closing.promise)}</p><h3>${rich(p.closing.title)}</h3><p>${esc(p.closing.text)}</p></div>
-      <ul class="kw" id="kw">${map(p.outcomes, (o) => `<li>${pix(o.icon, 'pix kw-ic')}<div><b>${esc(o.title)}</b><span>${esc(o.text)}</span></div></li>`)}</ul>
+      <ul class="kw" id="kw">${map(p.outcomes, (o, i) => `<li><button type="button" class="kw-b" data-kw="${i}" aria-label="${esc(o.title)}: see how">${pix(o.icon, 'pix kw-ic')}<div><b>${esc(o.title)}</b><span>${esc(o.text)}</span><i class="kw-how">See how ${arrow}</i></div></button></li>`)}</ul>
+      <div class="kw-demo glass" id="kwDemo" hidden><button type="button" class="brief-x kw-x" aria-label="Close">${icon('close')}</button><canvas id="kwCv" width="360" height="200"></canvas><b id="kwT"></b><p id="kwP"></p></div>
     </div>
   </div>
   <ol class="sr">${map(p.stages, (s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`)}</ol>
@@ -139,9 +160,51 @@ export const studio = (c) => `
     <div class="stats">${map(c.stats, (x) => `<div><b>${esc(x.value)}</b><span>${esc(x.label)}</span></div>`)}</div>
     <p class="mani" id="mani">${esc(c.studio.manifesto)}</p>
     ${c.studio.stepsTitle ? `<h3 class="steps-h" data-rv>${rich(c.studio.stepsTitle)}</h3>` : ''}
-    <div class="pillars" style="--n:${c.studio.pillars.length}">${map(c.studio.pillars, (p, i) => `<div class="pill" data-rv style="--d:${(i * 0.14).toFixed(2)}s;--i:${i}"><span class="pill-n">Step 0${i + 1}</span>${pix(p.icon, 'pix pill-ic')}<div class="pill-t"><h3>${rich(p.title)}</h3><p>${esc(p.text)}</p>${p.tags ? `<ul class="pill-tags">${map(p.tags, (t) => `<li>${esc(t)}</li>`)}</ul>` : ''}</div><i class="pill-stair" aria-hidden="true"></i></div>`)}</div>
+    <div class="pillars" style="--n:${c.studio.pillars.length}">${map(c.studio.pillars, (p, i) => `<div class="pill" data-rv style="--d:${((i % 3) * 0.18).toFixed(2)}s;--i:${i % 3}"><span class="pill-n">Step 0${i + 1}</span>${pix(p.icon, 'pix pill-ic')}<div class="pill-t"><h3>${rich(p.title)}</h3><p>${esc(p.text)}</p>${p.tags ? `<ul class="pill-tags">${map(p.tags, (t) => `<li>${esc(t)}</li>`)}</ul>` : ''}</div><i class="pill-stair" aria-hidden="true"></i></div>`)}</div>
   </div>
 </section>`;
+
+/* the people on site: pixel crew with hard hats, each with their tool */
+const SITE_CREW = [
+  ['Site supervisors', 'Keep every install on time and on drawing.', '#ffd76a', 'clip'],
+  ['Carpenters', 'Build the bones of every stand and store.', '#f1582d', 'hammer'],
+  ['Painters and finishers', 'The last coat that makes it feel premium.', '#2fb8ff', 'brush'],
+  ['Electricians', 'Every light, screen and socket, safe and tidy.', '#ffc21a', 'bolt'],
+  ['Metal fabricators', 'Frames, trusses and the strong bits you never see.', '#9aa3ad', 'weld'],
+  ['Print and graphics partners', 'Big, crisp, colour-true graphics.', '#ff3d8b', 'roll'],
+  ['Lighting and AV vendors', 'Screens, sound and light that set the mood.', '#9b5cff', 'bulb'],
+  ['Logistics and transport', 'Getting it all there, across India and abroad.', '#46d37a', 'box'],
+];
+const worker = (shirt, tool) => {
+  const R = (x, y, c, w = 1, h = 1) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+  const skin = '#c98b63';
+  let g = R(3, 0, '#ffb000', 4, 1) + R(2, 1, '#ffb000', 6, 1) + R(1, 2, '#e09a00', 8, 1); // hard hat
+  g += R(3, 3, skin, 4, 3) + R(4, 4, '#2a1b16') + R(6, 4, '#2a1b16') + R(4, 5, '#7a3e22', 2, 0.5);
+  g += R(2, 6, shirt, 6, 4) + R(3, 6, '#f6f3ef', 0.5, 4) + R(6.5, 6, '#f6f3ef', 0.5, 4); // hi-vis stripes
+  g +=
+    R(3, 10, '#3a3a48', 1.6, 2) +
+    R(5.4, 10, '#3a3a48', 1.6, 2) +
+    R(2.6, 12, '#2a1b16', 2, 0.8) +
+    R(5.2, 12, '#2a1b16', 2, 0.8);
+  g += R(1, 7, shirt, 1, 2);
+  const T = {
+    hammer: R(0, 0, '#7a4a2a', 1, 4) + R(-1, -1, '#9aa3ad', 3, 1.4),
+    brush: R(0, 0, '#7a4a2a', 1, 3) + R(-0.5, -1.5, '#2fb8ff', 2, 1.6),
+    bolt: R(0, -1, '#ffc21a', 1.4, 1.6) + R(0.6, 0.4, '#ffc21a', 1.4, 1.6),
+    weld: R(0, 0, '#9aa3ad', 1, 3) + R(0, -1, '#ffd76a', 1, 1),
+    roll: R(-1, -1, '#ff3d8b', 3, 1.4) + R(0, 0.4, '#7a4a2a', 1, 2.6),
+    bulb: R(-0.5, -1.5, '#ffd76a', 2, 2) + R(0, 0.5, '#9aa3ad', 1, 1),
+    box: R(-1.5, -1, '#c98b4a', 3, 2.6) + R(-1.5, -0.2, '#9a6a3a', 3, 0.4),
+    clip: R(-1, -1, '#f6f3ef', 2.4, 3) + R(-0.6, -0.2, '#9aa3ad', 1.6, 0.3) + R(-0.6, 0.6, '#9aa3ad', 1.6, 0.3),
+  };
+  g += `<g class="sc-tool" transform="translate(8.5 6)">${R(-0.5, 1, shirt, 1, 2)}<g class="sc-t">${T[tool]}</g></g>`;
+  return `<svg class="sc-fig" viewBox="-1.5 -2 13 15.5" aria-hidden="true"><g class="sc-body">${g}</g></svg>`;
+};
+const siteCrew = () => `
+    <div class="site-crew">
+      <div class="site-h" data-rv><p class="lbl">On site, every time<span class="pop">The hands that make the drawings real.</span></p><h3>And the crew you’ll meet <em>on site.</em></h3><p>Our own site team and the trusted vendors we’ve worked with for years. Same faces, project after project.</p></div>
+      <ul class="sc-list">${SITE_CREW.map(([n, t, c, tool], i) => `<li class="sc" style="--i:${i}" tabindex="0">${worker(c, tool)}<b>${esc(n)}</b><span>${esc(t)}</span></li>`).join('')}</ul>
+    </div>`;
 
 const member = (m, i) => `
 <figure class="mem" data-rv style="--d:${((i % 4) * 0.12).toFixed(2)}s;--bob:-${(i * 1.3).toFixed(1)}s;--px:${[0.12, -0.08, 0.16, -0.05][i % 4]};--bx:${['8%', '70%', '14%', '62%'][i % 4]};--by:${['10%', '22%', '30%', '6%'][(i + 1) % 4]}">
@@ -170,6 +233,7 @@ export const team = (c) => {
       </div>
     </div>
     <div class="crew" id="crew">${map(t.members, member)}</div>
+    ${siteCrew()}
   </div>
 </section>`;
 };
@@ -321,7 +385,7 @@ export const recognition = (c) => {
  */
 const oneStudio = (s) => {
   const [lead, last] = plain(s.title).split(/(?<=\.)\s+/);
-  return `<h2 class="one" data-rv><span class="sr">${esc(plain(s.title))}</span><span aria-hidden="true">${esc(lead)} <span class="one-slot">${map(s.items, (it, i) => `<i style="--i:${i}">${esc(it.short)}</i>`)}<em style="--i:${s.items.length}">${esc(last || '')}</em></span></span><span class="one-blocks" aria-hidden="true">${map(s.items, (it, i) => `<b style="--i:${i}"></b>`)}</span></h2>`;
+  return `<h2 class="one" data-rv><span class="sr">${esc(plain(s.title))}</span><span aria-hidden="true">${esc(lead)} <span class="one-slot">${map(s.items, (it, i) => `<i style="--i:${i}">${esc(it.short)}</i>`)}<em style="--i:${s.items.length}">${esc(last || '')}</em></span></span><span class="one-blocks" aria-hidden="true">${map(s.items, (it, i) => `<b style="--i:${i};--c:${i % 3};--r:${Math.floor(i / 3)}"><i>${esc(it.short)}</i></b>`)}</span></h2>`;
 };
 
 export const services = (c) => {
@@ -902,6 +966,7 @@ export const head = (c) => {
 /** The subset of content the browser scripts need at runtime. */
 export const runtimeData = (c) => ({
   stages: c.process.stages,
+  outcomes: c.process.outcomes,
   projects: c.projects.map(
     ({ id, name, type, category, model, image, images, text, city, country, event, year, line }) => ({
       line,

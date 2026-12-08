@@ -29,6 +29,14 @@ export function initAwards() {
           t.classList.add('go');
           o.disconnect();
           setTimeout(() => confetti(t, lite ? 16 : 30), 1500);
+          // a little celebration on a loop
+          setInterval(() => {
+            if (document.hidden) return;
+            t.classList.remove('cheer');
+            void t.offsetWidth;
+            t.classList.add('cheer');
+            if (!lite) confetti(t, 12);
+          }, 7000);
         }
       },
       { threshold: 0.4 },

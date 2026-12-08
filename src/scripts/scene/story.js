@@ -116,13 +116,13 @@ export function updateOverlays(T) {
 
   put('#close', 'opacity', close.toFixed(3));
   // the finale zooms in on the last outcome (revenue) while the mark forms
-  const zoom = bp > 0.88;
+  const zoom = bp > 0.93;
   if (zoom !== put.zoom) {
     put.zoom = zoom;
     $('#kw').classList.toggle('zoom', zoom);
   }
   $$('#kw li').forEach((li, i) => {
-    const on = bp > CLOSE_AT + 0.02 + i * 0.02;
+    const on = bp > CLOSE_AT + 0.015 + i * 0.028;
     if (on !== li.classList.contains('on')) {
       li.classList.toggle('on', on);
       if (on) blip(KW_NOTES[i % 4], 1.8, 0.05, 'triangle');

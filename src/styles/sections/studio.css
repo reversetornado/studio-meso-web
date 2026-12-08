@@ -153,7 +153,7 @@
   max-width: 18ch;
 }
 
-/* six steps: a real staircase that climbs up and to the right as you scroll */
+/* six steps, in two rows of three that climb like stairs (as before) */
 .steps-h {
   margin: clamp(50px, 7vw, 90px) 0 0;
   font-size: clamp(26px, 3vw, 42px);
@@ -165,64 +165,25 @@
   font-weight: 600;
   color: var(--or);
 }
-.pillars {
-  grid-template-columns: 1fr;
-  gap: 18px;
+.steps-h + .pillars {
   margin-top: 34px;
-  padding-bottom: 0;
-  display: flex;
-  flex-direction: column;
+  row-gap: clamp(120px, 13vw, 190px);
 }
-.pill,
-.pill[data-rv].in {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 4px 22px;
-  align-items: start;
-  width: min(640px, 64%);
-  margin-left: calc(var(--i) * (36% / max(1, var(--n) - 1)));
-  transform: none;
-  padding: 22px 24px;
-  border-radius: 20px;
-  background:
-    linear-gradient(160deg, color-mix(in srgb, var(--or) calc(4% + var(--i) * 2.5%), transparent), transparent 70%),
-    color-mix(in srgb, var(--ink) 4%, transparent);
-  box-shadow:
-    inset 0 0 0 1px var(--line),
-    0 calc(4px + var(--i) * 3px) 0 -1px color-mix(in srgb, var(--or) calc(20% + var(--i) * 10%), transparent);
-}
-.pill[data-rv] {
-  opacity: 0;
-  transform: translate(-40px, 30px);
-  transition:
-    opacity 0.6s var(--d, 0s),
-    transform 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) var(--d, 0s);
-}
-.pill[data-rv].in {
-  opacity: 1;
-  transform: none;
+.pill:nth-child(3n) .pill-stair {
+  display: none;
 }
 .pill-n {
-  position: static;
-  grid-column: 1/-1;
-  font: 600 12px var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--or);
-}
-.pill-ic {
-  width: 40px;
-  margin: 6px 0 0;
-}
-.pill-t h3 {
-  margin: 0 0 6px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .pill-tags {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin: 12px 0 0;
+  margin: 14px 0 0;
   padding: 0;
 }
 .pill-tags li {
@@ -232,56 +193,4 @@
   font-weight: 600;
   color: var(--or);
   background: color-mix(in srgb, var(--or) 12%, transparent);
-}
-.pill-stair {
-  left: auto;
-  right: auto;
-  top: auto;
-  bottom: 100%;
-  left: 30px;
-  width: calc(36% / max(1, var(--n) - 1) * 1.55);
-  height: 18px;
-  border-top: 0;
-  border-right: 0;
-  border-left: 2px dashed color-mix(in srgb, var(--or) 60%, transparent);
-  border-top: 2px dashed color-mix(in srgb, var(--or) 60%, transparent);
-  border-radius: 6px 0 0 0;
-  transform-origin: 0 100%;
-  transform: scaleY(0);
-}
-.pill.in .pill-stair {
-  transform: none;
-}
-.pill:last-child .pill-stair {
-  display: block;
-}
-.pill:first-child .pill-stair {
-  display: none;
-}
-.pill:hover {
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--or) 60%, transparent),
-    0 calc(4px + var(--i) * 3px) 0 -1px var(--or);
-  translate: 0 -4px;
-  transition: translate 0.3s;
-}
-@media (max-width: 800px) {
-  .pill,
-  .pill[data-rv].in {
-    width: auto;
-    margin-left: calc(var(--i) * 12px);
-    margin-right: calc((var(--n) - 1 - var(--i)) * 12px);
-  }
-  .pill-stair {
-    display: none !important;
-  }
-}
-@media (max-width: 800px) {
-  .pill,
-  .pill[data-rv].in {
-    grid-template-columns: 1fr;
-  }
-  .pill-ic {
-    width: 32px;
-  }
 }

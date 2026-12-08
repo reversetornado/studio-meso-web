@@ -164,27 +164,32 @@
       {
         "icon": "eye",
         "title": "Better visibility",
-        "text": "Stand out on a crowded show floor or high street."
+        "text": "Stand out on a crowded show floor or high street.",
+        "demo": "On a busy show floor people decide in about three seconds where to look. Height, a clear silhouette and light pull eyes from across the aisle, before anyone reads a word."
       },
       {
         "icon": "steps",
         "title": "More footfall",
-        "text": "Spaces people want to step into, and stay in."
+        "text": "Spaces people want to step into, and stay in.",
+        "demo": "An open front, a clear way in and something worth walking towards. We plan the path so stepping in feels natural, and staying feels better."
       },
       {
         "icon": "spark",
         "title": "Stronger brand recall",
-        "text": "A story visitors remember after they leave."
+        "text": "A story visitors remember after they leave.",
+        "demo": "People forget specs and remember moments. One strong idea, told in space, colour and light, is what they still talk about on the drive home."
       },
       {
         "icon": "heart",
         "title": "Customers who come back",
-        "text": "Experiences that turn first visits into loyalty."
+        "text": "Experiences that turn first visits into loyalty.",
+        "demo": "A space that’s easy, warm and a little delightful earns a second visit. Then a third. That’s where loyalty quietly starts."
       },
       {
         "icon": "up",
         "title": "More revenue",
-        "text": "Environments built to turn attention into business."
+        "text": "Environments built to turn attention into business.",
+        "demo": "Attention becomes enquiries, enquiries become orders. Good design is not decoration, it’s one of the hardest-working sales tools you own."
       }
     ]
   },

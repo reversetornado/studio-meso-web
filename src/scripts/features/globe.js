@@ -239,8 +239,7 @@ export async function initGlobe() {
   // place in the list in turn (paused for a few seconds after you drag or tap)
   const sec = $('#map');
   let touched = -1e9,
-    tourI = -1,
-    zoom = 1;
+    tourI = -1;
   ['pointerdown', 'wheel'].forEach((ev) =>
     cv.addEventListener(ev, () => (touched = performance.now()), { passive: true }),
   );
@@ -263,10 +262,7 @@ export async function initGlobe() {
     requestAnimationFrame(frame);
     if (!visible) return;
     if (!reducedMotion) tour();
-    // zoom in a little on the chosen place
-    const zt = active >= 0 ? 0.82 : 1;
-    zoom += (zt - zoom) * 0.05;
-    camera.position.z = 4.4 * zoom;
+
     if (target) {
       rx += (target.x - rx) * 0.08;
       ry += (target.y - ry) * 0.08;

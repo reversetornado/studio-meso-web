@@ -338,3 +338,93 @@
 .row:hover h3 {
   color: var(--or);
 }
+
+/* the six cubes, bigger and on a loop: they spread out and light up one by
+   one (each with its discipline), then gather into one solid block, and again */
+.one-blocks {
+  position: relative;
+  display: block;
+  width: min(100%, 360px);
+  height: 96px;
+  margin-top: 26px;
+  font-size: 0;
+}
+.one-blocks b {
+  --s: clamp(30px, 3.4vw, 42px);
+  --gap: calc(var(--s) * 1.45);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 6px;
+  background: linear-gradient(145deg, #ff8a5f, var(--or) 55%, #b93c18);
+  box-shadow:
+    inset 3px 3px 0 rgb(255 255 255 / 0.25),
+    inset -3px -3px 0 rgb(0 0 0 / 0.18),
+    0 10px 24px -10px var(--or);
+  translate: calc(var(--i) * var(--gap)) 18px;
+}
+.one-blocks b i {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  translate: -50% 0;
+  font: 600 10px/1 var(--mono, monospace);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--or);
+  font-style: normal;
+  opacity: 0;
+}
+.one.in .one-blocks b {
+  animation:
+    cubeLoop 7s cubic-bezier(0.5, 0, 0.3, 1) infinite,
+    cubeLit 7s ease-out calc(var(--i) * 0.4s) infinite both;
+}
+.one.in .one-blocks b i {
+  animation: cubeTag 7s ease-out calc(var(--i) * 0.4s) infinite both;
+}
+@keyframes cubeLoop {
+  0%,
+  42% {
+    translate: calc(var(--i) * var(--gap)) 18px;
+    rotate: 0deg;
+  }
+  56%,
+  80% {
+    translate: calc(var(--c) * var(--s) + var(--gap) * 1.6) calc(var(--r) * var(--s) + 4px);
+    rotate: 0deg;
+    border-radius: 0;
+  }
+  92%,
+  100% {
+    translate: calc(var(--i) * var(--gap)) 18px;
+  }
+}
+@keyframes cubeLit {
+  0% {
+    scale: 0.6;
+    filter: brightness(0.5) saturate(0.4);
+  }
+  5% {
+    scale: 1.3;
+    filter: brightness(1.35);
+  }
+  10%,
+  100% {
+    scale: 1;
+    filter: none;
+  }
+}
+@keyframes cubeTag {
+  0%,
+  16%,
+  100% {
+    opacity: 0;
+  }
+  4%,
+  10% {
+    opacity: 1;
+  }
+}
