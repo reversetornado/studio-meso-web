@@ -48,6 +48,8 @@ export function readTimeline(y, vh) {
     // finale: the pavilion flies apart into the MESO mark
     morph: cl((bp - MORPH[0]) / (MORPH[1] - MORPH[0])),
     past: y > build.offsetTop + build.offsetHeight,
+    // 0 -> 1 over the last screen of the story, as the next section arrives
+    leave: sm(cl((y - (build.offsetTop + build.offsetHeight - vh)) / vh)),
   };
 }
 
@@ -92,7 +94,7 @@ export function updateOverlays(T) {
   const pc = Math.round(a * 100);
   if (pc !== put.pc) {
     put.pc = pc;
-    $('#pct').innerHTML = pc + '<sup>%</sup>';
+    $('#pct').dataset.n = pc + '%';
   }
   const st = Math.min(stages.length - 1, Math.floor(a * stages.length * 1.00001));
   if (st !== stage && bp > 0) {

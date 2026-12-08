@@ -46,8 +46,44 @@ function initShelf() {
   row.addEventListener('dragstart', (e) => e.preventDefault());
 }
 
+/** Client wall: tiles magnify around the cursor like the Apple Watch app grid. */
+function initDock() {
+  const wall = document.getElementById('wall');
+  if (!wall || !matchMedia('(hover: hover)').matches) return;
+  const tiles = [...wall.children];
+  let raf = 0,
+    mx = 0,
+    my = 0,
+    inside = false;
+  const apply = () => {
+    raf = 0;
+    const R = 190;
+    for (const t of tiles) {
+      if (!inside) {
+        t.style.removeProperty('--z');
+        continue;
+      }
+      const b = t.getBoundingClientRect();
+      const d = Math.hypot(b.left + b.width / 2 - mx, b.top + b.height / 2 - my);
+      const k = Math.max(0, 1 - d / R);
+      t.style.setProperty('--z', (0.9 + k * k * 0.45).toFixed(3));
+    }
+  };
+  wall.addEventListener('pointermove', (e) => {
+    mx = e.clientX;
+    my = e.clientY;
+    inside = true;
+    raf ||= requestAnimationFrame(apply);
+  });
+  wall.addEventListener('pointerleave', () => {
+    inside = false;
+    raf ||= requestAnimationFrame(apply);
+  });
+}
+
 export function initSections() {
   initShelf();
+  initDock();
   // Apple-style reveal: lists and grids hand their reveal down to their items,
   // so cards and rows arrive one after another; loose headings and copy in the
   // content bands fade in too, without needing markup.
@@ -177,6 +213,26 @@ export function updateSections(vh) {
       if (r.bottom < -200 || r.top > vh + 200) return;
       el.style.setProperty('--py', Math.round((r.top + r.height / 2 - vh / 2) * k * -1) + 'px');
     });
+  }
+
+  // six disciplines: the row nearest the middle of the screen swells and
+  // brightens, like a magnifier passing down the list
+  const rowsEl = (updateSections.rows ||= $('#rows'));
+  if (rowsEl) {
+    const rb = rowsEl.getBoundingClientRect();
+    if (rb.top < vh && rb.bottom > 0) {
+      const rows = (updateSections.rowList ||= [...rowsEl.children]);
+      const rects = rows.map((r) => r.getBoundingClientRect());
+      rows.forEach((r, i) => {
+        const c = rects[i].top + rects[i].height / 2;
+        const k = Math.max(0, 1 - Math.abs(c - vh * 0.5) / (vh * 0.32));
+        const v = (Math.round(k * 20) / 20).toFixed(2);
+        if (r._mag !== v) {
+          r._mag = v;
+          r.style.setProperty('--mag', v);
+        }
+      });
+    }
   }
 
   // client wall: tiles flip from MESO blocks to clients in a diagonal wave

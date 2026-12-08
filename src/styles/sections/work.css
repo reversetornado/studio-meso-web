@@ -37,14 +37,14 @@
 .ring {
   position: absolute;
   left: 50%;
-  top: 51%;
+  top: var(--rt, 51%);
   width: 0;
   height: 0;
   transform-style: preserve-3d;
   will-change: transform;
 }
 .slide {
-  --h: min(62vh, 780px);
+  --h: var(--sh, min(62vh, 780px));
   position: absolute;
   left: 0;
   top: 0;
@@ -155,7 +155,7 @@
 @media (max-width: 900px) {
   .ring {
     left: 50%;
-    top: 52%;
+    top: var(--rt, 52%);
   }
   .wdisc {
     display: none;
@@ -177,7 +177,7 @@
 }
 @media (max-width: 700px) {
   .slide {
-    --h: 54vh;
+    --h: var(--sh, 54vh);
     width: min(calc(var(--h) * min(var(--r), 1.4)), 84vw);
   }
   .now {
@@ -337,10 +337,10 @@
     font-size: 22px;
   }
   .ring {
-    top: 51%;
+    top: var(--rt, 51%);
   }
   .slide {
-    --h: 42vh;
+    --h: var(--sh, 42vh);
   }
   .wquote {
     display: none;
@@ -355,7 +355,7 @@
     margin-bottom: 0;
   }
   .slide {
-    --h: min(56vh, 540px);
+    --h: var(--sh, min(56vh, 540px));
   }
   .dword {
     font-size: clamp(48px, 15vh, 120px);
@@ -385,4 +385,39 @@
 }
 .slide {
   pointer-events: auto;
+}
+
+/* the last slide: an open invitation */
+.slide-you .slide-ph {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 14px;
+  text-align: center;
+  padding: 24px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 19px, color-mix(in srgb, var(--or) 10%, transparent) 19px 20px),
+    repeating-linear-gradient(90deg, transparent 0 19px, color-mix(in srgb, var(--or) 10%, transparent) 19px 20px),
+    var(--bg);
+  outline: 2px dashed color-mix(in srgb, var(--or) 55%, transparent);
+  outline-offset: -14px;
+}
+.slide-you canvas {
+  width: 96px;
+  height: 96px;
+}
+.slide-you b {
+  font-size: clamp(22px, 2.6vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.slide-you small {
+  font-size: 14px;
+  color: var(--ink2);
+  max-width: 30ch;
+}
+.slide-you em {
+  font-style: normal;
+  color: var(--or);
 }

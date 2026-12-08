@@ -138,10 +138,41 @@ function studioClock() {
             : h < 17
               ? 'Good afternoon!'
               : 'Good evening!';
+    const greet =
+      h < 5
+        ? 'Up late? Us too.'
+        : h < 12
+          ? 'Good morning!'
+          : h < 17
+            ? 'Good afternoon!'
+            : h < 22
+              ? 'Good evening!'
+              : 'Up late? Us too.';
+    const sh = $('#sheetHi');
+    if (sh) sh.textContent = greet;
+    // the "ring us anytime" card at the end carries the same clock
+    const rc = $('#reachClock');
+    if (rc) {
+      rc.innerHTML = `${parts.hour}:${parts.minute}<small>${(parts.dayPeriod || '').toUpperCase()}</small>`;
+      const ro = $('#reachOpen');
+      ro.classList.toggle('open', open);
+      ro.querySelector('span').textContent = open
+        ? 'We’re in the studio, pick up the phone'
+        : parts.weekday === 'Sun'
+          ? 'Sunday rest, we’ll call you back Monday'
+          : h < 9
+            ? 'Coffee first, we open at 9 am'
+            : 'Done for the day, back at 9 am';
+    }
+    const sc = $('#sheetClock');
+    if (sc) sc.textContent = `${time} in Delhi`;
     if (line)
       line.textContent = open
-        ? `It's ${time} in Delhi. We're in the studio and usually reply within the hour.`
-        : `It's ${time} in Delhi. The studio opens at 9 am (Mon to Sat). Leave a message and we'll reply first thing.`;
+        ? 'Kajal and the team are in the studio right now. Most messages get a reply within the hour.'
+        : parts.weekday === 'Sun'
+          ? 'It’s Sunday, so the studio is resting. Leave a note and we’ll reply first thing Monday.'
+          : 'The studio opens at 9 am. Leave a note and it’ll be the first thing we read.';
+    pill.querySelector('b').textContent = open ? 'Studio open' : h < 9 ? 'Opens at 9 am' : 'Back at 9 am';
   };
   tick();
   setInterval(tick, 30000);

@@ -195,6 +195,15 @@ h2 {
   color: var(--ink2);
   margin: 0;
 }
+#wmap {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+}
 #gl {
   position: fixed;
   inset: 0;
@@ -224,4 +233,17 @@ main {
 }
 [hidden] {
   display: none !important;
+}
+/* pixel icons keep breathing: a slow wave runs through their blocks */
+@keyframes pixWave {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0.35;
+  }
+}
+.lite .pix rect {
+  animation: none !important;
 }

@@ -139,11 +139,42 @@ export function createWorld(scene, { clack, use = ['exhibitions'] }) {
   const dummy = new THREE.Object3D(),
     lv = new THREE.Vector3();
   let lastMorph = -1;
+  // keep the mark in the free space between the closing copy (left) and the
+  // outcome list (right), measured from the real layout so no screen size or
+  // orientation can make them collide
+  let box = null;
+  addEventListener('resize', () => (box = null));
+  const measure = () => {
+    const a = document.querySelector('.close-l')?.getBoundingClientRect(),
+      b = document.querySelector('#kw')?.getBoundingClientRect();
+    if (!a?.width || !b?.width) return null;
+    return { l: a.right, r: b.left, W: innerWidth };
+  };
+  const MARK_W = cols * CELL,
+    _p0 = new THREE.Vector3(),
+    _p1 = new THREE.Vector3(),
+    _rt = new THREE.Vector3();
   function placeMark(morph, camera) {
     mark.visible = morph > 0;
     if (!mark.visible) return;
     mark.position.set(0, MARK_Y, 0);
-    if (camera) mark.quaternion.copy(camera.quaternion);
+    if (camera) {
+      mark.quaternion.copy(camera.quaternion);
+      let s = isMobile ? 1 : Math.min(1, camera.aspect / 1.75);
+      if (!isMobile && (box ||= measure())) {
+        _rt.set(1, 0, 0).applyQuaternion(camera.quaternion);
+        _p0.copy(mark.position).project(camera);
+        _p1.copy(mark.position).add(_rt).project(camera);
+        const ppu = (_p1.x - _p0.x) * 0.5 * box.W,
+          sx = (_p0.x + 1) * 0.5 * box.W;
+        if (ppu > 0) {
+          const gap = Math.max(120, box.r - box.l - 56);
+          s = Math.min(1.05, gap / (MARK_W * ppu));
+          mark.position.addScaledVector(_rt, ((box.l + box.r) / 2 - sx) / ppu);
+        }
+      }
+      mark.scale.setScalar(s);
+    }
     mark.updateMatrixWorld();
   }
   /** cubes: burst out of their piece, then arc up into the mark */

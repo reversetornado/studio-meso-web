@@ -20,7 +20,7 @@ export function updateCamera(camera, { t, A, a, Lt, close, bp, e }, mouse) {
   orbitTgt.y = 2.4 - Lt * 1.2 - close * (isMobile ? 3.5 : 2.6);
   // slide the model aside: right of the journey column while it builds,
   // left of the outcomes at the close
-  const shift = isMobile ? 0 : -2.5 * (1 - close) + 8 * close;
+  const shift = isMobile ? 0 : -3.6 * (1 - close);
   orbitTgt.x = Math.cos(az) * shift;
   orbitTgt.z = -Math.sin(az) * shift;
   orbit.set(

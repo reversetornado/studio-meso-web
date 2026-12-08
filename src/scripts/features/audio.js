@@ -46,13 +46,14 @@ function init() {
   lpf.frequency.value = 500;
   lpf.Q.value = 0.6;
   lpf.connect(bus);
-  [110, 164.81, 246.94, 277.18, 329.63, 82.41].forEach((f, i) => {
+  // a warm, slow D-major add9 pad: all sines, nothing buzzy
+  [146.83, 220, 293.66, 369.99, 329.63, 73.42].forEach((f, i) => {
     const o = AC.createOscillator();
-    o.type = i % 2 ? 'sine' : 'triangle';
+    o.type = 'sine';
     o.frequency.value = f;
     o.detune.value = (Math.random() - 0.5) * 14;
     const g = AC.createGain();
-    g.gain.value = 0.05 / (1 + i * 0.35);
+    g.gain.value = 0.032 / (1 + i * 0.35);
     o.connect(g).connect(lpf);
     o.start();
     const l = AC.createOscillator();
@@ -95,11 +96,24 @@ on('sound', (v) => {
   b.classList.toggle('on', v);
   b.setAttribute('aria-pressed', v);
   b.querySelector('.snd-l').textContent = v ? 'Sound on' : 'Sound off';
-  if (AC) master.gain.setTargetAtTime(v ? 0.9 : 0, AC.currentTime, 0.4);
+  if (AC) master.gain.setTargetAtTime(v ? 0.55 : 0, AC.currentTime, 0.4);
 });
+
+const PENTA = [0, 2, 4, 7, 9]; // D E F# A B
+function snap(f) {
+  const m = Math.round(12 * Math.log2(f / 293.66));
+  const o = Math.floor(m / 12),
+    r = ((m % 12) + 12) % 12;
+  const k = PENTA.reduce((a, b) => (Math.abs(b - r) < Math.abs(a - r) ? b : a));
+  return 293.66 * 2 ** (o + k / 12);
+}
 
 export function blip(f = 880, d = 0.5, v = 0.08, type = 'sine') {
   if (!state.sound || !AC) return;
+  // every UI sound is a soft sine, snapped to D pentatonic so nothing clashes
+  f = snap(f);
+  v = Math.min(v, 0.05) * 0.6;
+  type = 'sine';
   const t = AC.currentTime,
     o = AC.createOscillator(),
     g = AC.createGain();
@@ -107,46 +121,40 @@ export function blip(f = 880, d = 0.5, v = 0.08, type = 'sine') {
   o.frequency.setValueAtTime(f, t);
   o.frequency.exponentialRampToValueAtTime(f * 0.995, t + d);
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(v, t + 0.008);
+  g.gain.linearRampToValueAtTime(v, t + 0.02);
   g.gain.exponentialRampToValueAtTime(0.0001, t + d);
   o.connect(g).connect(master);
   o.start(t);
   o.stop(t + d + 0.05);
 }
 
+// D major pentatonic, two octaves: every landing note fits with the pad
+const SCALE = [587.33, 659.25, 739.99, 880, 987.77, 1174.66, 1318.51, 1479.98];
+let step = 0;
 export function clack(pitch = 1) {
   if (!state.sound || !AC) return;
   const n = performance.now();
-  if (n - lastClack < 55) return;
+  if (n - lastClack < 160) return;
   lastClack = n;
-  const t = AC.currentTime,
-    s = AC.createBufferSource();
-  s.buffer = noise;
-  const f = AC.createBiquadFilter();
-  f.type = 'bandpass';
-  f.frequency.value = 900 * pitch + Math.random() * 500;
-  f.Q.value = 3;
-  const g = AC.createGain();
-  g.gain.setValueAtTime(0.22, t);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-  s.connect(f).connect(g).connect(master);
-  s.start(t, Math.random());
-  s.stop(t + 0.14);
-  blip(180 * pitch, 0.25, 0.05, 'sine');
+  step = (step + 1 + Math.floor(Math.random() * 2)) % SCALE.length;
+  const f = SCALE[step] * (pitch < 1 ? 0.5 : 1);
+  // a soft marimba-ish pluck: fundamental plus a quiet octave, fast decay
+  blip(f, 0.9, 0.035, 'sine');
+  blip(f * 2, 0.35, 0.008, 'sine');
 }
 
 /** Called every frame with scroll progress, so the sound follows the story. */
 export function updateAudio({ heroP, buildP, lit, speed }) {
   if (!state.sound || !AC) return;
   const ct = AC.currentTime;
-  windG.gain.setTargetAtTime(cl(speed * 0.012, 0, 0.22), ct, 0.08);
-  windF.frequency.setTargetAtTime(300 + heroP * 900 + buildP * 1600 + speed * 20, ct, 0.1);
-  lpf.frequency.setTargetAtTime(380 + heroP * 900 + buildP * 1400 + lit * 1200, ct, 0.3);
+  windG.gain.setTargetAtTime(cl(speed * 0.003, 0, 0.035), ct, 0.25);
+  windF.frequency.setTargetAtTime(260 + heroP * 300 + buildP * 400, ct, 0.4);
+  lpf.frequency.setTargetAtTime(420 + heroP * 400 + buildP * 600 + lit * 500, ct, 0.6);
 }
 
 export function initAudioUI() {
   $('#snd').addEventListener('click', () => setSound(!state.sound));
   document.addEventListener('pointerdown', (e) => {
-    if (e.target.closest?.('.btn')) blip(300, 0.25, 0.05);
+    if (e.target.closest?.('.btn')) blip(880, 0.5, 0.025);
   });
 }

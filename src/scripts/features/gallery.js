@@ -16,8 +16,30 @@ let slides = [],
   lastRaw = NaN;
 const NOTES = [523.25, 587.33, 659.25, 698.46, 783.99, 880];
 
+/**
+ * Fit the photos between the heading and the caption row, whatever the
+ * screen size or orientation: the free band decides their height and centre.
+ */
+function fit() {
+  const stage = document.querySelector('.ring-stage'),
+    head = document.querySelector('.work-head'),
+    foot = document.querySelector('.work-foot');
+  if (!stage || !head || !foot) return;
+  const h2 = head.querySelector('h2'),
+    disc = document.getElementById('wdisc');
+  const bottomOf = (el) => (el && el.offsetParent ? el.getBoundingClientRect().bottom : 0);
+  const sr = stage.getBoundingClientRect();
+  const top = Math.max(bottomOf(h2), disc && getComputedStyle(disc).display !== 'none' ? bottomOf(disc) : 0) - sr.top;
+  const bottom = foot.getBoundingClientRect().top - sr.top;
+  const free = bottom - top - 28;
+  if (free < 120) return;
+  stage.style.setProperty('--sh', `${Math.round(Math.min(free, 820))}px`);
+  stage.style.setProperty('--rt', `${Math.round(top + 14 + free / 2)}px`);
+}
+
 function layout() {
   lastRaw = NaN; // force a redraw at the new size
+  fit();
   const w = slides.map((s) => s.offsetWidth);
   centers = [0];
   for (let i = 1; i < slides.length; i++) centers[i] = centers[i - 1] + ((w[i - 1] + w[i]) / 2) * 0.74;
@@ -28,10 +50,11 @@ export function initGallery() {
   if (!ring) return;
   slides = $$('.slide', ring);
   for (const s of slides) {
-    s.querySelector('.tiles').innerHTML = Array.from(
-      { length: 40 },
-      () => `<i style="--t:${(Math.random() * 0.7).toFixed(2)}s"></i>`,
-    ).join('');
+    const t = s.querySelector('.tiles');
+    if (t)
+      t.innerHTML = Array.from({ length: 40 }, () => `<i style="--t:${(Math.random() * 0.7).toFixed(2)}s"></i>`).join(
+        '',
+      );
   }
   // consecutive slides with the same model form one group
   slides.forEach((s, i) => {
@@ -42,10 +65,14 @@ export function initGallery() {
   });
   layout();
   addEventListener('resize', layout);
+  addEventListener('orientationchange', () => setTimeout(layout, 300));
+  document.fonts?.ready.then(layout);
+  setTimeout(layout, 1200);
 }
 
 function setDiscipline(gi) {
   const g = groups[gi];
+  if (g.model === 'you') return; // the invitation slide keeps the last discipline
   const ds = siteData.disciplines;
   const di = Math.max(
     0,
@@ -104,6 +131,9 @@ export function updateGallery(vh) {
     if (pr) {
       $('#wName').textContent = pr.name;
       $('#wType').textContent = pr.type;
+    } else {
+      $('#wName').textContent = 'Your project';
+      $('#wType').textContent = 'Coming soon';
     }
   }
   // one line per project; after the last photo, the closing line

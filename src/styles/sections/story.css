@@ -261,8 +261,9 @@
 .close-l {
   position: absolute;
   left: var(--edge);
-  bottom: clamp(24px, 9vh, 90px);
-  width: min(360px, calc(100% - 32px));
+  top: 50%;
+  translate: 0 -50%;
+  width: min(340px, 25vw);
   padding: 20px 22px;
   border-radius: var(--radius-md);
 }
@@ -310,7 +311,7 @@
     0 2px 24px var(--bg),
     0 0 2px var(--bg);
   display: block;
-  font-size: clamp(24px, 3vw, 42px);
+  font-size: clamp(20px, 2.2vw, 34px);
   font-weight: 400;
   letter-spacing: -0.01em;
   line-height: 1.05;
@@ -376,21 +377,22 @@
   position: absolute;
   left: var(--edge);
   top: clamp(84px, 12vh, 120px);
-  bottom: clamp(20px, 5vh, 56px);
-  width: min(430px, 36vw);
-  padding: clamp(20px, 3vh, 30px) 26px;
+  max-height: calc(100% - clamp(84px, 12vh, 120px) - 110px);
+  width: min(370px, 31vw);
+  padding: clamp(18px, 2.4vh, 26px) 22px;
   border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
   opacity: 0;
-  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  overflow: hidden;
 }
 .pcol .lbl {
   margin-bottom: 12px;
 }
 .pcol h2 {
-  margin: 0 0 12px;
-  font-size: clamp(26px, 2.7vw, 40px);
+  margin: 0 0 10px;
+  font-size: clamp(22px, 2.2vw, 32px);
   line-height: 1.06;
 }
 .pintro {
@@ -400,8 +402,8 @@
   line-height: 1.6;
 }
 .pstage {
-  margin-top: auto;
-  padding-top: 18px;
+  margin-top: 18px;
+  padding-top: 16px;
   border-top: 1px solid var(--line);
 }
 .pstage small {
@@ -414,9 +416,9 @@
 }
 .pk {
   display: block;
-  font-size: clamp(34px, 3.6vw, 56px);
+  font-size: clamp(30px, 3vw, 46px);
   line-height: 1;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--or);
   margin-bottom: 10px;
@@ -452,7 +454,7 @@
   right: var(--edge);
   top: clamp(96px, 14vh, 140px);
   bottom: 112px;
-  width: 210px;
+  width: 190px;
   opacity: 0;
 }
 .pbar-h {
@@ -588,7 +590,9 @@
   fill: var(--ink);
 }
 .kw li.on .kw-ic rect {
-  animation: pixIn 0.5s calc(var(--n) * 0.03s) both;
+  animation:
+    pixIn 0.5s calc(var(--n) * 0.03s) both,
+    pixWave 3.2s ease-in-out calc(0.8s + var(--n) * 0.09s) infinite;
 }
 @keyframes pixIn {
   from {
@@ -667,6 +671,11 @@
     bottom: 96px;
   }
   .close-l {
+    top: auto;
+    translate: none;
+    left: 14px;
+    right: 14px;
+    width: auto;
     bottom: 84px;
   }
   .kw li {
@@ -695,5 +704,104 @@
   .pcol {
     top: 60px;
     bottom: 12px;
+  }
+}
+
+/* compact rail: steps are dots; only the current one carries its name */
+.pbar li b {
+  opacity: 0;
+  transform: translateX(8px);
+  transition:
+    opacity 0.4s,
+    transform 0.5s var(--ease);
+}
+.pbar li.on b {
+  opacity: 1;
+  transform: none;
+  padding-right: 18px;
+}
+.pbar-num {
+  display: none;
+}
+/* the pointer: a square riding the rail, centred on it, shedding pixels */
+.pbar-dot {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 16px;
+  height: 16px;
+  translate: -50% -50%;
+  background: var(--or);
+  border-radius: 3px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--or) 22%, transparent);
+  z-index: 2;
+}
+.pbar-dot::after {
+  content: attr(data-n);
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--or);
+  white-space: nowrap;
+}
+.pbar-dot i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px;
+  background: var(--or);
+  animation: shed 1.6s ease-out infinite;
+}
+.pbar-dot i:nth-child(1) {
+  --dx: -16px;
+  --dy: -12px;
+}
+.pbar-dot i:nth-child(2) {
+  --dx: 15px;
+  --dy: -14px;
+  animation-delay: 0.4s;
+}
+.pbar-dot i:nth-child(3) {
+  --dx: -14px;
+  --dy: 14px;
+  animation-delay: 0.8s;
+}
+.pbar-dot i:nth-child(4) {
+  --dx: 16px;
+  --dy: 12px;
+  animation-delay: 1.2s;
+}
+@keyframes shed {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0.4);
+    opacity: 0;
+  }
+}
+.pbar-dot {
+  animation: beep 1.6s ease-in-out infinite;
+}
+@keyframes beep {
+  50% {
+    box-shadow: 0 0 0 9px color-mix(in srgb, var(--or) 0%, transparent);
+  }
+}
+@media (max-height: 760px) {
+  .pintro {
+    display: none;
+  }
+}
+@media (min-width: 761px) {
+  .kw {
+    max-width: min(400px, 31vw);
   }
 }

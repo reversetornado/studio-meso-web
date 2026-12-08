@@ -46,7 +46,9 @@
   margin-bottom: 18px;
 }
 .pill.in .pill-ic rect {
-  animation: pixIn 0.5s calc(0.4s + var(--n) * 0.035s) both;
+  animation:
+    pixIn 0.5s calc(0.4s + var(--n) * 0.035s) both,
+    pixWave 3.2s ease-in-out calc(1s + var(--n) * 0.09s) infinite;
 }
 .pillars h3 {
   margin: 0 0 8px;

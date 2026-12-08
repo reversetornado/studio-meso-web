@@ -21,6 +21,8 @@ import { initChat } from './features/chat.js';
 import { initQuickContact } from './features/quick-contact.js';
 import { initPlay } from './features/play.js';
 import { initMarkLoop } from './features/mark-loop.js';
+import { initSeason } from './features/season.js';
+import { initWorldMap, updateWorldMap } from './features/worldmap.js';
 import { createStage } from './scene/stage.js';
 import { createLogo } from './scene/logo.js';
 import { createWorld } from './scene/world.js';
@@ -33,6 +35,8 @@ progress(20);
 
 /* ---------- page features (work without WebGL) ---------- */
 initMarkLoop();
+initSeason();
+initWorldMap();
 initAudioUI();
 initTheme();
 initSections();
@@ -174,7 +178,16 @@ function frame(now) {
   updateAudio({ heroP: T.A, buildP: T.bp, lit: T.Lt, speed });
 
   if (!stage) return;
-  $('#gl').style.visibility = T.past ? 'hidden' : 'visible';
+  // the finished mark fades out as Our story scrolls in, instead of vanishing
+  const glEl = (frame.gl ||= $('#gl'));
+  const fadeO = T.past ? 0 : (1 - T.leave).toFixed(3);
+  if (glEl._o !== fadeO) {
+    glEl._o = fadeO;
+    glEl.style.opacity = fadeO;
+    glEl.style.visibility = T.past ? 'hidden' : 'visible';
+  }
+  // the world map rises behind the mark as the pavilion turns into it
+  updateWorldMap(T.past ? 0 : Math.min(1, (T.morph || 0) * 1.4) * (1 - T.leave) * 0.9);
   if (T.past) return;
 
   const intro = state.entered ? eio(cl((now - introT0) / 2600)) : 0.35 + Math.sin(t * 0.8) * 0.05;

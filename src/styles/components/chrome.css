@@ -99,6 +99,35 @@
 .nav-logo {
   margin-right: auto;
   display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--ink);
+}
+/* the mark in the nav loops: one cube, many, the mark, and back */
+.nav-mark {
+  width: 30px;
+  height: 30px;
+}
+.nav-word {
+  display: grid;
+  line-height: 0.92;
+}
+.nav-word small {
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ink2);
+}
+.nav-word b {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.nav-word i {
+  font-style: normal;
+  color: var(--or);
 }
 .nav-logo img {
   height: 28px;

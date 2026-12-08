@@ -56,7 +56,7 @@ export const gate = (c) => `
 
 export const nav = (c) => `
 <nav class="nav glass hide" id="nav" aria-label="Main">
-  <a class="nav-logo" href="#hero">${logo()}</a>
+  <a class="nav-logo" href="#hero" aria-label="Studio MESO, back to top"><canvas class="nav-mark" data-mark-loop aria-hidden="true"></canvas><span class="nav-word" aria-hidden="true"><small>Studio</small><b>MESO<i>.</i></b></span></a>
   <div class="nav-links" id="links">${map(c.nav, (n) => `<a href="${esc(n.href)}">${esc(n.label)}</a>`)}</div>
   <button class="btn btn-icon" id="mode" type="button" aria-label="Switch to day mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path id="modeP" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   <button class="btn btn-icon btn-snd" id="snd" type="button" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-l">Sound off</span></button>
@@ -116,7 +116,7 @@ export const build = (c) => {
     </div>
     <div class="pbar" id="steps" aria-hidden="true">
       <p class="pbar-h">${esc(p.stepsLabel)}</p>
-      <div class="pbar-rail"><span class="pbar-fill" id="pfill"></span><span class="pbar-num" id="pct">0<sup>%</sup></span>
+      <div class="pbar-rail"><span class="pbar-fill" id="pfill"></span><span class="pbar-dot" id="pct" data-n="0%"><i></i><i></i><i></i><i></i></span>
         <ol>${map(p.stages, (st, i) => `<li style="--y:${((i + 0.5) / n).toFixed(4)}"><i></i><b>${esc(st.title)}</b></li>`)}</ol>
       </div>
     </div>
@@ -206,6 +206,9 @@ export const work = (c) => {
         <span class="slide-ph"><img src="${esc(p.image)}" alt="${esc(p.name)}, ${esc(p.type)}" loading="lazy"><span class="tiles" aria-hidden="true"></span></span>
       </a>`,
     )}
+      <a class="slide slide-you" href="#enquire" data-k="" data-m="you" data-i="${featured.length}" style="--r:1.4">
+        <span class="slide-ph"><canvas data-mark-loop aria-hidden="true"></canvas><b>Your project <em>could be here.</em></b><small>${esc(w.youText || 'The next space we feature could be yours. Tell us about it.')}</small></span>
+      </a>
     </div></div>
     <div class="work-foot">
       <div class="now" aria-live="polite"><span class="mono" id="wIdx">01 / ${String(featured.length).padStart(2, '0')}</span><b id="wName">${esc(featured[0].name)}</b><span id="wType">${esc(featured[0].type)}</span></div>
@@ -218,6 +221,14 @@ export const work = (c) => {
 </section>`;
 };
 
+/** Great-circle distance in km between two {lat, lon} points. */
+const distKm = (a, b) => {
+  const r = (d) => (d * Math.PI) / 180;
+  const h =
+    Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+};
+
 export const map3d = (c) => {
   const L = c.locations;
   const countries = new Set(L.places.map((p) => p.country)).size;
@@ -228,7 +239,16 @@ export const map3d = (c) => {
       ${lbl(4, L.label)}
       <h2>${rich(L.title)}</h2>
       <p>${esc(L.text)}</p>
-      <ul class="places" id="places">${map(L.places, (p, i) => `<li><button type="button" data-i="${i}"><span class="mono">${String(i + 1).padStart(2, '0')}</span><b>${esc(p.city)}</b><i>${esc(p.country)}</i></button><p>${esc(p.note)}</p></li>`)}</ul>
+      ${L.purpose ? `<p class="purpose">${rich(L.purpose)}</p>` : ''}
+      <ul class="places" id="places">${map(L.places, (p, i) => {
+        const home = L.places.find((x) => x.id === 'delhi') || L.places[0];
+        const km = Math.round(distKm(home, p));
+        const imgs = (p.projects || [])
+          .map((id) => c.projects.find((x) => x.id === id))
+          .filter(Boolean)
+          .slice(0, 3);
+        return `<li><button type="button" data-i="${i}"><span class="mono">${String(i + 1).padStart(2, '0')}</span><b>${esc(p.city)}</b><i>${esc(p.country)}</i></button><div class="pl-more"><div><p class="pl-km">${p === home ? '<b>Home base.</b> Where every idea starts.' : `<b>${km.toLocaleString('en-IN')} km</b> from our studio, and we still showed up.`}</p><p>${esc(p.note)}</p>${imgs.length ? `<span class="pl-th">${map(imgs, (x) => `<img src="${esc(x.image)}" alt="${esc(x.name)}" loading="lazy">`)}</span>` : ''}</div></div></li>`;
+      })}</ul>
       <p class="mono map-meta">${L.places.length} cities · ${countries} ${countries === 1 ? 'country' : 'countries'}</p>
     </div>
     <div class="globe-wrap" data-rv><canvas id="globe" aria-label="Interactive globe of project locations" role="img"></canvas><div class="globe-tip glass" id="gtip" hidden></div><p class="globe-hint mono">Drag to turn · tap a block</p></div>
@@ -245,12 +265,13 @@ export const recognition = (c) => {
     <div class="landmarks">${map(r.landmarks, (l) => `<article data-rv><span class="mono">${esc(l.year)}</span><h3>${esc(l.title)}</h3><p>${esc(l.text)}</p></article>`)}</div>
     <div class="aw-tally" data-rv>${(() => {
       const g = r.items.filter((a) => a.award.toLowerCase().startsWith('gold')).length;
-      return `<div><b>${g}×</b><span>Gold</span></div><div><b>${r.items.length - g}×</b><span>Bronze</span></div><div><b>${r.landmarks.length}</b><span>National pitches won</span></div>`;
+      return `<div><b>${g}×</b><span>Gold</span></div><div><b>${r.items.length - g}×</b><span>Bronze</span></div><div><b>${r.landmarks.length}</b><span>National pitches won</span></div><p class="woo" aria-hidden="true">Woohoo!<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></p>`;
     })()}</div>
     <ol class="awards">${map(r.items, (a, i) => {
       const t = a.award.toLowerCase().startsWith('gold') ? 'g' : 'b';
       return `<li class="aw aw-${t}" data-rv style="--d:${(i % 4) * 0.08}s">${pix('trophy', 'pix aw-ic')}<span class="mono">${esc(a.year)}</span><b>${esc(a.award)}</b><span class="aw-ev">${esc(a.event)}</span><i>${esc(a.client)}</i></li>`;
     })}</ol>
+    <p class="more-than" data-rv>${rich(r.more || 'And honestly? <em>We do more than we show here.</em> Ask us about the rest.')}</p>
   </div>
 </section>`;
 };
@@ -298,6 +319,7 @@ export const clients = (c) => {
   <div class="wrap" data-rv>
     <div class="sec-head"><div>${lbl(8, k.label)}<h2>${rich(k.title)}</h2></div><p>${esc(k.text)}</p></div>
     <div class="wall" id="wall">${map(tiles, (f, i) => `<div class="tile" style="--i:${i}"><div class="tile-in"><div class="tile-f">${f}</div><div class="tile-b" aria-hidden="true"></div></div></div>`)}</div>
+    <p class="love" data-rv>${rich(k.love || 'Years later, they still call us. <em>They still love us.</em>')}</p>
   </div>
 </section>`;
 };
@@ -372,44 +394,72 @@ export const play = (c) => {
 };
 
 /* Meso Jr., the studio's block buddy: built from MESO pixels, waves goodbye. */
+/* Meso Jr.: a shaded pixel cube with an antenna light, eyes that follow the
+   cursor and a hat that changes with the season (set by season.js). */
 const MASCOT = [
-  '............',
-  '...######...',
-  '..########..',
-  '..#ee##ee#..',
-  '..########..',
-  '..#k####k#..',
-  '..##kkkk##..',
-  '...######...',
-  '.L########..',
-  '.L########..',
-  '...##..##...',
-  '...##..##...',
+  '......a.......',
+  '......s.......',
+  '..hhhhhhhhhh..',
+  '..hooooooood..',
+  '..howwoowwod..',
+  '..howwoowwod..',
+  '..hcoooooocd..',
+  '..hooookkood..',
+  '.Lhooooooood..',
+  '.Lhooooooood..',
+  '..dddddddddd..',
+  '...kk....kk...',
 ];
+const HATS = {
+  xmas: ['.....rr.......', '....rrrr...ww.', '...rrrrrrrww..', '..wwwwwwwwww..'],
+  party: ['......y.......', '.....pyp......', '....yppyy.....', '...ppyyppy....'],
+};
 const mascot = () => {
+  const R = (x, y, c) => `<rect x="${x}" y="${y}" width="1.03" height="1.03" class="${c}"/>`;
   let body = '',
-    eyes = '';
+    eyes = '',
+    ant = '',
+    legs = '',
+    larm = '';
   MASCOT.forEach((row, y) =>
-    [...row].forEach((ch, x) => {
+    [...row.replace(/\s/g, '')].slice(0, 14).forEach((ch, x) => {
       if (ch === '.') return;
-      const r = `<rect x="${x}" y="${y}" width="1.02" height="1.02"`;
-      if (ch === 'e') eyes += `${r} class="k"/>`;
-      else body += `${r} class="${ch === 'k' ? 'k' : 'o'}"/>`;
+      if (ch === 'w') eyes += R(x, y, 'w');
+      else if (ch === 'a') ant += R(x, y, 'a');
+      else if (ch === 's') ant += R(x, y, 'k');
+      else if (ch === 'k' && y === 11) legs += R(x, y, 'k');
+      else if (ch === 'L') larm += R(x, y, 'o');
+      else body += R(x, y, ch);
     }),
   );
+  const pupils = [4, 8].map((x) => `<rect x="${x + 0.5}" y="4.5" width="1" height="1" class="p"/>`).join('');
   const arm = [
-    [10, 8],
-    [11, 7],
-    [11, 6],
+    [12, 8],
+    [12, 7],
+    [13, 6],
   ]
-    .map(([x, y]) => `<rect x="${x}" y="${y}" width="1.02" height="1.02" class="o"/>`)
+    .map(([x, y]) => R(x, y, 'o'))
     .join('');
-  return `<svg class="mascot" viewBox="0 0 12 12" aria-hidden="true"><g class="m-body">${body}<g class="m-eyes">${eyes}</g><g class="m-arm">${arm}</g></g></svg>`;
+  const hats = Object.entries(HATS)
+    .map(
+      ([k, rows]) =>
+        `<g class="m-hat m-hat-${k}">${rows.map((row, y) => [...row].map((ch, x) => (ch === '.' ? '' : R(x, y - 1.6, ch))).join('')).join('')}</g>`,
+    )
+    .join('');
+  return `<svg class="mascot" viewBox="0 -3 14 15" aria-hidden="true"><ellipse class="m-shadow" cx="7" cy="12.1" rx="4.5" ry="0.5"/><g class="m-legs">${legs}</g><g class="m-body"><g class="m-ant">${ant}</g>${body}<g class="m-eyes">${eyes}<g class="m-pupils">${pupils}</g></g>${larm}<g class="m-arm">${arm}</g>${hats}</g></svg>`;
+};
+
+const FOLLOW_WHAT = {
+  instagram: 'Builds, reels and the behind-the-scenes',
+  linkedin: 'Studio news, wins and the people behind them',
+  facebook: 'Our story so far, one event at a time',
+  x: 'Quick thoughts on design and space',
 };
 
 export const contact = (c) => {
   const k = c.contact,
     a = k.address;
+  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Studio MESO, ${a.street}, ${a.locality} ${a.postalCode}`)}`;
   return `
 <section id="contact" class="band contact">
   <div class="wrap panel glass" data-rv>
@@ -423,15 +473,65 @@ export const contact = (c) => {
     <p class="sub" data-rv>${esc(c.cta.text)}</p>
     <div class="ctas">
       ${btn('#enquire', `Let's talk ${arrow}`, 'btn-primary mag')}
-      ${btn(`tel:${k.phone}`, `Call ${esc(k.phoneDisplay)}`, 'mag')}
+      ${btn(`https://wa.me/${esc(k.whatsapp)}`, 'WhatsApp us', 'mag', 'target="_blank" rel="noopener"')}
+    </div>
+    <div class="rc-grid">
+      <a class="rc rc-clock" href="tel:${esc(k.phone)}">
+        <span class="rc-k">Ring us anytime</span>
+        <b class="rc-time" id="reachClock">--:--</b>
+        <span class="rc-open" id="reachOpen"><i></i><span>We’re in the studio</span></span>
+        <p>It’s that time in Delhi right now. Studio hours are ${esc(k.hours)}, Monday to Saturday. After hours? Ring anyway. If we can pick up, we will.</p>
+        <span class="rc-go">${esc(k.phoneDisplay)} ${arrow}</span>
+      </a>
+      <a class="rc" href="mailto:${esc(k.email)}">
+        ${pix('bubble', 'pix rc-ic')}
+        <span class="rc-k">Write to us</span>
+        <b>Drop us a line. <em>We read every single one.</em></b>
+        <p>Briefs, sketches on napkins, half-formed ideas. All welcome.</p>
+        <span class="rc-go">${esc(k.email)} ${arrow}</span>
+      </a>
+      <a class="rc" href="${esc(mapUrl)}" target="_blank" rel="noopener">
+        ${pix('heart', 'pix rc-ic')}
+        <span class="rc-k">Come say hi</span>
+        <b>The chai’s on us. <em>Always.</em></b>
+        <p>${esc(a.street)}, ${esc(a.locality)} ${esc(a.postalCode)}</p>
+        <span class="rc-go">Get directions ${arrow}</span>
+      </a>
+    </div>
+  </div>
+</section>
+<section id="follow" class="band follow" aria-label="Follow Studio MESO">
+  <div class="wrap">
+    ${lbl(11, 'Stay in the loop', 'lbl-c')}
+    <h2 class="fol-h" data-rv>We make cool things every week. <em>Honestly? We deserve a follow.</em></h2>
+    <p class="fol-sub" data-rv>Builds going up overnight, site visits, first sketches and the occasional chai-fuelled late night. Come along for the ride.</p>
+    <div class="fol-grid">${map(
+      c.social,
+      (s, i) =>
+        `<a class="fol fol-${esc(s.id)}" href="${esc(s.url)}" target="_blank" rel="noopener me" style="--i:${i}" data-rv><span class="fol-px" aria-hidden="true">${'<i></i>'.repeat(12)}</span><span class="fol-ic">${icon(s.id)}</span><b>${esc(s.label)}</b><span class="fol-what">${esc(FOLLOW_WHAT[s.id] || '')}</span><span class="fol-go">Follow us ${arrow}</span></a>`,
+    )}</div>
+  </div>
+</section>
+<section id="season" class="band season" aria-label="Season's greetings">
+  <div class="wrap">
+    <div class="season-card glass" id="seasonCard">
+      <canvas class="season-fx" id="seasonFx" aria-hidden="true"></canvas>
+      <div class="season-t">
+        <p class="season-k mono" id="seasonK">From all of us</p>
+        <h2 id="seasonH">Warm wishes <em>from Delhi.</em></h2>
+        <p id="seasonP">Whatever you’re celebrating, we hope it’s a good one.</p>
+        <div class="season-count" id="seasonCount" aria-live="off"></div>
+        <p class="season-tod mono" id="seasonTod"></p>
+      </div>
+      <ul class="season-next" id="seasonNext"></ul>
     </div>
     <footer class="foot">
       <div class="foot-logo">${logo()}</div>
-      <div><h4>Studio</h4><address>${esc(a.street)}, ${esc(a.locality)} ${esc(a.postalCode)}</address></div>
-      <div><h4>Write</h4><p><a href="mailto:${esc(k.email)}">${esc(k.email)}</a></p><h4>Call</h4><p><a href="tel:${esc(k.phone)}">${esc(k.phoneDisplay)}</a></p></div>
-      <div><h4>Hours</h4><p>${esc(k.hours)}</p></div>
+      <div><h4>Come say hi</h4><address>${esc(a.street)}, ${esc(a.locality)} ${esc(a.postalCode)}</address></div>
+      <div><h4>Write anytime</h4><p><a href="mailto:${esc(k.email)}">${esc(k.email)}</a></p><h4>Ring us</h4><p><a href="tel:${esc(k.phone)}">${esc(k.phoneDisplay)}</a></p></div>
+      <div><h4>We’re in</h4><p>${esc(k.hours)}, Mon to Sat. Replies usually within the hour.</p></div>
       <div><h4>Follow</h4>${socials(c)}</div>
-      <div class="legal"><span>© ${c.site.copyrightYear} ${esc(c.site.legalName)}. All rights reserved.</span></div>
+      <div class="legal"><span>© ${c.site.copyrightYear} ${esc(c.site.legalName)}. All rights reserved.</span><span>Made with care (and a lot of chai) in Delhi.</span></div>
     </footer>
     <p class="big" aria-hidden="true">MESO.</p>
   </div>
@@ -446,8 +546,8 @@ export const main = (c) => (
 );
 
 /* ---------- overlay pages (hash routes) ---------- */
-const pageTop = (label, title) =>
-  `<div class="ptop"><div><p class="lbl">${esc(label)}</p><h2>${rich(title)}</h2></div>${btn('#site', `Close ${icon('close')}`, 'btn-sm')}</div>`;
+const pageTop = (label, title, pop = '') =>
+  `<div class="ptop"><div><p class="lbl">${esc(label)}${pop ? `<span class="pop">${esc(pop)}</span>` : ''}</p><h2>${rich(title)}</h2></div>${btn('#site', `Close ${icon('close')}`, 'btn-sm')}</div>`;
 
 /** a second close at the bottom, near the thumb and the button that opened it */
 export const pageDock = () =>
@@ -460,7 +560,7 @@ export const pages = (c) => {
   return `
 <section class="page" data-lenis-prevent id="projects" aria-label="All projects">
   <div class="wrap">
-    ${pageTop('Projects', 'Our <em>work.</em>')}
+    ${pageTop('Projects', 'Our <em>work.</em>', 'Every one of these started with a hello.')}
     <div class="tabs glass" role="tablist" id="tabs">${map(cats, (x, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-c="${esc(x)}">${esc(x)}</button>`)}<span class="tab-ink" id="tabInk" aria-hidden="true"></span></div>
     <div class="think" id="think">${map(cats, (x, i) => {
       const [h, t] = (c.thinking || {})[x] || ['', ''];
@@ -475,7 +575,7 @@ export const pages = (c) => {
 </section>
 <section class="page" data-lenis-prevent id="kajal" aria-label="${esc(L.name)}">
   <div class="wrap">
-    ${pageTop('Founder', `${L.name.split(' ')[0]} <em>${L.name.split(' ').slice(1).join(' ')}.</em>`)}
+    ${pageTop('Founder', `${L.name.split(' ')[0]} <em>${L.name.split(' ').slice(1).join(' ')}.</em>`, 'Still sketches the first idea herself.')}
     <div class="kgrid">
       <figure class="mem-cut lead-cut">${markBg(3)}<img src="${esc(L.photo)}" alt="${esc(L.name)}" loading="lazy"></figure>
       <div>
@@ -489,7 +589,7 @@ export const pages = (c) => {
 </section>
 <section class="page" data-lenis-prevent id="enquire" aria-label="Start a project">
   <div class="wrap">
-    ${pageTop('Start a project', 'Tell us about your <em>space.</em>')}
+    ${pageTop('Start a project', 'Tell us about your <em>space.</em>', 'Best decision you’ll make today.')}
     <p class="body">Every great collaboration starts with a conversation. Or write to ${esc(k.email)}, or call ${esc(k.phoneDisplay)}, ${esc(k.hours)}.</p>
     <form class="form" id="form">
       <label>Your name<input id="fName" required autocomplete="name"></label>
@@ -520,7 +620,7 @@ export const quick = (c) => {
 <div class="sheet-scrim" id="scrim" hidden></div>
 <div class="sheet glass" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT" hidden>
   <div class="sheet-grab" aria-hidden="true"></div>
-  <div class="sheet-head"><div><h3 id="sheetT">${esc(q.title)}</h3><p>${esc(q.text)}</p><p class="sheet-time" id="sheetTime"></p></div><button class="btn btn-icon" type="button" data-close aria-label="Close">${icon('close')}</button></div>
+  <div class="sheet-head"><div><p class="sheet-hi" id="sheetHi">Hello!</p><h3 id="sheetT">${esc(q.title)}</h3><div class="sheet-live"><span class="faces">${map([c.team.lead, ...c.team.members.slice(0, 3)], (m) => `<img src="${esc(m.photo)}" alt="" width="28" height="28" loading="lazy">`)}</span><span class="live-t"><b id="sheetClock">--:--</b><span id="sheetTime">${esc(q.text)}</span></span></div></div><button class="btn btn-icon" type="button" data-close aria-label="Close">${icon('close')}</button></div>
   <div class="qa">
     <a class="qa-i" href="tel:${esc(k.phone)}">${icon('phone')}<b>Call</b></a>
     <a class="qa-i" href="https://wa.me/${esc(k.whatsapp)}" target="_blank" rel="noopener">${icon('whatsapp')}<b>WhatsApp</b></a>

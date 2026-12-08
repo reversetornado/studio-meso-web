@@ -102,6 +102,40 @@ export async function initGlobe() {
   });
   const pinMeshes = pins.flatMap((g) => g.children);
 
+  // flight lines: from the Delhi studio out to every project city, drawn on a
+  // loop with a block travelling along each, so the globe tells the story
+  const home = places.findIndex((p) => p.id === 'delhi');
+  const ARC_N = 64;
+  const arcs =
+    home < 0 || reducedMotion
+      ? []
+      : places
+          .map((p, i) => {
+            if (i === home) return null;
+            const a = toVec(places[home].lat, places[home].lon, R),
+              b = toVec(p.lat, p.lon, R);
+            const lift = 1 + 0.12 + a.distanceTo(b) * 0.28;
+            const mid = a.clone().add(b).normalize().multiplyScalar(lift);
+            const curve = new THREE.QuadraticBezierCurve3(
+              a.clone().multiplyScalar(1.01),
+              mid,
+              b.clone().multiplyScalar(1.01),
+            );
+            const pts = curve.getPoints(ARC_N);
+            const geo = new THREE.BufferGeometry().setFromPoints(pts);
+            const mat = new THREE.LineBasicMaterial({ color: '#f1582d', transparent: true, opacity: 0.85 });
+            const line = new THREE.Line(geo, mat);
+            geo.setDrawRange(0, 0);
+            spin.add(line);
+            const dot = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.035, 0.035), pinMat);
+            spin.add(dot);
+            return { line, mat, geo, pts, dot, off: i * 0.37 };
+          })
+          .filter(Boolean);
+  let arcT = 0;
+  // pins breathe: the top block of each column bobs gently
+  const tops = pins.map((g) => g.children[g.children.length - 1]);
+
   const theme = (light) => {
     coreMat.color.set(light ? '#efe5db' : '#231d22');
     landMat.color.set(light ? '#b9a594' : '#8a7670');
@@ -219,6 +253,21 @@ export async function initGlobe() {
     }
     tilt.rotation.x = rx;
     spin.rotation.y = ry;
+
+    arcT += 1 / 60;
+    for (const a of arcs) {
+      const c = ((arcT * 0.35 + a.off) % 1.6) / 1.6; // draw, hold, fade
+      const draw = Math.min(1, c / 0.5);
+      const n = Math.max(2, Math.floor(draw * ARC_N) + 1);
+      a.geo.setDrawRange(0, n);
+      a.mat.opacity = c > 0.8 ? Math.max(0, 0.85 * (1 - (c - 0.8) / 0.2)) : 0.85;
+      a.dot.position.copy(a.pts[Math.min(ARC_N, n - 1)]);
+      a.dot.visible = c < 0.8;
+    }
+    tops.forEach((b, i) => {
+      if (b) b.position.z = b.userData.z0 ?? (b.userData.z0 = b.position.z);
+      if (b) b.position.z = b.userData.z0 - Math.max(0, Math.sin(arcT * 2.2 + i)) * 0.03;
+    });
 
     if (active >= 0) {
       pins[active].getWorldPosition(pv);
