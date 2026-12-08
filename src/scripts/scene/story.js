@@ -84,10 +84,10 @@ export function updateOverlays(T) {
 
   // process stages while the pavilion assembles
   const capO = (cl(bp * 12) * (1 - sm(cl((bp - 0.6) / 0.04)))).toFixed(3);
-  put('#cap', 'opacity', capO);
+  put('#pcol', 'opacity', capO);
   put('#steps', 'opacity', capO);
-  put('#phead', 'opacity', capO);
-  put('#pct', 'opacity', capO);
+  put('#pfill', 'transform', `scaleY(${a.toFixed(4)})`);
+  put('#pct', 'top', `${(a * 100).toFixed(2)}%`);
   put('#btop', 'opacity', (cl(tr * 3) * (1 - cl(bp * 14))).toFixed(3));
   const pc = Math.round(a * 100);
   if (pc !== put.pc) {
@@ -97,13 +97,28 @@ export function updateOverlays(T) {
   const st = Math.min(stages.length - 1, Math.floor(a * stages.length * 1.00001));
   if (st !== stage && bp > 0) {
     stage = st;
-    $('#cst').textContent = `Stage ${st + 1} of ${stages.length}`;
-    swap($('#cbody'), stages[st].title, stages[st].text);
-    $$('#steps li:not(.steps-h)').forEach((s, i) => s.classList.toggle('on', i === st));
+    $('#cst').textContent = `Step ${st + 1} of ${stages.length}`;
+    const d = document.createElement('div');
+    d.className = 'swap';
+    d.innerHTML = `<b class="pk"></b><h3></h3><p></p>`;
+    d.children[0].textContent = stages[st].kicker || '';
+    d.children[1].textContent = stages[st].title;
+    d.children[2].textContent = stages[st].text;
+    $('#cbody').replaceChildren(d);
+    $$('#steps li').forEach((s, i) => {
+      s.classList.toggle('on', i === st);
+      s.classList.toggle('done', i < st);
+    });
     blip(STAGE_NOTES[st % 4], 1.2, 0.05, 'triangle');
   }
 
   put('#close', 'opacity', close.toFixed(3));
+  // the finale zooms in on the last outcome (revenue) while the mark forms
+  const zoom = bp > 0.88;
+  if (zoom !== put.zoom) {
+    put.zoom = zoom;
+    $('#kw').classList.toggle('zoom', zoom);
+  }
   $$('#kw li').forEach((li, i) => {
     const on = bp > CLOSE_AT + 0.02 + i * 0.02;
     if (on !== li.classList.contains('on')) {

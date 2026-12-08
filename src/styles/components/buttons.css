@@ -11,7 +11,7 @@
   height: 48px;
   padding: 0 22px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 999px; /* Apple-style capsule */
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;

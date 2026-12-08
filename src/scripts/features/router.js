@@ -9,10 +9,35 @@ import { blip } from './audio.js';
 
 const PAGES = ['projects', 'enquire', 'kajal'];
 
+/** Slide the highlight under the chosen tab. */
+function moveInk() {
+  const on = document.querySelector('#tabs button[aria-selected="true"]'),
+    ink = $('#tabInk');
+  if (!on || !ink) return;
+  ink.style.width = on.offsetWidth + 'px';
+  ink.style.transform = `translate(${on.offsetLeft}px, ${on.offsetTop}px)`;
+}
+addEventListener('resize', moveInk);
+
+let catT = 0;
 function setCategory(cat) {
   $$('#tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.c === cat));
-  $$('.pc').forEach((x) => x.classList.toggle('hide', cat !== 'All' && x.dataset.c !== cat));
+  moveInk();
+  $$('.think-i').forEach((x) => x.classList.toggle('on', x.dataset.c === cat));
   $('#detail').classList.remove('show');
+  // fade the grid out, swap the cards, then let them rise back in one by one
+  const g = $('#pgrid');
+  g.classList.add('swap-out');
+  clearTimeout(catT);
+  catT = setTimeout(() => {
+    let k = 0;
+    $$('.pc').forEach((x) => {
+      const hide = cat !== 'All' && x.dataset.c !== cat;
+      x.classList.toggle('hide', hide);
+      if (!hide) x.style.setProperty('--k', Math.min(k++, 12));
+    });
+    g.classList.remove('swap-out');
+  }, 260);
 }
 
 function openDetail(id) {
@@ -56,6 +81,7 @@ function openDetail(id) {
 function route() {
   const h = location.hash.slice(1);
   PAGES.forEach((id) => $('#' + id).classList.toggle('show', h === id));
+  if (h === 'projects') requestAnimationFrame(moveInk);
   const open = PAGES.includes(h);
   set('pageOpen', open);
   if (state.lenis) open ? state.lenis.stop() : state.entered && state.lenis.start();

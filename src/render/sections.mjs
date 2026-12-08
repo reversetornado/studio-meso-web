@@ -34,8 +34,10 @@ const btn = (href, label, variant = '', extra = '') =>
   `<a class="btn ${variant}" href="${esc(href)}" ${extra}>${label}</a>`;
 const arrow = `<span class="btn-ar" aria-hidden="true">${icon('arrow')}</span>`;
 /** Section label in the drawing-set style: index number + name. */
+/** Friendly asides that pop up beside a section label, like a quick word from the team. */
+let POPS = {};
 const lbl = (n, text, cls = '') =>
-  `<p class="lbl ${cls}"><span class="lbl-n">${String(n).padStart(2, '0')}</span>${esc(text)}</p>`;
+  `<p class="lbl ${cls}"><span class="lbl-n">${String(n).padStart(2, '0')}</span>${esc(text)}${POPS[n] ? `<span class="pop">${esc(POPS[n])}</span>` : ''}</p>`;
 
 /* ---------- chrome ---------- */
 export const gate = (c) => `
@@ -74,19 +76,53 @@ export const hero = (c) => `
   </div>
 </section>`;
 
+/** Pixel icons (8 x 8, MESO blocks): # = brand orange, + = ink. */
+const PIX = {
+  eye: ['........', '..####..', '.#....#.', '#..++..#', '#..++..#', '.#....#.', '..####..', '........'],
+  steps: ['......##', '......##', '....####', '....#...', '..####..', '..#.....', '####....', '#.......'],
+  spark: ['...#....', '...#....', '.#.#.#..', '..###...', '#######.', '..###...', '.#.#.#..', '...#....'],
+  heart: ['........', '.##..##.', '########', '########', '.######.', '..####..', '...##...', '........'],
+  bubble: ['########', '#......#', '#.++++.#', '#......#', '#.+++..#', '#......#', '####.###', '...##...'],
+  puzzle: ['..##....', '..##....', '######..', '#....###', '#....###', '######..', '..##....', '..##....'],
+  trophy: ['#.####.#', '#.####.#', '.######.', '..####..', '...##...', '...##...', '..####..', '.######.'],
+  up: ['....#...', '...###..', '..#####.', '....#...', '.+..#...', '.+..#.+.', '.+.+#.+.', '.+.+#.+.'],
+};
+export const pix = (name, cls = 'pix') => {
+  const g = PIX[name];
+  if (!g) return '';
+  let r = '';
+  g.forEach((row, y) =>
+    [...row].forEach((ch, x) => {
+      if (ch !== '.')
+        r += `<rect x="${x}" y="${y}" width="1" height="1" class="${ch === '+' ? 'k' : 'o'}" style="--n:${x + y}"/>`;
+    }),
+  );
+  return `<svg class="${cls}" viewBox="0 0 8 8" aria-hidden="true">${r}</svg>`;
+};
+
 export const build = (c) => {
-  const p = c.process;
+  const p = c.process,
+    n = p.stages.length,
+    s0 = p.stages[0];
   return `
 <section id="build" class="build" aria-label="How we work">
   <div class="stick">
     <div class="build-top" id="btop">Scroll to assemble</div>
-    <header class="phead" id="phead"><p class="lbl">${esc(p.label)}</p><h2>${rich(p.title)}</h2><p>${esc(p.text)}</p></header>
-    <div class="cap glass" id="cap"><small id="cst">Stage 1 of ${p.stages.length}</small><div id="cbody"><h3>${esc(p.stages[0].title)}</h3><p>${esc(p.stages[0].text)}</p></div></div>
-    <ol class="steps glass" id="steps"><li class="steps-h" aria-hidden="true">${esc(p.stepsLabel)}</li>${map(p.stages, (s, i) => `<li><span>0${i + 1}</span>${esc(s.title)}<i></i></li>`)}</ol>
-    <div class="pct" id="pct" aria-hidden="true">0<sup>%</sup></div>
+    <div class="pcol glass" id="pcol">
+      <p class="lbl">${esc(p.label)}</p>
+      <h2>${rich(p.title)}</h2>
+      <p class="pintro">${esc(p.text)}</p>
+      <div class="pstage" id="cap"><small id="cst">Step 1 of ${n}</small><div id="cbody"><div class="swap"><b class="pk">${esc(s0.kicker)}</b><h3>${esc(s0.title)}</h3><p>${esc(s0.text)}</p></div></div></div>
+    </div>
+    <div class="pbar" id="steps" aria-hidden="true">
+      <p class="pbar-h">${esc(p.stepsLabel)}</p>
+      <div class="pbar-rail"><span class="pbar-fill" id="pfill"></span><span class="pbar-num" id="pct">0<sup>%</sup></span>
+        <ol>${map(p.stages, (st, i) => `<li style="--y:${((i + 0.5) / n).toFixed(4)}"><i></i><b>${esc(st.title)}</b></li>`)}</ol>
+      </div>
+    </div>
     <div class="close" id="close">
-      <div class="close-l glass"><p class="lbl">${esc(p.closing.label)}</p><h3>${rich(p.closing.title)}</h3><p>${esc(p.closing.text)}</p></div>
-      <ul class="kw" id="kw">${map(p.outcomes, (o) => `<li><b>${esc(o.title)}</b><span>${esc(o.text)}</span></li>`)}</ul>
+      <div class="close-l glass"><p class="lbl">${esc(p.closing.label)}</p><p class="promise">${rich(p.closing.promise)}</p><h3>${rich(p.closing.title)}</h3><p>${esc(p.closing.text)}</p></div>
+      <ul class="kw" id="kw">${map(p.outcomes, (o) => `<li>${pix(o.icon, 'pix kw-ic')}<div><b>${esc(o.title)}</b><span>${esc(o.text)}</span></div></li>`)}</ul>
     </div>
   </div>
   <ol class="sr">${map(p.stages, (s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`)}</ol>
@@ -100,12 +136,12 @@ export const studio = (c) => `
     ${lbl(1, c.studio.label)}
     <div class="stats">${map(c.stats, (x) => `<div><b>${esc(x.value)}</b><span>${esc(x.label)}</span></div>`)}</div>
     <p class="mani" id="mani">${esc(c.studio.manifesto)}</p>
-    <div class="pillars">${map(c.studio.pillars, (p, i) => `<div data-rv style="--d:${i * 0.12}s"><h3>${rich(p.title)}</h3><p>${esc(p.text)}</p></div>`)}</div>
+    <div class="pillars">${map(c.studio.pillars, (p, i) => `<div class="pill" data-rv style="--d:${i * 0.18}s;--i:${i}"><span class="pill-n">0${i + 1}</span>${pix(p.icon, 'pix pill-ic')}<h3>${rich(p.title)}</h3><p>${esc(p.text)}</p><i class="pill-stair" aria-hidden="true"></i></div>`)}</div>
   </div>
 </section>`;
 
 const member = (m, i) => `
-<figure class="mem" data-rv style="--d:${((i % 4) * 0.12).toFixed(2)}s;--bob:-${(i * 1.3).toFixed(1)}s;--px:${[0.06, -0.04, 0.09, -0.02][i % 4]};--bx:${['8%', '70%', '14%', '62%'][i % 4]};--by:${['10%', '22%', '30%', '6%'][(i + 1) % 4]}">
+<figure class="mem" data-rv style="--d:${((i % 4) * 0.12).toFixed(2)}s;--bob:-${(i * 1.3).toFixed(1)}s;--px:${[0.12, -0.08, 0.16, -0.05][i % 4]};--bx:${['8%', '70%', '14%', '62%'][i % 4]};--by:${['10%', '22%', '30%', '6%'][(i + 1) % 4]}">
   <div class="mem-cut">${markBg(i + 1)}<img src="${esc(m.photo)}" alt="${esc(m.name)}, ${esc(m.role)}" loading="lazy" width="400" height="460"></div>
   <figcaption>
     <span class="mem-focus">${esc(m.focus)}</span>
@@ -207,7 +243,14 @@ export const recognition = (c) => {
   <div class="wrap panel glass" data-rv>
     <div class="sec-head"><div>${lbl(6, r.label)}<h2>${rich(r.title)}</h2></div><p>${esc(r.text)}</p></div>
     <div class="landmarks">${map(r.landmarks, (l) => `<article data-rv><span class="mono">${esc(l.year)}</span><h3>${esc(l.title)}</h3><p>${esc(l.text)}</p></article>`)}</div>
-    <ol class="awards">${map(r.items, (a, i) => `<li data-rv style="--d:${(i % 4) * 0.08}s"><span class="mono">${esc(a.year)}</span><b class="aw-${a.award.toLowerCase().startsWith('gold') ? 'g' : 'b'}">${esc(a.award)}</b><span>${esc(a.event)}</span><i>${esc(a.client)}</i></li>`)}</ol>
+    <div class="aw-tally" data-rv>${(() => {
+      const g = r.items.filter((a) => a.award.toLowerCase().startsWith('gold')).length;
+      return `<div><b>${g}×</b><span>Gold</span></div><div><b>${r.items.length - g}×</b><span>Bronze</span></div><div><b>${r.landmarks.length}</b><span>National pitches won</span></div>`;
+    })()}</div>
+    <ol class="awards">${map(r.items, (a, i) => {
+      const t = a.award.toLowerCase().startsWith('gold') ? 'g' : 'b';
+      return `<li class="aw aw-${t}" data-rv style="--d:${(i % 4) * 0.08}s">${pix('trophy', 'pix aw-ic')}<span class="mono">${esc(a.year)}</span><b>${esc(a.award)}</b><span class="aw-ev">${esc(a.event)}</span><i>${esc(a.client)}</i></li>`;
+    })}</ol>
   </div>
 </section>`;
 };
@@ -232,8 +275,8 @@ export const services = (c) => {
       s.items,
       (it, i) => `
       <div class="row${i === 0 ? ' open' : ''}" data-rv role="button" tabindex="0" aria-expanded="${i === 0}" style="--d:${(i % 3) * 0.12}s">
-        <h3>${esc(it.title)}</h3><p>${esc(it.text)}</p><span class="row-ar" aria-hidden="true">${icon('arrow')}</span>
-        <div class="more"><div><img src="${esc(it.image)}" alt="${esc(it.title)} by Studio MESO" decoding="async"><div><p>${esc(s.common)}</p><div class="btn-row">${btn('#projects', `See related projects ${arrow}`, 'btn-sm', `data-cat="${esc(it.category)}"`)}${it.seo ? btn(`services/${esc(it.seo.slug)}/`, `About ${esc(it.short.toLowerCase())} design`, 'btn-sm') : ''}</div></div></div></div>
+        <h3><span class="row-th" aria-hidden="true"><img src="${esc(it.image)}" alt="" decoding="async"></span>${esc(it.title)}</h3><p>${esc(it.text)}</p><span class="row-ar" aria-hidden="true">${icon('arrow')}</span>
+        <div class="more"><div><img src="${esc(it.image)}" alt="${esc(it.title)} by Studio MESO" decoding="async"><div class="more-t"><p class="lbl">What you get</p><p class="more-promise">${esc(it.promise)}</p><ul class="more-pts">${map(it.points, (pt) => `<li>${rich(pt)}</li>`)}</ul><p class="more-common">${esc(s.common)}</p><div class="btn-row">${btn('#projects', `See related projects ${arrow}`, 'btn-sm', `data-cat="${esc(it.category)}"`)}${it.seo ? btn(`services/${esc(it.seo.slug)}/`, `About ${esc(it.short.toLowerCase())} design`, 'btn-sm') : ''}</div></div></div></div>
       </div>`,
     )}
     </div>
@@ -267,22 +310,30 @@ export const insights = (c) => {
   const [lead, ...rest] = k.items;
   const meta = (it) =>
     `<span class="ins-meta"><span class="mono">${esc(it.kicker)}</span><span>${it.readMin} min read</span></span>`;
+  // the gist, for people who won't read: a big number, then problem -> design -> impact
+  const gist = (it) =>
+    it.gist
+      ? `<span class="gist"><span class="gist-v"><b>${esc(it.gist.v)}</b><small>${esc(it.gist.l)}</small></span><span class="gist-ch">${map(it.gist.chain, (x, i) => `<span style="--i:${i}"><i>${['Today', 'With design', 'The result'][i]}</i>${esc(x)}</span>`)}</span></span>`
+      : '';
   return `
 <section id="insights" class="band insights">
   <div class="wrap">
     <div class="sec-head"><div>${lbl(7, k.label)}<h2>${rich(k.title)}</h2></div><p>${esc(k.text)}</p></div>
     <a class="ins-lead glass" href="insights/${esc(lead.slug)}/" data-rv>
       <span class="ins-img"><img src="${esc(lead.image)}" alt="" loading="lazy"></span>
-      <span class="ins-body">${meta(lead)}<h3>${esc(lead.title)}</h3><p>${esc(lead.summary)}</p><span class="ins-go">Read the study ${arrow}</span></span>
+      <span class="ins-body">${meta(lead)}<h3>${esc(lead.title)}</h3>${gist(lead)}<p>${esc(lead.summary)}</p><span class="ins-go">Read the study ${arrow}</span></span>
     </a>
-    <div class="ins-row" data-rv>${map(
+    <div class="ins-shelf">
+    <div class="ins-row" id="insRow" data-rv>${map(
       rest,
       (it) => `
       <a class="ins-card" href="insights/${esc(it.slug)}/">
         <span class="ins-img"><img src="${esc(it.image)}" alt="" loading="lazy"></span>
-        ${meta(it)}<h3>${esc(it.title)}</h3><p>${esc(it.summary)}</p>
+        ${meta(it)}<h3>${esc(it.title)}</h3>${gist(it)}
       </a>`,
     )}
+    </div>
+    <div class="ins-nav"><button class="btn btn-icon" type="button" data-ins="-1" aria-label="Previous studies">${icon('arrow')}</button><button class="btn btn-icon" type="button" data-ins="1" aria-label="Next studies">${icon('arrow')}</button></div>
     </div>
     <p class="ins-all"><a href="insights/">All studies ${arrow}</a></p>
   </div>
@@ -320,12 +371,53 @@ export const play = (c) => {
 </section>`;
 };
 
+/* Meso Jr., the studio's block buddy: built from MESO pixels, waves goodbye. */
+const MASCOT = [
+  '............',
+  '...######...',
+  '..########..',
+  '..#ee##ee#..',
+  '..########..',
+  '..#k####k#..',
+  '..##kkkk##..',
+  '...######...',
+  '.L########..',
+  '.L########..',
+  '...##..##...',
+  '...##..##...',
+];
+const mascot = () => {
+  let body = '',
+    eyes = '';
+  MASCOT.forEach((row, y) =>
+    [...row].forEach((ch, x) => {
+      if (ch === '.') return;
+      const r = `<rect x="${x}" y="${y}" width="1.02" height="1.02"`;
+      if (ch === 'e') eyes += `${r} class="k"/>`;
+      else body += `${r} class="${ch === 'k' ? 'k' : 'o'}"/>`;
+    }),
+  );
+  const arm = [
+    [10, 8],
+    [11, 7],
+    [11, 6],
+  ]
+    .map(([x, y]) => `<rect x="${x}" y="${y}" width="1.02" height="1.02" class="o"/>`)
+    .join('');
+  return `<svg class="mascot" viewBox="0 0 12 12" aria-hidden="true"><g class="m-body">${body}<g class="m-eyes">${eyes}</g><g class="m-arm">${arm}</g></g></svg>`;
+};
+
 export const contact = (c) => {
   const k = c.contact,
     a = k.address;
   return `
 <section id="contact" class="band contact">
   <div class="wrap panel glass" data-rv>
+    <div class="rise" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => `<i style="--x:${(i * 61) % 100}%;--t:${7 + (i % 5) * 1.6}s;--dl:-${(i * 1.3).toFixed(1)}s;--s:${6 + (i % 4) * 3}px"></i>`).join('')}</div>
+    <div class="bye">
+      ${mascot()}
+      <div class="bye-bubble"><b id="byeHi">Hello!</b><p>${esc(c.cta.bye)}</p></div>
+    </div>
     ${lbl(10, c.cta.label, 'lbl-c')}
     <h2 data-rv>${rich(c.cta.title)}</h2>
     <p class="sub" data-rv>${esc(c.cta.text)}</p>
@@ -346,14 +438,20 @@ export const contact = (c) => {
 </section>`;
 };
 
-export const main = (c) =>
+export const main = (c) => (
+  (POPS = c.pops || {}),
   [hero, build, studio, team, work, map3d, services, recognition, insights, clients, play, contact]
     .map((f) => f(c))
-    .join('\n');
+    .join('\n')
+);
 
 /* ---------- overlay pages (hash routes) ---------- */
 const pageTop = (label, title) =>
   `<div class="ptop"><div><p class="lbl">${esc(label)}</p><h2>${rich(title)}</h2></div>${btn('#site', `Close ${icon('close')}`, 'btn-sm')}</div>`;
+
+/** a second close at the bottom, near the thumb and the button that opened it */
+export const pageDock = () =>
+  `<a class="page-dock glass" href="#site" aria-label="Close and return to the site">${icon('close')}<span>Close</span></a>`;
 
 export const pages = (c) => {
   const L = c.team.lead,
@@ -363,9 +461,16 @@ export const pages = (c) => {
 <section class="page" data-lenis-prevent id="projects" aria-label="All projects">
   <div class="wrap">
     ${pageTop('Projects', 'Our <em>work.</em>')}
-    <div class="tabs glass" role="tablist" id="tabs">${map(cats, (x, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-c="${esc(x)}">${esc(x)}</button>`)}</div>
+    <div class="tabs glass" role="tablist" id="tabs">${map(cats, (x, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-c="${esc(x)}">${esc(x)}</button>`)}<span class="tab-ink" id="tabInk" aria-hidden="true"></span></div>
+    <div class="think" id="think">${map(cats, (x, i) => {
+      const [h, t] = (c.thinking || {})[x] || ['', ''];
+      return h
+        ? `<div class="think-i${i === 0 ? ' on' : ''}" data-c="${esc(x)}"><p class="lbl">How we think</p><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`
+        : '';
+    })}</div>
     <div class="detail" id="detail"><div class="d-media"><img id="dImg" alt=""><div class="d-thumbs" id="dThumbs"></div></div><div><p class="lbl" id="dType"></p><h3 id="dName"></h3><p class="d-where mono" id="dWhere"></p><p id="dText" data-default="${esc(c.work.detailText)}">${esc(c.work.detailText)}</p>${btn('#enquire', 'Enquire about a similar project', 'btn-primary')}</div></div>
     <div class="pgrid" id="pgrid">${map(c.projects, (p) => `<button type="button" class="pc" data-k="${esc(p.id)}" data-c="${esc(p.category)}"><img src="${esc(p.image)}" alt="${esc(p.name)}, ${esc(p.type)}" loading="lazy"><span><b>${esc(p.name)}</b><i>${esc(p.type)}</i></span></button>`)}</div>
+    <div class="reach glass"><div><h3>Seen something you like?</h3><p>Tell us about your space. A real person from the studio replies, usually within the hour.</p></div><div class="btn-row">${btn('#enquire', `Start a project ${arrow}`, 'btn-primary')}${btn(`https://wa.me/${esc(c.contact.whatsapp)}`, 'WhatsApp us', '', 'target="_blank" rel="noopener"')}</div></div>
   </div>
 </section>
 <section class="page" data-lenis-prevent id="kajal" aria-label="${esc(L.name)}">
@@ -408,6 +513,7 @@ export const quick = (c) => {
 <button class="fab" id="fab" type="button" aria-haspopup="dialog" aria-controls="sheet" aria-label="${esc(q.fabLabel)}">
   <span class="fab-ring" aria-hidden="true"></span>
   <canvas class="fab-mark" data-mark-loop aria-hidden="true"></canvas>
+  <span class="fab-x" aria-hidden="true">${icon('close')}</span>
   <span class="fab-hint" aria-hidden="true">${esc(q.hint)}</span>
 </button>
 <div class="fab-time" id="fabTime" aria-hidden="true"><i></i><span></span><b></b></div>

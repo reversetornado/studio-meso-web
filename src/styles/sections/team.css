@@ -59,6 +59,25 @@
 .mem-bg rect.o {
   fill: var(--or);
   opacity: 0.95;
+  stroke: var(--or);
+  stroke-width: 0.12;
+  stroke-opacity: 0.5;
+  paint-order: stroke;
+}
+.in .mem-bg rect.o,
+.page.show .mem-bg rect.o {
+  animation: oBlink 2.4s steps(1) calc(var(--d, 0s) + 1.4s) infinite;
+}
+@keyframes oBlink {
+  0%,
+  100% {
+    opacity: 0.95;
+    stroke-width: 0.12;
+  }
+  50% {
+    opacity: 0.25;
+    stroke-width: 0.35;
+  }
 }
 .in .mem-bg rect,
 .page.show .mem-bg rect {
@@ -73,8 +92,10 @@
   object-fit: contain;
   -webkit-mask-image: linear-gradient(#000 72%, transparent 99%);
   mask-image: linear-gradient(#000 72%, transparent 99%);
-  filter: drop-shadow(0 24px 24px var(--sh));
-  animation: bob 7s ease-in-out infinite;
+  /* a fine orange outline traced around the cut-out, then a soft shadow */
+  filter: drop-shadow(1px 0 0 var(--ol)) drop-shadow(-1px 0 0 var(--ol)) drop-shadow(0 -1px 0 var(--ol))
+    drop-shadow(0 24px 24px var(--sh));
+  animation: bob 6s ease-in-out infinite;
   animation-delay: var(--bob, 0s);
 }
 @keyframes bob {
@@ -83,7 +104,7 @@
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-9px);
+    transform: translateY(-18px);
   }
 }
 .in .mem-cut::before,
@@ -221,4 +242,61 @@
   .lead {
     grid-template-columns: 1fr;
   }
+}
+
+/* outline colour for the cut-outs, and pixels that drift out from each person */
+.mem-cut {
+  --ol: color-mix(in srgb, var(--or) 55%, transparent);
+}
+.mem-cut::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 42%;
+  width: 5px;
+  height: 5px;
+  background: var(--or);
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    -90px -60px 0 -1px var(--or),
+    80px -90px 0 0 var(--or),
+    110px 10px 0 -1px var(--or),
+    -120px 40px 0 0 var(--or),
+    -40px -130px 0 -1px var(--or),
+    60px 70px 0 -1px var(--or);
+  animation: radiate 4.8s ease-out infinite;
+  animation-delay: var(--bob, 0s);
+}
+@keyframes radiate {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  25% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+.lite .mem-cut::after {
+  display: none;
+}
+/* roles stand out: a small tinted chip */
+.mem-role {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--or);
+  background: color-mix(in srgb, var(--or) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--or) 30%, transparent);
+}
+.lite .mem-cut img {
+  filter: drop-shadow(0 24px 24px var(--sh));
 }

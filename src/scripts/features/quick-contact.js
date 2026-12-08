@@ -127,6 +127,17 @@ function studioClock() {
     pill.classList.toggle('open', open);
     pill.querySelector('span').textContent = `${time} IST`;
     pill.querySelector('b').textContent = open ? 'Studio open' : 'Studio closed';
+    // the mascot's greeting at the end of the page follows India time too
+    const hi = $('#byeHi');
+    if (hi)
+      hi.textContent =
+        h < 5 || h >= 22
+          ? 'Up late? So are our ideas.'
+          : h < 12
+            ? 'Good morning!'
+            : h < 17
+              ? 'Good afternoon!'
+              : 'Good evening!';
     if (line)
       line.textContent = open
         ? `It's ${time} in Delhi. We're in the studio and usually reply within the hour.`
@@ -138,7 +149,8 @@ function studioClock() {
 
 export function initQuickContact() {
   studioClock();
-  $('#fab').addEventListener('click', open);
+  // the same button opens and closes, so closing happens where you tapped
+  $('#fab').addEventListener('click', () => (document.body.classList.contains('sheet-open') ? close() : open()));
   $('#scrim').addEventListener('click', close);
   $('#sheet').addEventListener('click', (e) => {
     if (e.target.closest('[data-close]')) close();

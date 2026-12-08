@@ -44,7 +44,7 @@ async function build() {
     gate: S.gate(content),
     nav: S.nav(content),
     main: S.main(content),
-    pages: S.pages(content),
+    pages: S.pages(content) + S.pageDock(),
     quick: S.quick(content),
     data: JSON.stringify(S.runtimeData(content)).replace(/</g, '\\u003c'),
     version,

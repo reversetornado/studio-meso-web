@@ -114,46 +114,75 @@
   },
   "process": {
     "label": "How we work",
-    "title": "From first meeting to <em>final install.</em>",
-    "text": "Four stages, one team. Scroll and watch a real Studio MESO pavilion come together, step by step.",
-    "stepsLabel": "The process",
+    "title": "From your first call to <em>the final install.</em>",
+    "text": "Seven simple steps, one team, no hand-offs. Scroll and watch a real Studio MESO pavilion come together while you read how easy it is.",
+    "stepsLabel": "Your journey",
     "stages": [
       {
-        "title": "Meet & agree",
-        "text": "We begin by listening. Your brief, your audience and your constraints become the foundation everything else stands on."
+        "kicker": "We pick up.",
+        "title": "You reach out",
+        "text": "A call, a WhatsApp, a photo of your space or a sketch on a napkin. Tell us what you need and we reply the same day."
       },
       {
+        "kicker": "We listen.",
+        "title": "We meet",
+        "text": "We visit, walk the space with you and listen: your brand, your audience, your budget and your timeline, all on one page."
+      },
+      {
+        "kicker": "We think.",
+        "title": "Problem & solution",
+        "text": "We define the real problem, then weigh the options: what the space must achieve, what it should cost and what it will return."
+      },
+      {
+        "kicker": "We commit.",
+        "title": "Deal & advance",
+        "text": "One clear proposal with a fixed scope. A simple advance, and your project has a team and a date on our calendar."
+      },
+      {
+        "kicker": "We imagine.",
         "title": "Idea & concept",
-        "text": "Narrative first. Structure, circulation and story are sketched and shared as visuals before a single material is chosen."
+        "text": "Moodboards, a story for the space and 3D options you can walk through. Pick, mix and refine with us."
       },
       {
-        "title": "Design & create",
-        "text": "Envelope, light and material resolve into a design that is sustainable, buildable and unmistakably yours."
+        "kicker": "You decide.",
+        "title": "Approval",
+        "text": "You sign off the final design, materials and drawings. Everything is agreed, so there are no surprises after this."
       },
       {
+        "kicker": "We deliver.",
         "title": "Build & install",
-        "text": "We see it through: fabrication, installation and handover, with hands-on support until the lights come on."
+        "text": "Our own team fabricates, installs and hands over on time, and we stay until the lights come on."
       }
     ],
     "closing": {
       "label": "What design gives back",
+      "promise": "We improve. <em>We elevate.</em> We scale you up.",
       "title": "Premium design that <em>pays&nbsp;back.</em>",
-      "text": "We harness the power of design and execution to add value to the setup you already have, from conceptual narrative to turnkey execution."
+      "text": "We use design and execution to add value to what you already have, and to grow your business from the first impression to the final sale."
     },
     "outcomes": [
       {
+        "icon": "eye",
         "title": "Better visibility",
         "text": "Stand out on a crowded show floor or high street."
       },
       {
+        "icon": "steps",
         "title": "More footfall",
         "text": "Spaces people want to step into, and stay in."
       },
       {
+        "icon": "spark",
         "title": "Stronger brand recall",
         "text": "A story visitors remember after they leave."
       },
       {
+        "icon": "heart",
+        "title": "Customers who come back",
+        "text": "Experiences that turn first visits into loyalty."
+      },
+      {
+        "icon": "up",
         "title": "More revenue",
         "text": "Environments built to turn attention into business."
       }
@@ -165,15 +194,18 @@
     "pillars": [
       {
         "title": "A spark of <em>energy</em>",
-        "text": "We don't believe in the dull or the dated. Spaces and visuals that are fun, stimulating, and impossible to ignore."
+        "text": "We don't believe in the dull or the dated. Spaces and visuals that are fun, stimulating, and impossible to ignore.",
+        "icon": "spark"
       },
       {
         "title": "The art of the <em>narrative</em>",
-        "text": "We act as the bridge, using minimalist, intuitive design to tell your story simply, clearly, and beautifully."
+        "text": "We act as the bridge, using minimalist, intuitive design to tell your story simply, clearly, and beautifully.",
+        "icon": "bubble"
       },
       {
         "title": "Solving the <em>puzzle</em>",
-        "text": "We dive into your challenges to uncover solutions that aren't just beautiful, but strategically built to work in the real world."
+        "text": "We dive into your challenges to uncover solutions that aren't just beautiful, but strategically built to work in the real world.",
+        "icon": "puzzle"
       }
     ]
   },
@@ -741,7 +773,13 @@
               "a": "It depends on the area, height, materials, finishes and whether parts are reused. After a short call about your brief we share a proposal with clear options."
             }
           ]
-        }
+        },
+        "promise": "Win the aisle in three seconds.",
+        "points": [
+          "<em>Award-winning</em> stands at IHGF, Ambiente and IFJAS",
+          "<em>Concept to install</em> with one team",
+          "Built for <em>footfall</em>, meetings and orders"
+        ]
       },
       {
         "title": "Museums & experiential spaces",
@@ -774,7 +812,13 @@
               "a": "Yes. We build the narrative with your subject experts and turn their content into a journey visitors can follow."
             }
           ]
-        }
+        },
+        "promise": "Make heritage feel alive.",
+        "points": [
+          "<em>Story-led</em> galleries and visitor centres",
+          "<em>Interactive</em>, hands-on exhibits",
+          "Designed for <em>every age</em> and every visitor"
+        ]
       },
       {
         "title": "Stores & restaurants",
@@ -807,7 +851,13 @@
               "a": "Yes. We have delivered projects in Gwalior and other cities, and coordinate site work remotely with local teams."
             }
           ]
-        }
+        },
+        "promise": "Turn walk-ins into buyers.",
+        "points": [
+          "<em>Retail strategy</em> made spatial",
+          "Layouts that lift <em>dwell time</em> and sales",
+          "From <em>kiosks</em> to flagship stores and restaurants"
+        ]
       },
       {
         "title": "Offices",
@@ -840,7 +890,13 @@
               "a": "Yes. You see the space in 3D and agree the materials before anything is built."
             }
           ]
-        }
+        },
+        "promise": "Offices people want to come to.",
+        "points": [
+          "Planned for <em>collaboration</em> and focus",
+          "Your <em>brand</em> built into every wall",
+          "Turnkey <em>fit-outs</em>, delivered on time"
+        ]
       },
       {
         "title": "Residential",
@@ -873,7 +929,13 @@
               "a": "We are based in Preet Vihar, Delhi, and work across Delhi NCR and other cities."
             }
           ]
-        }
+        },
+        "promise": "Homes that feel like you.",
+        "points": [
+          "<em>Personal</em>, liveable interiors",
+          "Custom <em>furniture</em> and detailing",
+          "One team from <em>plan to handover</em>"
+        ]
       },
       {
         "title": "Branding & communication strategy",
@@ -906,7 +968,13 @@
               "a": "Yes. That is our strength: identity, graphics and space designed together."
             }
           ]
-        }
+        },
+        "promise": "Brands people remember.",
+        "points": [
+          "<em>Identity</em>, graphics and wayfinding",
+          "<em>Campaigns</em> and brand activations",
+          "Every touchpoint in <em>one voice</em>"
+        ]
       }
     ]
   },
@@ -993,7 +1061,8 @@
   "cta": {
     "label": "We're ready. Are you?",
     "title": "<em>Transform</em> your vision into reality.",
-    "text": "Great stories aren't told alone. Tell us about your space, your brand or your next exhibition."
+    "text": "Great stories aren't told alone. Tell us about your space, your brand or your next exhibition.",
+    "bye": "Thanks for walking all the way through our studio. Whatever you’re dreaming up, a stall, a store or a home, we’d love to hear about it over a cup of chai."
   },
   "enquiry": {
     "types": [
@@ -1268,7 +1337,16 @@
             "p": "For developers, a brochure is not enough. We design experience centres with a 1:1 mock-up of an accessible flat, a material and smart-home station families can touch, a data wall of research and testimonials, a community hub mock-up, and VR walkthroughs. Buyers feel the design instead of imagining it, which turns interest into conviction."
           }
         ],
-        "source": "Studio MESO Knowledge Series, June 2025."
+        "source": "Studio MESO Knowledge Series, June 2025.",
+        "gist": {
+          "v": "20%",
+          "l": "of India will be over 60 by 2050",
+          "chain": [
+            "Outdated, isolating care",
+            "Homes designed for dignity and belonging",
+            "More families served, premium value"
+          ]
+        }
       },
       {
         "slug": "designing-fertility-clinics",
@@ -1303,7 +1381,16 @@
             ]
           }
         ],
-        "source": "Studio MESO Knowledge Series, March 2026."
+        "source": "Studio MESO Knowledge Series, March 2026.",
+        "gist": {
+          "v": "1 in 6",
+          "l": "adults face infertility worldwide",
+          "chain": [
+            "Cold, clinical waiting rooms",
+            "Calm spaces that feel like a sanctuary",
+            "More trust, more patients choose you"
+          ]
+        }
       },
       {
         "slug": "future-of-bank-branches",
@@ -1341,7 +1428,16 @@
             "p": "The bank café connects two territories that seem opposite: the structured, secure world of banking and the relaxed world of the neighbourhood café. It turns branches into destinations where people linger, learn and ask, it eases anxiety for younger and first-time customers, and modular self-service zones let staff serve more people, faster."
           }
         ],
-        "source": "Studio MESO Knowledge Series, July 2025."
+        "source": "Studio MESO Knowledge Series, July 2025.",
+        "gist": {
+          "v": "80–95%",
+          "l": "of retail banking revenue still comes from branches",
+          "chain": [
+            "Footfall down 30–40%",
+            "Branches redesigned as advice spaces",
+            "Better visits, more business per branch"
+          ]
+        }
       },
       {
         "slug": "jewellery-retail-beyond-the-counter",
@@ -1370,7 +1466,16 @@
             "p": "At Ambiente in Frankfurt we built a booth for Akanksha International where you could not see a single product from outside, and that was the point: curiosity brought people in. Across Frankfurt and Delhi, consistent forms, materials and lighting gave the brand one visual language across borders."
           }
         ],
-        "source": "Studio MESO, May 2026."
+        "source": "Studio MESO, May 2026.",
+        "gist": {
+          "v": "First",
+          "l": "impression forms before a stone is touched",
+          "chain": [
+            "Counters that all look the same",
+            "A space that tells your brand story",
+            "Longer visits, bigger tickets"
+          ]
+        }
       },
       {
         "slug": "what-we-unlearned",
@@ -1399,7 +1504,16 @@
             "p": "We used to fill every zone with ideas. Now we create spaces where something can be left unsaid. Still learning. Still unlearning."
           }
         ],
-        "source": "Studio MESO, August 2025."
+        "source": "Studio MESO, August 2025.",
+        "gist": {
+          "v": "4",
+          "l": "habits we let go of",
+          "chain": [
+            "Signatures, novelty, layers, noise",
+            "Clarity, sensitivity, silence",
+            "Spaces that serve people first"
+          ]
+        }
       },
       {
         "slug": "design-for-social-change",
@@ -1425,8 +1539,53 @@
             ]
           }
         ],
-        "source": "Studio MESO, April 2026."
+        "source": "Studio MESO, April 2026.",
+        "gist": {
+          "v": "1",
+          "l": "vision, made visible to millions",
+          "chain": [
+            "Complex data nobody reads",
+            "Branding, planning and storytelling",
+            "Real-world change people join"
+          ]
+        }
       }
+    ]
+  },
+  "pops": {
+    "1": "14 years in, still excited every Monday.",
+    "2": "Real people. Say hi, we reply.",
+    "3": "Yes, we built every one of these.",
+    "4": "From Delhi to Frankfurt, and back.",
+    "5": "Whatever your space, we’ve got you covered.",
+    "6": "Shiny things we’re quietly proud of.",
+    "7": "Short reads. Big ideas.",
+    "8": "You’d be in very good company."
+  },
+  "thinking": {
+    "All": [
+      "How we think",
+      "Every space is a conversation between a brand and a person. We design that conversation: what people see first, where they slow down, what they remember and what makes them come back."
+    ],
+    "Exhibitions": [
+      "Exhibitions are a brand’s loudest three seconds.",
+      "On a show floor, buyers decide in a glance whether to step in. We design for that glance: a clear silhouette from the aisle, one strong story, and a layout that moves visitors from curiosity to conversation to order."
+    ],
+    "Museums": [
+      "Museums are containers of culture.",
+      "A museum keeps a community’s memory and hands it to the next generation. We turn archives into journeys that every age can feel, touch and understand, so heritage stays alive instead of behind glass."
+    ],
+    "Retail & F&B": [
+      "A store is a story you can walk into.",
+      "People buy from places that make them feel something. We plan the path, the light and the pause points so the space sells quietly: longer visits, bigger baskets, and guests who come back with friends."
+    ],
+    "Offices & homes": [
+      "Spaces shape how people live and work.",
+      "A good office makes collaboration easy and focus possible. A good home feels like the people in it. We start with how you actually spend your day, then design every room around it."
+    ],
+    "Branding": [
+      "A brand is a promise, kept everywhere.",
+      "Logos are the start, not the end. We carry one clear idea through identity, graphics, signage and space, so every touchpoint speaks in the same voice and people recognise you before they read your name."
     ]
   }
 }

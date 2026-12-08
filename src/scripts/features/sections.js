@@ -6,7 +6,48 @@
 import { $, $$, cl } from '../core/util.js';
 import { blip } from './audio.js';
 
+/** Studies shelf: arrow buttons and drag-to-scroll (the page wheel keeps scrolling the page). */
+function initShelf() {
+  const row = document.getElementById('insRow');
+  if (!row) return;
+  document.querySelectorAll('[data-ins]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const card = row.firstElementChild;
+      const step = card ? card.getBoundingClientRect().width + 24 : 320;
+      row.scrollBy({ left: step * +b.dataset.ins, behavior: 'smooth' });
+    }),
+  );
+  let x0 = 0,
+    s0 = 0,
+    moved = false,
+    down = false;
+  row.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    down = true;
+    moved = false;
+    x0 = e.clientX;
+    s0 = row.scrollLeft;
+  });
+  addEventListener('pointermove', (e) => {
+    if (!down) return;
+    const dx = e.clientX - x0;
+    if (Math.abs(dx) > 4) {
+      moved = true;
+      row.classList.add('drag');
+    }
+    row.scrollLeft = s0 - dx;
+  });
+  addEventListener('pointerup', () => {
+    down = false;
+    row.classList.remove('drag');
+  });
+  // a drag should not open the study under the cursor
+  row.addEventListener('click', (e) => moved && e.preventDefault(), true);
+  row.addEventListener('dragstart', (e) => e.preventDefault());
+}
+
 export function initSections() {
+  initShelf();
   // Apple-style reveal: lists and grids hand their reveal down to their items,
   // so cards and rows arrive one after another; loose headings and copy in the
   // content bands fade in too, without needing markup.
@@ -39,6 +80,7 @@ export function initSections() {
     { threshold: 0.15, rootMargin: '0px 0px -8% 0px' },
   );
   $$('[data-rv]').forEach((el) => ro.observe(el));
+  $$('.pop').forEach((el) => ro.observe(el)); // friendly asides pop in on their own
 
   // nav highlight follows the section in view
   const io = new IntersectionObserver(
@@ -98,10 +140,11 @@ export function initSections() {
 const tiles = () => (tiles.c ||= $$('#wall .tile-in'));
 const words = () => (words.c ||= $$('#mani .w'));
 const cuts = () =>
-  (cuts.c ||= $$('.crew .mem').map((m) => [
-    m.querySelector('.mem-cut'),
-    parseFloat(m.style.getPropertyValue('--px')) || 0,
-  ]));
+  (cuts.c ||= [
+    ...$$('.crew .mem').map((m) => [m.querySelector('.mem-cut'), parseFloat(m.style.getPropertyValue('--px')) || 0]),
+    // the founder's portrait floats too, a little faster than the page
+    ...$$('.lead .lead-cut').map((m) => [m, 0.12]),
+  ]);
 
 /** Per-frame updates for scroll-linked effects. */
 /**

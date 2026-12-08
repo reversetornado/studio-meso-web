@@ -18,7 +18,9 @@ export function updateCamera(camera, { t, A, a, Lt, close, bp, e }, mouse) {
   const el = lerp(0.7, 0.46, a),
     r = R - Lt * 5;
   orbitTgt.y = 2.4 - Lt * 1.2 - close * (isMobile ? 3.5 : 2.6);
-  const shift = close * (isMobile ? 0 : 8); // slide the model aside for the closing copy
+  // slide the model aside: right of the journey column while it builds,
+  // left of the outcomes at the close
+  const shift = isMobile ? 0 : -2.5 * (1 - close) + 8 * close;
   orbitTgt.x = Math.cos(az) * shift;
   orbitTgt.z = -Math.sin(az) * shift;
   orbit.set(

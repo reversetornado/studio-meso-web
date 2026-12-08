@@ -204,3 +204,98 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* a small thumbnail on every row, glowing softly, so each discipline shows its work */
+.row h3 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.row-th {
+  flex: none;
+  width: 64px;
+  height: 46px;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--or) 40%, transparent),
+    0 0 18px -4px color-mix(in srgb, var(--or) 45%, transparent);
+  animation: thGlow 3.6s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+  transition:
+    width 0.5s var(--ease),
+    opacity 0.4s;
+}
+.row-th img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.row.open .row-th {
+  width: 0;
+  opacity: 0;
+  margin-right: -16px;
+}
+@keyframes thGlow {
+  50% {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--or) 70%, transparent),
+      0 0 26px -2px color-mix(in srgb, var(--or) 55%, transparent);
+  }
+}
+.row .more > div > img {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--or) 35%, transparent),
+    0 0 40px -10px color-mix(in srgb, var(--or) 45%, transparent),
+    0 24px 50px -26px var(--sh);
+}
+/* the detail: label, promise, keyword points, then the small print */
+.more-t .lbl {
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.more-promise {
+  margin: 0 0 14px !important;
+  font-size: clamp(22px, 2.2vw, 30px) !important;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink) !important;
+}
+.more-pts {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.more-pts li {
+  position: relative;
+  padding-left: 20px;
+  font-size: 15px;
+  color: var(--ink2);
+}
+.more-pts li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 8px;
+  height: 8px;
+  background: var(--or);
+}
+.more-pts em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--or);
+}
+.more-common {
+  font-size: 13px !important;
+  color: var(--mute) !important;
+}
+@media (max-width: 700px) {
+  .row-th {
+    width: 48px;
+    height: 36px;
+  }
+}

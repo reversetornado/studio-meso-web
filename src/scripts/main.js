@@ -57,7 +57,7 @@ if (!reducedMotion && window.Lenis) {
       touchMultiplier: 1.2,
       // overlay pages, the contact sheet and side-scrolling rows scroll on their
       // own: Lenis must let wheel and touch through to them (also while stopped)
-      prevent: (el) => el.matches('.page, .sheet, .chat-log, .ins-row, .d-thumbs, [data-lenis-prevent]'),
+      prevent: (el) => el.matches('.page, .sheet, .chat-log, .d-thumbs, [data-lenis-prevent]'),
     }),
   );
   state.lenis.stop();

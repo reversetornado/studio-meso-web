@@ -47,8 +47,8 @@ export function validate(c, root) {
   });
 
   need(
-    c.process?.stages?.length === 4,
-    'process.stages must have exactly 4 entries (the 3D model builds in four stages)',
+    c.process?.stages?.length >= 3 && c.process.stages.length <= 9,
+    'process.stages needs 3 to 9 steps (the pavilion assembles across them)',
   );
   need(c.process?.outcomes?.length >= 1, 'process.outcomes needs at least one entry');
 

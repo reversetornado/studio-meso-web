@@ -84,24 +84,67 @@ h2 {
 }
 /* section label: sheet number + name, like an architect's title block */
 .lbl {
-  font: 500 11px/1 var(--mono);
-  letter-spacing: 0.08em;
+  font: 500 14px/1 var(--mono);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--mute);
-  margin: 0 0 22px;
+  color: var(--ink2);
+  margin: 0 0 24px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 .lbl::before {
   content: '';
-  width: var(--cell);
-  height: var(--cell);
+  width: 10px;
+  height: 10px;
   background: var(--or);
+  animation: blink 2.4s steps(2) infinite;
 }
 .lbl-n {
-  color: var(--ink);
   order: -1;
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--or);
+  background: color-mix(in srgb, var(--or) 12%, transparent);
+}
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+/* the friendly aside: a little speech bubble that pops in */
+.pop {
+  position: relative;
+  margin-left: 8px;
+  padding: 8px 13px;
+  border-radius: 14px 14px 14px 4px;
+  font: 500 13px/1.2 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: #fff;
+  background: var(--or);
+  box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--or) 70%, transparent);
+  rotate: -3deg;
+  scale: 0;
+  transform-origin: 0 100%;
+  transition: scale 0.6s cubic-bezier(0.34, 1.7, 0.5, 1) 0.6s;
+}
+.in .pop,
+[data-rv].in .pop,
+.pop.in {
+  scale: 1;
+}
+@media (max-width: 700px) {
+  .pop {
+    margin-left: 0;
+    font-size: 12px;
+  }
 }
 .lbl-c {
   justify-content: center;

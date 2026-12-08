@@ -44,7 +44,7 @@
   will-change: transform;
 }
 .slide {
-  --h: min(56vh, 680px);
+  --h: min(62vh, 780px);
   position: absolute;
   left: 0;
   top: 0;
@@ -177,8 +177,8 @@
 }
 @media (max-width: 700px) {
   .slide {
-    --h: 50vh;
-    width: min(calc(var(--h) * min(var(--r), 1.4)), 78vw);
+    --h: 54vh;
+    width: min(calc(var(--h) * min(var(--r), 1.4)), 84vw);
   }
   .now {
     min-width: 0;
@@ -286,19 +286,33 @@
   letter-spacing: -0.01em;
   line-height: 0.9;
   color: transparent;
-  -webkit-text-stroke: 1px var(--line);
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--or) 45%, var(--line));
   text-transform: uppercase;
   pointer-events: none;
   z-index: -1;
+  /* a slow, quiet glow breathing out of the outline */
+  animation: dGlow 4.5s ease-in-out infinite;
+}
+@keyframes dGlow {
+  0%,
+  100% {
+    text-shadow: 0 0 0 transparent;
+  }
+  50% {
+    text-shadow:
+      0 0 18px color-mix(in srgb, var(--or) 22%, transparent),
+      0 0 46px color-mix(in srgb, var(--or) 12%, transparent);
+  }
 }
 .dword.in {
-  animation: dw 1.2s var(--ease);
+  animation:
+    dw 1.2s var(--ease),
+    dGlow 4.5s 1.2s ease-in-out infinite;
 }
 @keyframes dw {
   from {
     opacity: 0;
     letter-spacing: 0.05em;
-    filter: blur(8px);
   }
 }
 @media (max-width: 900px) {
@@ -341,7 +355,7 @@
     margin-bottom: 0;
   }
   .slide {
-    --h: min(50vh, 480px);
+    --h: min(56vh, 540px);
   }
   .dword {
     font-size: clamp(48px, 15vh, 120px);
