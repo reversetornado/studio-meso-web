@@ -1,0 +1,68 @@
+# Publishes the site to GitHub Pages.
+#
+# When does the live link update?
+#   1. Automatically when something is merged (pushed) into `main`.
+#   2. Manually: Actions tab -> "Publish site" -> "Run workflow".
+#      Leave "branch" as `main`, or type any branch name to publish
+#      a work-in-progress branch for review.
+# Work on other branches and open pull requests never touch the live site.
+
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch to publish (default main)
+        required: false
+        default: main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One publish at a time; a newer one replaces a queued one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.branch || github.ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check the site exists on this branch
+        run: |
+          if [ ! -f package.json ] || [ ! -f scripts/build.mjs ]; then
+            echo "::error::This branch has no site to build yet (no package.json / scripts/build.mjs). Merge the site into it, or run this workflow with a branch that has it."
+            exit 1
+          fi
+
+      - name: Build
+        run: npm run build
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
