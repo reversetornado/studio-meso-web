@@ -421,3 +421,24 @@
   font-style: normal;
   color: var(--or);
 }
+
+/* phones: a flat arc (see gallery.js), lighter shadows, fewer reveal blocks */
+.lite .ring-stage {
+  perspective: none;
+}
+.lite .ring,
+.lite .slide {
+  transform-style: flat;
+  will-change: auto;
+}
+.lite .slide-ph {
+  box-shadow: 0 24px 40px -28px var(--sh);
+}
+.lite .tiles {
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+}
+.lite .dword,
+.lite .dword.in {
+  animation: none; /* a breathing glow on huge outline text repaints every frame */
+}

@@ -461,3 +461,10 @@
   opacity: 1;
   pointer-events: auto;
 }
+@media (max-width: 760px) {
+  .in-work .to-top,
+  .in-work #fabTime {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}

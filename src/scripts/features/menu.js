@@ -57,7 +57,7 @@ export function initMenu() {
       veil.classList.add('on');
       setTimeout(() => {
         state.lenis?.stop();
-        scrollTo({ top: 0, behavior: 'instant' });
+        scrollTo(0, 0);
         state.lenis?.start();
         state.lenis?.scrollTo(0, { immediate: true });
         requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.remove('on')));

@@ -445,3 +445,19 @@
 .page .kgrid {
   overflow-x: clip;
 }
+
+/* phones: each title sits the same short distance under its photo. The
+   parallax drift and the bobbing were moving photos away from their captions
+   by up to ~70px; they stay on larger screens. */
+@media (max-width: 760px) {
+  .mem-cut {
+    translate: none;
+    will-change: auto;
+  }
+  .mem-cut img {
+    animation: none;
+  }
+  .mem figcaption {
+    margin-top: 10px;
+  }
+}

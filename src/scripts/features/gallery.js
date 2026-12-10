@@ -5,7 +5,7 @@
  * discipline panel, the large outline word and a line per project follow the
  * front photo. Work is skipped on frames where the scroll has not moved.
  */
-import { $, $$, cl, lerp, siteData } from '../core/util.js';
+import { $, $$, cl, lerp, siteData, lite } from '../core/util.js';
 import { blip } from './audio.js';
 
 let slides = [],
@@ -52,14 +52,15 @@ export function initGallery() {
   for (const s of slides) {
     const t = s.querySelector('.tiles');
     if (t)
-      t.innerHTML = Array.from({ length: 40 }, () => `<i style="--t:${(Math.random() * 0.35).toFixed(2)}s"></i>`).join(
-        '',
-      );
+      t.innerHTML = Array.from(
+        { length: lite ? 12 : 40 },
+        () => `<i style="--t:${(Math.random() * 0.35).toFixed(2)}s"></i>`,
+      ).join('');
   }
   // consecutive slides with the same model form one group
   slides.forEach((s, i) => {
     const m = s.dataset.m;
-    const g = groups.at(-1);
+    const g = groups[groups.length - 1];
     if (g && g.model === m) g.b = i;
     else groups.push({ model: m, a: i, b: i });
   });
@@ -114,6 +115,13 @@ export function updateGallery(vh) {
   if (!slides.length) return;
   const wk = $('#work'),
     r = wk.getBoundingClientRect();
+  // phones: the floating Top button and clock pill step aside over the carousel,
+  // whose caption and "Open the library" button sit at the very bottom
+  const inWork = r.top < vh * 0.5 && r.bottom > vh * 0.5;
+  if (inWork !== updateGallery.inWork) {
+    updateGallery.inWork = inWork;
+    document.documentElement.classList.toggle('in-work', inWork);
+  }
   if (r.top >= vh || r.bottom <= 0) return;
   const span = wk.offsetHeight - vh;
   const n = slides.length;
@@ -142,7 +150,11 @@ export function updateGallery(vh) {
     }
     s.style.visibility = '';
     const rot = cl(-d * 34, -58, 58);
-    s.style.transform = `translateX(${(centers[i] - x0).toFixed(1)}px) translateZ(${(-Math.min(ad, 3) * 240).toFixed(1)}px) rotateY(${rot.toFixed(2)}deg)`;
+    // phones: the same arc drawn flat (2D scale), far lighter for the GPU than
+    // a 3D ring of large photos; desktop keeps the full 3D turn
+    s.style.transform = lite
+      ? `translateX(${((centers[i] - x0) * 0.82).toFixed(1)}px) scale(${(1 - Math.min(ad, 3) * 0.16).toFixed(3)})`
+      : `translateX(${(centers[i] - x0).toFixed(1)}px) translateZ(${(-Math.min(ad, 3) * 240).toFixed(1)}px) rotateY(${rot.toFixed(2)}deg)`;
     s.style.zIndex = String(10 - Math.round(ad));
     // side photos dim through an overlay's opacity (cheap), not a CSS filter
     s.style.setProperty('--dim', (Math.min(ad, 3) * 0.13).toFixed(3));

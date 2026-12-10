@@ -357,3 +357,6 @@ main {
 .lite .sky::after {
   display: none; /* full-screen blend layer */
 }
+picture {
+  display: contents; /* phone photo sources: the <img> keeps its own layout */
+}
