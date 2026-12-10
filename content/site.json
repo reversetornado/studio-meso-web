@@ -1154,20 +1154,23 @@
             "image": "img/clients/kurkure.webp"
           },
           {
-            "name": "Haldiram’s"
+            "name": "Haldiram’s",
+            "image": "img/clients/haldirams.webp"
           },
           {
             "name": "Lay’s",
             "image": "img/clients/lays.webp"
           },
           {
-            "name": "Madhulika"
+            "name": "Madhulika",
+            "image": "img/clients/madhulika.webp"
           },
           {
             "name": "Health Freaks"
           },
           {
-            "name": "Ichiban"
+            "name": "Ichiban",
+            "image": "img/clients/ichiban.webp"
           }
         ]
       },
@@ -1179,20 +1182,23 @@
             "image": "img/clients/pnb.webp"
           },
           {
-            "name": "Future Group"
+            "name": "Future Group",
+            "image": "img/clients/future-group.webp"
           },
           {
             "name": "PVR INOX",
-            "image": "img/clients/pvr.webp"
+            "image": "img/clients/pvr-inox.webp"
           },
           {
-            "name": "Fintellect"
+            "name": "Fintellect",
+            "image": "img/clients/fintellect.webp"
           },
           {
             "name": "Co-offiz"
           },
           {
-            "name": "Armonia"
+            "name": "Armonia",
+            "image": "img/clients/armonia.webp"
           }
         ]
       },
@@ -1200,24 +1206,28 @@
         "name": "Lifestyle, fashion & consumer",
         "items": [
           {
-            "name": "Woodland"
+            "name": "Woodland",
+            "image": "img/clients/woodland.webp"
           },
           {
             "name": "Tianu Mumbai",
             "image": "img/clients/tianu.webp"
           },
           {
-            "name": "Paragon"
+            "name": "Paragon",
+            "image": "img/clients/paragon.webp"
           },
           {
             "name": "Beruru",
             "image": "img/clients/beruru.webp"
           },
           {
-            "name": "Samsonite"
+            "name": "Samsonite",
+            "image": "img/clients/samsonite.webp"
           },
           {
-            "name": "American Tourister"
+            "name": "American Tourister",
+            "image": "img/clients/american-tourister.webp"
           }
         ]
       },
@@ -1225,7 +1235,8 @@
         "name": "Industrial & materials",
         "items": [
           {
-            "name": "Havells"
+            "name": "Havells",
+            "image": "img/clients/havells.webp"
           },
           {
             "name": "Orient BlackSwan",
@@ -1235,19 +1246,24 @@
             "name": "Vedas Exports"
           },
           {
-            "name": "Surbhi Textiles"
+            "name": "Surbhi Textiles",
+            "image": "img/clients/surbhi.webp"
           },
           {
-            "name": "Penta Chem"
+            "name": "Penta Chem",
+            "image": "img/clients/penta-chem.webp"
           },
           {
-            "name": "Elofic"
+            "name": "Elofic",
+            "image": "img/clients/elofic.webp"
           },
           {
-            "name": "AAC"
+            "name": "AAC",
+            "image": "img/clients/aac.webp"
           },
           {
-            "name": "Evergreen Industries"
+            "name": "Evergreen Industries",
+            "image": "img/clients/evergreen.webp"
           }
         ]
       },
@@ -1259,16 +1275,19 @@
             "image": "img/clients/abhinav-perfumers.webp"
           },
           {
-            "name": "Imperial Fragrances"
+            "name": "Imperial Fragrances",
+            "image": "img/clients/imperial-fragrances.webp"
           },
           {
             "name": "Parsons Nutritionals"
           },
           {
-            "name": "Akanksha International"
+            "name": "Akanksha International",
+            "image": "img/clients/akanksha.webp"
           },
           {
-            "name": "KAURI"
+            "name": "KAURI",
+            "image": "img/clients/kauri.webp"
           },
           {
             "name": "Earth-n-Heaven"

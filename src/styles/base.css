@@ -159,7 +159,7 @@ h2 {
 .band {
   position: relative;
   overflow-x: clip;
-  padding: clamp(56px, 6vw, 96px) var(--edge);
+  padding: clamp(40px, 4.5vw, 72px) var(--edge);
 }
 .wrap {
   margin: 0 auto;

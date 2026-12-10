@@ -16,7 +16,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(20px, 3vw, 44px);
-  margin-top: clamp(50px, 7vw, 90px);
+  margin-top: clamp(40px, 5vw, 70px);
   padding-bottom: clamp(90px, 10vw, 150px);
 }
 .pill {
