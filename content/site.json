@@ -28,9 +28,9 @@
   },
   "contact": {
     "email": "hey@studiomeso.co.in",
-    "phone": "+919015195108",
-    "phoneDisplay": "+91 90151 95108",
-    "whatsapp": "919015195108",
+    "phone": "+919891503409",
+    "phoneDisplay": "+91 98915 03409",
+    "whatsapp": "919891503409",
     "hours": "9:00 am to 6:00 pm",
     "hoursSchema": "Mo-Sa 09:00-18:00",
     "address": {
@@ -43,8 +43,7 @@
     "uploadEndpoint": "",
     "_uploadEndpointNote": "Leave empty until a backend exists. When set (e.g. https://api.studiomeso.co.in/v1/enquiries), the 'Send photos of your space' sheet POSTs multipart/form-data there. See docs/ARCHITECTURE.md#upload-endpoint.",
     "chatEndpoint": "",
-    "_chatEndpointNote": "Base URL of the backend in backend/ (e.g. https://api.studiomeso.co.in). Empty = the chat runs as a guided form that hands the lead to WhatsApp.",
-    "_testNote": "TEMPORARY test number (asked 7 Dec 2026). Studio number was +91 98915 03409 / whatsapp 919891503409. Switch back before launch."
+    "_chatEndpointNote": "Base URL of the backend in backend/ (e.g. https://api.studiomeso.co.in). Empty = the chat runs as a guided form that hands the lead to WhatsApp."
   },
   "social": [
     {
@@ -354,9 +353,9 @@
     ],
     "outro": {
       "kicker": "Fair warning",
-      "title": "Don’t be surprised if <em>we reach out first.</em>",
-      "text": "We’re always on the lookout for great companies and good people. So one fine morning, a campaign designed just for you might land in your inbox or slide into your DMs. That’s us saying hello.",
-      "cta": "Or beat us to it",
+      "title": "Reach out to us, or <em>we might slide into your DMs.</em>",
+      "text": "We’re always on the lookout for great companies and good people. So if we like what you do, don’t be surprised when a campaign customised just for you lands in your inbox or your DMs. Consider yourself warned (in the nicest way).",
+      "cta": "Reach out first",
       "inbox": [
         [
           "Studio MESO",
