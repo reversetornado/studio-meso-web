@@ -34,16 +34,18 @@
     "hours": "9:00 am to 6:00 pm",
     "hoursSchema": "Mo-Sa 09:00-18:00",
     "address": {
-      "street": "2nd Floor, B5 Park End, Vikas Marg, near Preet Vihar Metro Station",
-      "locality": "Delhi",
-      "region": "Delhi",
-      "postalCode": "110092",
+      "building": "Block C, World Trade Tower",
+      "street": "Plot No. 1, Delhi Noida Direct Flyway, Central Auto Market, Block B, Sector 16",
+      "locality": "Noida",
+      "region": "Uttar Pradesh",
+      "postalCode": "201301",
       "country": "IN"
     },
     "uploadEndpoint": "",
     "_uploadEndpointNote": "Leave empty until a backend exists. When set (e.g. https://api.studiomeso.co.in/v1/enquiries), the 'Send photos of your space' sheet POSTs multipart/form-data there. See docs/ARCHITECTURE.md#upload-endpoint.",
     "chatEndpoint": "",
-    "_chatEndpointNote": "Base URL of the backend in backend/ (e.g. https://api.studiomeso.co.in). Empty = the chat runs as a guided form that hands the lead to WhatsApp."
+    "_chatEndpointNote": "Base URL of the backend in backend/ (e.g. https://api.studiomeso.co.in). Empty = the chat runs as a guided form that hands the lead to WhatsApp.",
+    "mapQuery": "World Trade Tower, Block C, Sector 16, Noida, Uttar Pradesh 201301"
   },
   "social": [
     {
@@ -412,7 +414,8 @@
         "img/projects/imperial-sugandh-2.webp",
         "img/projects/imperial-sugandh-3.webp"
       ],
-      "line": "Heritage you can walk into."
+      "line": "Heritage you can walk into.",
+      "industry": "Fragrance, nutrition & more"
     },
     {
       "id": "imperial-dubai",
@@ -432,7 +435,8 @@
         "img/projects/imperial-dubai-2.webp",
         "img/projects/imperial-dubai-3.webp"
       ],
-      "line": "Two floors. One unforgettable first impression."
+      "line": "Two floors. One unforgettable first impression.",
+      "industry": "Fragrance, nutrition & more"
     },
     {
       "id": "akanksha-frankfurt",
@@ -455,7 +459,8 @@
         "img/projects/akanksha-unified-1.webp",
         "img/projects/akanksha-unified-2.webp"
       ],
-      "line": "Hide the product, and everyone wants to look."
+      "line": "Hide the product, and everyone wants to look.",
+      "industry": "Fragrance, nutrition & more"
     },
     {
       "id": "aac-istanbul",
@@ -475,7 +480,8 @@
         "img/projects/aac-istanbul-2.webp",
         "img/projects/aac-istanbul-3.webp"
       ],
-      "line": "A brand idea, turned into architecture."
+      "line": "A brand idea, turned into architecture.",
+      "industry": "Industrial & materials"
     },
     {
       "id": "pentachem-dubai",
@@ -495,7 +501,8 @@
         "img/projects/pentachem-dubai-2.webp",
         "img/projects/pentachem-dubai-3.webp"
       ],
-      "line": "Chemistry, made warm enough to linger in."
+      "line": "Chemistry, made warm enough to linger in.",
+      "industry": "Industrial & materials"
     },
     {
       "id": "surbhi",
@@ -515,7 +522,8 @@
         "img/projects/surbhi-2.webp",
         "img/projects/surbhi-3.webp"
       ],
-      "line": "Fabric tells the story. The space turns the page."
+      "line": "Fabric tells the story. The space turns the page.",
+      "industry": "Industrial & materials"
     },
     {
       "id": "abhinav",
@@ -533,7 +541,8 @@
       "images": [
         "img/projects/abhinav-2.webp",
         "img/projects/abhinav-3.webp"
-      ]
+      ],
+      "industry": "Fragrance, nutrition & more"
     },
     {
       "id": "evergreen",
@@ -548,7 +557,8 @@
       "images": [
         "img/projects/evergreen-2.webp",
         "img/projects/evergreen-3.webp"
-      ]
+      ],
+      "industry": "Industrial & materials"
     },
     {
       "id": "elofic",
@@ -563,7 +573,8 @@
       "images": [
         "img/projects/elofic-2.webp",
         "img/projects/elofic-3.webp"
-      ]
+      ],
+      "industry": "Industrial & materials"
     },
     {
       "id": "aace-paris",
@@ -582,7 +593,8 @@
       "images": [
         "img/projects/aace-paris-2.webp",
         "img/projects/aace-paris-3.webp"
-      ]
+      ],
+      "industry": "Industrial & materials"
     },
     {
       "id": "aacipl-dubai",
@@ -601,7 +613,8 @@
       "images": [
         "img/projects/aacipl-dubai-2.webp",
         "img/projects/aacipl-dubai-3.webp"
-      ]
+      ],
+      "industry": "Industrial & materials"
     },
     {
       "id": "kauri",
@@ -616,7 +629,8 @@
       "images": [
         "img/projects/kauri-2.webp",
         "img/projects/kauri-3.webp"
-      ]
+      ],
+      "industry": "Fragrance, nutrition & more"
     },
     {
       "id": "earth-n-heaven",
@@ -633,7 +647,8 @@
       "images": [
         "img/projects/earth-n-heaven-2.webp",
         "img/projects/earth-n-heaven-3.webp"
-      ]
+      ],
+      "industry": "Fragrance, nutrition & more"
     },
     {
       "id": "aarav",
@@ -643,7 +658,8 @@
       "model": "exhibitions",
       "image": "img/projects/aarav.webp",
       "ratio": 1.753,
-      "featured": false
+      "featured": false,
+      "industry": "Fragrance, nutrition & more"
     },
     {
       "id": "booth",
@@ -654,7 +670,8 @@
       "image": "img/projects/booth.webp",
       "ratio": 1.333,
       "featured": false,
-      "_todo": "Confirm client name with the studio"
+      "_todo": "Confirm client name with the studio",
+      "industry": "Corporate, finance & retail"
     },
     {
       "id": "parsons",
@@ -672,7 +689,8 @@
         "img/projects/parsons-3.webp",
         "img/projects/parsons-4.webp"
       ],
-      "line": "Thirty-seven years, told in a single walk."
+      "line": "Thirty-seven years, told in a single walk.",
+      "industry": "Fragrance, nutrition & more"
     },
     {
       "id": "museum",
@@ -684,7 +702,8 @@
       "ratio": 1.333,
       "featured": true,
       "_todo": "Confirm project name with the studio",
-      "line": "Some stories need room to breathe."
+      "line": "Some stories need room to breathe.",
+      "industry": "Fragrance, nutrition & more"
     },
     {
       "id": "havells",
@@ -695,7 +714,8 @@
       "image": "img/projects/havells.webp",
       "ratio": 0.536,
       "featured": true,
-      "line": "A store you can read from across the street."
+      "line": "A store you can read from across the street.",
+      "industry": "Industrial & materials"
     },
     {
       "id": "madhulika",
@@ -706,7 +726,8 @@
       "image": "img/projects/madhulika.webp",
       "ratio": 2.528,
       "featured": true,
-      "line": "Good food deserves a room that remembers it."
+      "line": "Good food deserves a room that remembers it.",
+      "industry": "Food, FMCG & hospitality"
     },
     {
       "id": "lullabuy",
@@ -719,7 +740,8 @@
       "featured": true,
       "city": "Gwalior",
       "country": "India",
-      "line": "Built for small hands and big wonder."
+      "line": "Built for small hands and big wonder.",
+      "industry": "Lifestyle, fashion & consumer"
     },
     {
       "id": "ahsoyum",
@@ -729,7 +751,8 @@
       "model": "retail",
       "image": "img/projects/ahsoyum.webp",
       "ratio": 1.333,
-      "featured": false
+      "featured": false,
+      "industry": "Food, FMCG & hospitality"
     },
     {
       "id": "office-delhi",
@@ -747,7 +770,8 @@
         "img/projects/office-delhi-1.webp",
         "img/projects/office-delhi-2.webp"
       ],
-      "line": "Daylight is the best furniture."
+      "line": "Daylight is the best furniture.",
+      "industry": "Corporate, finance & retail"
     },
     {
       "id": "cooffiz",
@@ -758,7 +782,8 @@
       "image": "img/projects/cooffiz.webp",
       "ratio": 1.772,
       "featured": true,
-      "line": "Where strangers start working like a team."
+      "line": "Where strangers start working like a team.",
+      "industry": "Corporate, finance & retail"
     },
     {
       "id": "office",
@@ -768,7 +793,8 @@
       "model": "offices",
       "image": "img/projects/office.webp",
       "ratio": 1.333,
-      "featured": false
+      "featured": false,
+      "industry": "Corporate, finance & retail"
     },
     {
       "id": "dining",
@@ -779,7 +805,8 @@
       "image": "img/projects/dining.webp",
       "ratio": 1.333,
       "featured": true,
-      "line": "The table is where a home gathers."
+      "line": "The table is where a home gathers.",
+      "industry": "Lifestyle, fashion & consumer"
     },
     {
       "id": "kurkure",
@@ -799,7 +826,8 @@
         "img/projects/kurkure-tram-1.webp",
         "img/projects/kurkure-tram-2.webp"
       ],
-      "line": "A city icon, wearing a brand for a festival."
+      "line": "A city icon, wearing a brand for a festival.",
+      "industry": "Food, FMCG & hospitality"
     },
     {
       "id": "sweets",
@@ -810,7 +838,8 @@
       "image": "img/projects/sweets.webp",
       "ratio": 1.502,
       "featured": true,
-      "line": "Celebration, wrapped before it is opened."
+      "line": "Celebration, wrapped before it is opened.",
+      "industry": "Food, FMCG & hospitality"
     }
   ],
   "work": {
@@ -1010,7 +1039,7 @@
             },
             {
               "q": "Where do you work?",
-              "a": "We are based in Preet Vihar, Delhi, and work across Delhi NCR and other cities."
+              "a": "We are based at World Trade Tower, Sector 16, Noida, and work across Delhi NCR and other cities."
             }
           ]
         },
@@ -1116,69 +1145,140 @@
     "label": "Clients",
     "title": "We've worked with <em>amazing brands.</em>",
     "text": "Global brands, national institutions and growing businesses.",
-    "logos": [
+    "groups": [
       {
-        "name": "Kurkure",
-        "image": "img/clients/kurkure.webp"
+        "name": "Food, FMCG & hospitality",
+        "items": [
+          {
+            "name": "Kurkure",
+            "image": "img/clients/kurkure.webp"
+          },
+          {
+            "name": "Haldiram’s"
+          },
+          {
+            "name": "Lay’s",
+            "image": "img/clients/lays.webp"
+          },
+          {
+            "name": "Madhulika"
+          },
+          {
+            "name": "Health Freaks"
+          },
+          {
+            "name": "Ichiban"
+          }
+        ]
       },
       {
-        "name": "Punjab National Bank",
-        "image": "img/clients/pnb.webp"
+        "name": "Corporate, finance & retail",
+        "items": [
+          {
+            "name": "PNB",
+            "image": "img/clients/pnb.webp"
+          },
+          {
+            "name": "Future Group"
+          },
+          {
+            "name": "PVR INOX",
+            "image": "img/clients/pvr.webp"
+          },
+          {
+            "name": "Fintellect"
+          },
+          {
+            "name": "Co-offiz"
+          },
+          {
+            "name": "Armonia"
+          }
+        ]
       },
       {
-        "name": "Abhinav Perfumers",
-        "image": "img/clients/abhinav-perfumers.webp"
+        "name": "Lifestyle, fashion & consumer",
+        "items": [
+          {
+            "name": "Woodland"
+          },
+          {
+            "name": "Tianu Mumbai",
+            "image": "img/clients/tianu.webp"
+          },
+          {
+            "name": "Paragon"
+          },
+          {
+            "name": "Beruru",
+            "image": "img/clients/beruru.webp"
+          },
+          {
+            "name": "Samsonite"
+          },
+          {
+            "name": "American Tourister"
+          }
+        ]
       },
       {
-        "name": "National Rail Museum",
-        "image": "img/clients/national-rail-museum.webp"
+        "name": "Industrial & materials",
+        "items": [
+          {
+            "name": "Havells"
+          },
+          {
+            "name": "Orient BlackSwan",
+            "image": "img/clients/orient-blackswan.webp"
+          },
+          {
+            "name": "Vedas Exports"
+          },
+          {
+            "name": "Surbhi Textiles"
+          },
+          {
+            "name": "Penta Chem"
+          },
+          {
+            "name": "Elofic"
+          },
+          {
+            "name": "AAC"
+          },
+          {
+            "name": "Evergreen Industries"
+          }
+        ]
       },
       {
-        "name": "Tianu",
-        "image": "img/clients/tianu.webp"
-      },
-      {
-        "name": "Lay’s",
-        "image": "img/clients/lays.webp"
-      },
-      {
-        "name": "PVR",
-        "image": "img/clients/pvr.webp"
-      },
-      {
-        "name": "Orient BlackSwan",
-        "image": "img/clients/orient-blackswan.webp"
-      },
-      {
-        "name": "Beruru",
-        "image": "img/clients/beruru.webp"
+        "name": "Fragrance, nutrition & more",
+        "items": [
+          {
+            "name": "Abhinav Perfumers",
+            "image": "img/clients/abhinav-perfumers.webp"
+          },
+          {
+            "name": "Imperial Fragrances"
+          },
+          {
+            "name": "Parsons Nutritionals"
+          },
+          {
+            "name": "Akanksha International"
+          },
+          {
+            "name": "KAURI"
+          },
+          {
+            "name": "Earth-n-Heaven"
+          },
+          {
+            "name": "National Rail Museum",
+            "image": "img/clients/national-rail-museum.webp"
+          }
+        ]
       }
-    ],
-    "names": [
-      "Woodland",
-      "Haldiram’s",
-      "Future Group",
-      "Vedas Exports",
-      "Havells",
-      "Madhulika",
-      "Paragon",
-      "Ichiban",
-      "Health Freaks",
-      "Fintellect",
-      "Co-offiz",
-      "Armonia",
-      "Imperial Fragrances",
-      "Surbhi Textiles",
-      "Parsons Nutritionals",
-      "Akanksha International",
-      "Penta Chem",
-      "AAC",
-      "Elofic",
-      "Evergreen Industries",
-      "KAURI",
-      "Earth-n-Heaven",
-      "Samsonite",
-      "American Tourister"
     ]
   },
   "play": {
@@ -2078,5 +2178,12 @@
         ]
       }
     ]
-  }
+  },
+  "industries": [
+    "Food, FMCG & hospitality",
+    "Corporate, finance & retail",
+    "Lifestyle, fashion & consumer",
+    "Industrial & materials",
+    "Fragrance, nutrition & more"
+  ]
 }

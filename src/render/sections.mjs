@@ -304,7 +304,7 @@ export const work = (c) => {
       </a>
     </div></div>
     <div class="work-foot">
-      <div class="now" aria-live="polite"><span class="mono" id="wIdx">01 / ${String(featured.length).padStart(2, '0')}</span><b id="wName">${esc(featured[0].name)}</b><span id="wType">${esc(featured[0].type)}</span></div>
+      <div class="now" aria-live="polite"><span class="mono" id="wIdx">01 / ${String(featured.length).padStart(2, '0')}</span><b id="wName">${esc(featured[0].name)}</b><span id="wType">${esc(featured[0].type)}</span><em class="ind" id="wInd">${esc(featured[0].industry || '')}</em></div>
       <div class="wbar"><i id="wbar"></i></div>
   <p class="wquote" id="wQuote" data-closing="${esc(w.closing || '')}" aria-live="polite">${esc(featured[0].line || '')}</p>
       ${btn('#projects', `Open the library ${arrow}`, 'btn-sm')}
@@ -450,7 +450,8 @@ const serviceWays = (c) => {
       <p class="lbl ways-l">${esc(g.label)}</p>
       <ul class="ways-g ways-g${gi}">${map(
         g.items,
-        (it, i) => `<li class="way" data-rv style="--d:${(i * 0.12).toFixed(2)}s">${pix(it.icon, 'pix way-ic')}<b>${esc(it.title)}</b><p>${esc(it.text)}</p></li>`,
+        (it, i) =>
+          `<li class="way" data-rv style="--d:${(i * 0.12).toFixed(2)}s">${pix(it.icon, 'pix way-ic')}<b>${esc(it.title)}</b><p>${esc(it.text)}</p></li>`,
       )}</ul>`,
       )}
       <div class="ways-cta" data-rv><p>Not sure which one you need? <b>Tell us about it.</b></p>${connectTags(c)}</div>
@@ -459,18 +460,19 @@ const serviceWays = (c) => {
 
 export const clients = (c) => {
   const k = c.clients;
-  const logos = k.logos.map((l) => `<img src="${esc(l.image)}" alt="${esc(l.name)}" loading="lazy">`);
-  const names = k.names.map((n) => `<span>${esc(n)}</span>`);
-  const tiles = []; // interleave logos and names
-  for (let i = 0; i < Math.max(logos.length, names.length); i++) {
-    if (logos[i]) tiles.push(logos[i]);
-    if (names[i]) tiles.push(names[i]);
-  }
+  const face = (l) =>
+    l.image ? `<img src="${esc(l.image)}" alt="${esc(l.name)}" loading="lazy">` : `<span>${esc(l.name)}</span>`;
+  const tile = (l) =>
+    `<div class="tile"><div class="tile-in"><div class="tile-f">${face(l)}</div><div class="tile-b" aria-hidden="true"></div></div></div>`;
   return `
 <section id="clients" class="band">
   <div class="wrap" data-rv>
     <div class="sec-head"><div>${lbl(8, k.label)}<h2>${rich(k.title)}</h2></div><p>${esc(k.text)}</p></div>
-    <div class="wall" id="wall">${map(tiles, (f, i) => `<div class="tile" style="--i:${i}"><div class="tile-in"><div class="tile-f">${f}</div><div class="tile-b" aria-hidden="true"></div></div></div>`)}</div>
+    <div class="wall" id="wall">${map(
+      k.groups,
+      (g, i) =>
+        `<div class="wg"><h3 class="wg-h"><span class="mono">${String(i + 1).padStart(2, '0')}</span>${esc(g.name)}<small>${g.items.length} clients</small></h3><div class="wg-grid">${map(g.items, tile)}</div></div>`,
+    )}</div>
     <p class="love" data-rv>${rich(k.love || 'Years later, they still call us. <em>They still love us.</em>')}</p>
     <div class="ct-strip center" data-rv><p>Your logo could be next.</p>${connectTags(c)}</div>
   </div>
@@ -684,7 +686,7 @@ const outreach = (c) => {
   const ext = 'target="_blank" rel="noopener"';
   const rows = (o.inbox || []).map(
     ([from, subj, prev], i) =>
-      `<li class="ox-row" style="--i:${i}"><span class="ox-av"><img src="img/brand/glyph.png" alt="" width="28" height="28" loading="lazy"></span><span class="ox-m"><b>${esc(from)}</b><span class="ox-s">${esc(subj)}</span><span class="ox-p">${esc(prev)}</span></span><span class="ox-dot" aria-hidden="true"></span></li>`
+      `<li class="ox-row" style="--i:${i}"><span class="ox-av"><img src="img/brand/glyph.png" alt="" width="28" height="28" loading="lazy"></span><span class="ox-m"><b>${esc(from)}</b><span class="ox-s">${esc(subj)}</span><span class="ox-p">${esc(prev)}</span></span><span class="ox-dot" aria-hidden="true"></span></li>`,
   );
   return `
     <div class="outreach" id="outreach" data-rv>
@@ -697,7 +699,14 @@ const outreach = (c) => {
       </div>
       <div class="ox-art" aria-hidden="true">
         <div class="ox-pilot">
-          <div class="ox-rider">${mascot().replace('class="mascot"', 'class="mascot pilot"').replace('data-eyes="open"', 'data-eyes="happy"').replace('data-mouth="smile"', 'data-mouth="grin"').replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"')}<i class="ox-goggles"></i><i class="ox-scarf"></i></div>
+          <div class="ox-rider">${mascot()
+            .replace('class="mascot"', 'class="mascot pilot"')
+            .replace('data-eyes="open"', 'data-eyes="happy"')
+            .replace('data-mouth="smile"', 'data-mouth="grin"')
+            .replace(
+              / role="img" aria-label="[^"]*"/,
+              ' aria-hidden="true"',
+            )}<i class="ox-goggles"></i><i class="ox-scarf"></i></div>
           <svg class="ox-plane" viewBox="0 0 120 50"><path d="M2 30 118 6 70 44 52 34z" fill="currentColor"/><path d="M52 34 118 6 40 30z" fill="#fff" opacity=".35"/><path d="M40 30l6 16 6-12" fill="currentColor" opacity=".7"/></svg>
           <span class="ox-trail"></span>
         </div>
@@ -727,7 +736,7 @@ const finale = (c) => {
 export const contact = (c) => {
   const k = c.contact,
     a = k.address;
-  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Studio MESO, ${a.street}, ${a.locality} ${a.postalCode}`)}`;
+  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(k.mapQuery || `Studio MESO, ${a.street}, ${a.locality} ${a.postalCode}`)}`;
   return `
 <section id="contact" class="band contact">
   <div class="wrap panel glass" data-rv>
@@ -774,7 +783,7 @@ export const contact = (c) => {
         ${pix('heart', 'pix rc-ic')}
         <span class="rc-k">Come say hi</span>
         <b>The chai’s on us. <em>Always.</em></b>
-        <p>${esc(a.street)}, ${esc(a.locality)} ${esc(a.postalCode)}</p>
+        <p>${esc(addr(a))}</p>
         <span class="rc-go">Get directions ${arrow}</span>
       </a>
     </div>
@@ -826,22 +835,25 @@ export const contact = (c) => {
     ${findUs(c)}
     <footer class="foot">
       <div class="foot-logo">${logo()}</div>
-      <div><h4>Come say hi</h4><address>${esc(a.street)}, ${esc(a.locality)} ${esc(a.postalCode)}</address></div>
+      <div><h4>Come say hi</h4><address>${esc(addr(a))}</address></div>
       <div><h4>Write anytime</h4><p><a href="mailto:${esc(k.email)}">${esc(k.email)}</a></p><h4>Ring us</h4><p><a href="tel:${esc(k.phone)}">${esc(k.phoneDisplay)}</a></p></div>
       <div><h4>We’re in</h4><p>${esc(k.hours)}, Mon to Sat. Replies usually within the hour.</p></div>
       <div><h4>Follow</h4>${socials(c)}</div>
-      <div class="legal"><span>© ${c.site.copyrightYear} ${esc(c.site.legalName)}. All rights reserved.</span><span>Made with care (and a lot of chai) in Delhi.</span></div>
+      <div class="legal"><span>© ${c.site.copyrightYear} ${esc(c.site.legalName)}. All rights reserved.</span><span>Made with care (and a lot of chai) in Noida.</span></div>
     </footer>
     <p class="big" aria-hidden="true">MESO.</p>
   </div>
 </section>`;
 };
 
+/** One-line postal address. */
+const addr = (a) => [a.building, a.street, `${a.locality}, ${a.region} ${a.postalCode}`].filter(Boolean).join(', ');
+
 /** Where the studio is: a Google Map (loaded only when scrolled near) plus links. */
 const findUs = (c) => {
   const a = c.contact.address;
-  const full = `${a.street}, ${a.locality} ${a.postalCode}`;
-  const q = encodeURIComponent(`B5 Park End, Vikas Marg, Preet Vihar, Delhi ${a.postalCode}`);
+  const full = addr(a);
+  const q = encodeURIComponent(c.contact.mapQuery || full);
   return `<div class="findus glass" id="findus">
       <div class="findus-t">
         <p class="lbl">Find the studio</p>
@@ -852,8 +864,8 @@ const findUs = (c) => {
           <a class="btn btn-sm" href="https://www.google.com/maps/dir/?api=1&amp;destination=${q}" target="_blank" rel="noopener">Get directions</a>
         </div>
       </div>
-      <div class="findus-map" data-src="https://www.google.com/maps?q=${q}&amp;z=16&amp;output=embed" aria-label="Map showing Studio MESO near Preet Vihar Metro Station, Delhi">
-        <a class="findus-ph" href="https://www.google.com/maps/search/?api=1&amp;query=${q}" target="_blank" rel="noopener"><span class="findus-pin" aria-hidden="true"></span><span>Preet Vihar, Delhi 110092<br><small>Tap to open the map</small></span></a>
+      <div class="findus-map" data-src="https://www.google.com/maps?q=${q}&amp;z=16&amp;output=embed" aria-label="Map showing Studio MESO at ${esc(a.building || a.street)}, ${esc(a.locality)}">
+        <a class="findus-ph" href="https://www.google.com/maps/search/?api=1&amp;query=${q}" target="_blank" rel="noopener"><span class="findus-pin" aria-hidden="true"></span><span>${esc(a.building || a.street)}<br>${esc(a.locality)} ${esc(a.postalCode)}<br><small>Tap to open the map</small></span></a>
       </div>
     </div>`;
 };
@@ -947,8 +959,8 @@ export const pages = (c) => {
         ? `<div class="think-i${i === 0 ? ' on' : ''}" data-c="${esc(x)}"><p class="lbl">How we think</p><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`
         : '';
     })}</div>
-    <div class="detail" id="detail"><div class="d-media"><img id="dImg" alt=""><div class="d-thumbs" id="dThumbs"></div></div><div><p class="lbl" id="dType"></p><h3 id="dName"></h3><p class="d-where mono" id="dWhere"></p><p id="dText" data-default="${esc(c.work.detailText)}">${esc(c.work.detailText)}</p>${btn('#enquire', 'Enquire about a similar project', 'btn-primary')}</div></div>
-    <div class="pgrid" id="pgrid">${map(c.projects, (p) => `<button type="button" class="pc" data-k="${esc(p.id)}" data-c="${esc(p.category)}"><img src="${esc(p.image)}" alt="${esc(p.name)}, ${esc(p.type)}" loading="lazy"><span><b>${esc(p.name)}</b><i>${esc(p.type)}</i></span></button>`)}</div>
+    <div class="detail" id="detail"><div class="d-media"><img id="dImg" alt=""><div class="d-thumbs" id="dThumbs"></div></div><div><p class="lbl" id="dType"></p><p class="ind" id="dInd"></p><h3 id="dName"></h3><p class="d-where mono" id="dWhere"></p><p id="dText" data-default="${esc(c.work.detailText)}">${esc(c.work.detailText)}</p>${btn('#enquire', 'Enquire about a similar project', 'btn-primary')}</div></div>
+    <div class="pgrid" id="pgrid">${map(c.projects, (p) => `<button type="button" class="pc" data-k="${esc(p.id)}" data-c="${esc(p.category)}"><img src="${esc(p.image)}" alt="${esc(p.name)}, ${esc(p.type)}" loading="lazy"><span><b>${esc(p.name)}</b><i>${esc(p.type)}</i>${p.industry ? `<em class="ind">${esc(p.industry)}</em>` : ''}</span></button>`)}</div>
     <div class="reach glass"><div><h3>Seen something you like?</h3><p>Tell us about your space. A real person from the studio replies, usually within the hour.</p></div><div class="btn-row">${btn('#enquire', `Start a project ${arrow}`, 'btn-primary')}${btn(`https://wa.me/${esc(c.contact.whatsapp)}`, 'WhatsApp us', '', 'target="_blank" rel="noopener"')}</div></div>
   </div>
 </section>
@@ -1049,7 +1061,7 @@ export const head = (c) => {
         founder: { '@type': 'Person', name: c.team.lead.name, jobTitle: c.team.lead.role },
         address: {
           '@type': 'PostalAddress',
-          streetAddress: a.street,
+          streetAddress: [a.building, a.street].filter(Boolean).join(', '),
           addressLocality: a.locality,
           addressRegion: a.region,
           postalCode: a.postalCode,
@@ -1092,8 +1104,9 @@ export const runtimeData = (c) => ({
   stages: c.process.stages,
   outcomes: c.process.outcomes,
   projects: c.projects.map(
-    ({ id, name, type, category, model, image, images, text, city, country, event, year, line }) => ({
+    ({ id, name, type, category, industry, model, image, images, text, city, country, event, year, line }) => ({
       line,
+      industry,
       id,
       name,
       type,

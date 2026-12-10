@@ -120,13 +120,13 @@
   width: 300px;
 }
 .now b,
-.now span:last-child {
+.now span:not(.mono) {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .now .mono {
-  grid-row: span 2;
+  grid-row: span 3;
   align-self: center;
 }
 .now b {
@@ -134,9 +134,28 @@
   font-variation-settings: var(--wide);
   letter-spacing: -0.005em;
 }
-.now span:last-child {
+.now span:not(.mono) {
   font-size: 13px;
   color: var(--mute);
+}
+/* the client's industry, as a small orange tag */
+.ind {
+  font-style: normal;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--or);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.now .ind {
+  margin-top: 3px;
+  white-space: normal;
+  line-height: 1.25;
+}
+.now .ind:empty {
+  display: none;
 }
 .wbar {
   grid-column: 1 / -1;

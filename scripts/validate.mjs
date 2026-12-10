@@ -126,7 +126,15 @@ export function validate(c, root) {
   (c.recognition?.items || []).forEach((a, i) =>
     need(a.year && a.event && a.award && a.client, `recognition.items[${i}] needs year, event, award and client`),
   );
-  (c.clients?.logos || []).forEach((l, i) => file(l.image, `clients.logos[${i}] (${l.name})`));
+  (c.clients?.groups || []).forEach((g, gi) =>
+    g.items.forEach((l, i) => l.image && file(l.image, `clients.groups[${gi}].items[${i}] (${l.name})`)),
+  );
+  (c.projects || []).forEach((p) =>
+    need(
+      !p.industry || (c.industries || []).includes(p.industry),
+      `projects.${p.id}.industry "${p.industry}" is not in industries`,
+    ),
+  );
 
   return errs;
 }

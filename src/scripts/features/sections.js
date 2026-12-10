@@ -10,6 +10,9 @@ import { blip } from './audio.js';
 function initShelf() {
   const row = document.getElementById('insRow');
   if (!row) return;
+  // tell the smooth scroller whether this wheel is a sideways swipe (the row
+  // hears the event before the page does)
+  row.addEventListener('wheel', (e) => (row._sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY)), { passive: true });
   document.querySelectorAll('[data-ins]').forEach((b) =>
     b.addEventListener('click', () => {
       const card = row.firstElementChild;
@@ -46,18 +49,20 @@ function initShelf() {
   row.addEventListener('dragstart', (e) => e.preventDefault());
 }
 
-/** Client wall: tiles magnify around the cursor like the Apple Watch app grid. */
+/** Client wall: tiles magnify around the cursor like the Apple Watch app
+ *  grid, and the one under the cursor pops with a jelly squish. */
 function initDock() {
   const wall = document.getElementById('wall');
   if (!wall || !matchMedia('(hover: hover)').matches) return;
-  const tiles = [...wall.children];
+  const tiles = [...wall.querySelectorAll('.tile')];
   let raf = 0,
     mx = 0,
     my = 0,
-    inside = false;
+    inside = false,
+    hot = null;
   const apply = () => {
     raf = 0;
-    const R = 190;
+    const R = 200;
     for (const t of tiles) {
       if (!inside) {
         t.style.removeProperty('--z');
@@ -66,7 +71,7 @@ function initDock() {
       const b = t.getBoundingClientRect();
       const d = Math.hypot(b.left + b.width / 2 - mx, b.top + b.height / 2 - my);
       const k = Math.max(0, 1 - d / R);
-      t.style.setProperty('--z', (0.9 + k * k * 0.45).toFixed(3));
+      t.style.setProperty('--z', (0.92 + k * k * 0.78).toFixed(3));
     }
   };
   wall.addEventListener('pointermove', (e) => {
@@ -74,9 +79,18 @@ function initDock() {
     my = e.clientY;
     inside = true;
     raf ||= requestAnimationFrame(apply);
+    const t = e.target.closest?.('.tile');
+    if (t && t !== hot) {
+      hot = t;
+      t.classList.remove('pop');
+      void t.offsetWidth; // restart the squish
+      t.classList.add('pop');
+    }
   });
+  wall.addEventListener('animationend', (e) => e.target.classList?.remove('pop'));
   wall.addEventListener('pointerleave', () => {
     inside = false;
+    hot = null;
     raf ||= requestAnimationFrame(apply);
   });
 }
@@ -173,7 +187,8 @@ export function initSections() {
     .join(' ');
 }
 
-const tiles = () => (tiles.c ||= $$('#wall .tile-in'));
+const groups = () =>
+  (groups.c ||= $$('#wall .wg-grid').map((el) => ({ el, t: [...el.querySelectorAll('.tile-in')], cols: 0 })));
 const words = () => (words.c ||= $$('#mani .w'));
 const cuts = () =>
   (cuts.c ||= [
@@ -188,9 +203,9 @@ const cuts = () =>
  * screen, reads layout before writing styles (no forced re-layouts), and
  * writes only values that changed.
  */
-let lastWordsLit = -1,
-  wallCols = 0;
-addEventListener('resize', () => (wallCols = 0));
+let lastWordsLit = -1;
+// column counts change with the layout: measure again after a resize
+addEventListener('resize', () => (groups.c || []).forEach((g) => (g.cols = 0)));
 export function updateSections(vh) {
   // manifesto: words light up as you read down
   const ms = $('#studio').getBoundingClientRect();
@@ -235,24 +250,22 @@ export function updateSections(vh) {
     }
   }
 
-  // client wall: tiles flip from MESO blocks to clients in a diagonal wave
-  const wl = $('#wall');
-  if (wl) {
-    const r = wl.getBoundingClientRect();
-    if (r.top < vh && r.bottom > 0) {
-      const p = cl((vh - r.top) / (vh * 0.5 + r.height * 0.35));
-      const t = tiles();
-      wallCols ||= getComputedStyle(wl).gridTemplateColumns.split(' ').length;
-      const cols = wallCols;
-      const span = cols + Math.ceil(t.length / cols) - 2 || 1;
-      t.forEach((el, i) => {
-        const d = ((i % cols) + Math.floor(i / cols)) / span;
-        const f = cl(p * 1.6 - d * 0.6).toFixed(2);
-        if (el._f !== f) {
-          el._f = f;
-          el.style.setProperty('--f', f);
-        }
-      });
-    }
+  // client wall: in each industry group, tiles flip from MESO blocks to
+  // clients in a diagonal wave
+  for (const g of groups()) {
+    const r = g.el.getBoundingClientRect();
+    if (r.top >= vh || r.bottom <= 0) continue;
+    const p = cl((vh - r.top) / (vh * 0.45 + r.height * 0.5));
+    g.cols ||= getComputedStyle(g.el).gridTemplateColumns.split(' ').length;
+    const cols = g.cols || 1;
+    const span = cols + Math.ceil(g.t.length / cols) - 2 || 1;
+    g.t.forEach((el, i) => {
+      const d = ((i % cols) + Math.floor(i / cols)) / span;
+      const f = cl(p * 1.6 - d * 0.6).toFixed(2);
+      if (el._f !== f) {
+        el._f = f;
+        el.style.setProperty('--f', f);
+      }
+    });
   }
 }

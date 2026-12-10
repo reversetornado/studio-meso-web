@@ -159,14 +159,14 @@ h2 {
 .band {
   position: relative;
   overflow-x: clip;
-  padding: clamp(90px, 13vw, 200px) var(--edge);
+  padding: clamp(56px, 6vw, 96px) var(--edge);
 }
 .wrap {
   margin: 0 auto;
 }
 .panel {
   border-radius: var(--radius-lg);
-  padding: clamp(26px, 5.5vw, 76px);
+  padding: clamp(26px, 4.4vw, 64px);
 }
 /* crop marks at the panel corners, as on a drawing sheet */
 .panel::after {

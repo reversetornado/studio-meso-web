@@ -186,6 +186,7 @@
 }
 .pc span {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 10px;
   padding: 0 2px;
@@ -197,6 +198,17 @@
 .pc i {
   font-style: normal;
   color: var(--mute);
+}
+.pc .ind {
+  flex-basis: 100%;
+  margin-top: -6px;
+  font-size: 10px;
+}
+#dInd:empty {
+  display: none;
+}
+#dInd {
+  margin: -4px 0 6px;
 }
 .pc.hide {
   display: none;

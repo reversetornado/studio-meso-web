@@ -2,9 +2,39 @@
    sand) and flip, in a diagonal wave tied to scroll, to show each client. */
 .wall {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(22px, 3vw, 36px);
+}
+/* one row per industry: the name on the left, its clients on the right */
+.wg {
+  display: grid;
+  grid-template-columns: minmax(170px, 0.22fr) 1fr;
+  gap: 10px clamp(16px, 2.4vw, 32px);
+  align-items: start;
+}
+.wg-h {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+  font-size: clamp(16px, 1.4vw, 20px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  position: sticky;
+  top: 90px;
+}
+.wg-h .mono {
+  color: var(--or);
+  font-size: 12px;
+}
+.wg-h small {
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.6;
+}
+.wg-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 10px;
-  perspective: 1200px;
 }
 /* each tile is a real cube: the MESO block on its front face rolls over
    (in 3D, with depth and light) to reveal the client on the face below */
@@ -45,8 +75,8 @@
   border-radius: 4px;
 }
 .tile-f span {
-  font-size: clamp(11px, 1.2vw, 16px);
-  font-weight: 400;
+  font-size: clamp(10px, 12cqi, 17px);
+  font-weight: 600;
   font-variation-settings: var(--wide);
   letter-spacing: -0.005em;
   line-height: 1.1;
@@ -63,19 +93,82 @@
 .tile:nth-child(5n) .tile-b {
   background: var(--b4);
 }
-@media (max-width: 700px) {
-  .wall {
+@media (max-width: 1100px) {
+  .wg-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .wg {
+    grid-template-columns: 1fr;
+  }
+  .wg-h {
+    position: static;
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .wg-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
   }
 }
 
-/* Apple Watch style: the tile under the cursor swells, its neighbours make room */
+/* Apple Watch style: the tile under the cursor swells on a spring (it
+   overshoots and settles), its neighbours make room, and the tile you land
+   on squishes like jelly */
+@property --sx {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+@property --sy {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
 .tile {
-  scale: var(--z, 1);
-  transition: scale 0.28s var(--ease);
+  scale: calc(var(--z, 1) * var(--sx)) calc(var(--z, 1) * var(--sy));
+  transition: scale 0.55s cubic-bezier(0.3, 1.9, 0.45, 0.9);
   z-index: calc(var(--z, 1) * 10);
   position: relative;
+}
+.tile.pop {
+  animation: squish 0.6s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+@keyframes squish {
+  0% {
+    --sx: 1;
+    --sy: 1;
+  }
+  25% {
+    --sx: 1.16;
+    --sy: 0.84;
+  }
+  45% {
+    --sx: 0.9;
+    --sy: 1.12;
+  }
+  65% {
+    --sx: 1.05;
+    --sy: 0.96;
+  }
+  82% {
+    --sx: 0.98;
+    --sy: 1.02;
+  }
+  100% {
+    --sx: 1;
+    --sy: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    transition: none;
+  }
+  .tile.pop {
+    animation: none;
+  }
 }
 .love {
   margin: 40px 0 0;

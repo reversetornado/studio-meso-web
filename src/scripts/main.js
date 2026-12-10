@@ -109,10 +109,14 @@ if (!reducedMotion && window.Lenis && matchMedia('(pointer:fine)').matches) {
       touchMultiplier: 1.2,
       // overlay pages, the contact sheet and side-scrolling rows scroll on their
       // own: Lenis must let wheel and touch through to them (also while stopped)
+      // the studies shelf only takes sideways swipes: a normal wheel over it
+      // keeps scrolling the page through Lenis (letting it through natively
+      // made the page and Lenis fight: the stuck, jittery blog section)
       prevent: (el) =>
         el.matches(
-          '.page, .sheet, .chat-log, .d-thumbs, .ins-row, .brief, .play-stage, .pad, .pet-wrap, .mascot, .tet, [data-lenis-prevent]',
-        ),
+          '.page, .sheet, .chat-log, .d-thumbs, .brief, .play-stage, .pad, .pet-wrap, .mascot, .tet, [data-lenis-prevent]',
+        ) ||
+        (el.id === 'insRow' && el._sideways),
     }),
   );
   state.lenis.stop();

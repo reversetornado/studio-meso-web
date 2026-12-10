@@ -172,9 +172,11 @@ export function updateGallery(vh) {
     if (pr) {
       $('#wName').textContent = pr.name;
       $('#wType').textContent = pr.type;
+      $('#wInd').textContent = pr.industry || '';
     } else {
       $('#wName').textContent = 'Your project';
       $('#wType').textContent = 'Coming soon';
+      $('#wInd').textContent = '';
     }
   }
   // one line per project; after the last photo, the closing line

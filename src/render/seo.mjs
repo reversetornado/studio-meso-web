@@ -74,7 +74,7 @@ function servicePage(c, it) {
         email: k.email,
         address: {
           '@type': 'PostalAddress',
-          streetAddress: k.address.street,
+          streetAddress: [k.address.building, k.address.street].filter(Boolean).join(', '),
           addressLocality: k.address.locality,
           addressRegion: k.address.region,
           postalCode: k.address.postalCode,
