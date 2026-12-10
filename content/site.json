@@ -354,8 +354,26 @@
     ],
     "outro": {
       "kicker": "Fair warning",
-      "title": "We’re always on the lookout for <em>great people.</em>",
-      "text": "Brilliant brands, bold companies, talented humans. If that sounds like you, don’t be surprised when we slide into your DMs or your inbox with a campaign. Or skip the suspense and beat us to it."
+      "title": "Don’t be surprised if <em>we reach out first.</em>",
+      "text": "We’re always on the lookout for great companies and good people. So one fine morning, a campaign designed just for you might land in your inbox or slide into your DMs. That’s us saying hello.",
+      "cta": "Or beat us to it",
+      "inbox": [
+        [
+          "Studio MESO",
+          "We designed something for you",
+          "A campaign made just for your brand. Open me."
+        ],
+        [
+          "Studio MESO",
+          "Saw your space. Had ideas.",
+          "Three sketches, one coffee, zero obligation."
+        ],
+        [
+          "Studio MESO",
+          "Hello from Delhi",
+          "We liked what you do. Let’s build something together."
+        ]
+      ]
     }
   },
   "categories": [

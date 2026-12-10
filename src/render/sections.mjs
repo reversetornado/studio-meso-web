@@ -216,24 +216,6 @@ const member = (m, i) => `
   </figcaption>
 </figure>`;
 
-/** The playful sign-off at the end of the team section. */
-const teamOutro = (c) => {
-  const o = c.team.outro;
-  if (!o) return '';
-  const ig = (c.social || []).find((x) => x.id === 'instagram');
-  const li = (c.social || []).find((x) => x.id === 'linkedin');
-  const ext = 'target="_blank" rel="noopener"';
-  return `
-    <div class="team-outro" data-rv>
-      <div class="to-t">
-        <p class="to-k">${esc(o.kicker)}</p>
-        <h3>${rich(o.title)}</h3>
-        <p>${esc(o.text)}</p>
-      </div>
-      <div class="btn-row">${btn(`mailto:${c.contact.email}`, `${icon('mail')} Say hello first`, 'btn-primary', 'data-ev="email"')}${ig ? btn(ig.url, `${icon('instagram')} Slide into ours`, '', ext) : ''}${li ? btn(li.url, `${icon('linkedin')} LinkedIn`, '', ext) : ''}</div>
-    </div>`;
-};
-
 export const team = (c) => {
   const t = c.team,
     L = t.lead;
@@ -252,7 +234,6 @@ export const team = (c) => {
     </div>
     <div class="crew" id="crew">${map(t.members, member)}</div>
     ${siteCrew()}
-    ${teamOutro(c)}
   </div>
 </section>`;
 };
@@ -643,6 +624,36 @@ const FOLLOW_WHAT = {
   x: 'Quick thoughts on design and space',
 };
 
+/** The last word on the page: the studio may reach out first, with a campaign made for you. */
+const outreach = (c) => {
+  const o = c.team.outro;
+  if (!o) return '';
+  const ig = (c.social || []).find((x) => x.id === 'instagram');
+  const li = (c.social || []).find((x) => x.id === 'linkedin');
+  const ext = 'target="_blank" rel="noopener"';
+  const rows = (o.inbox || []).map(
+    ([from, subj, prev], i) =>
+      `<li class="ox-row" style="--i:${i}"><span class="ox-av"><img src="img/brand/glyph.png" alt="" width="28" height="28" loading="lazy"></span><span class="ox-m"><b>${esc(from)}</b><span class="ox-s">${esc(subj)}</span><span class="ox-p">${esc(prev)}</span></span><span class="ox-dot" aria-hidden="true"></span></li>`
+  );
+  return `
+    <div class="outreach" id="outreach" data-rv>
+      <div class="ox-t">
+        <p class="ox-k">${esc(o.kicker)}</p>
+        <h3>${rich(o.title)}</h3>
+        <p class="ox-body">${esc(o.text)}</p>
+        <div class="btn-row">${btn(`mailto:${c.contact.email}`, `${icon('mail')} ${esc(o.cta)}`, 'btn-primary', 'data-ev="email"')}${ig ? btn(ig.url, `${icon('instagram')} DM us`, '', ext) : ''}${li ? btn(li.url, `${icon('linkedin')} LinkedIn`, '', ext) : ''}</div>
+      </div>
+      <div class="ox-art" aria-hidden="true">
+        <svg class="ox-plane" viewBox="0 0 48 48"><path d="M4 22 44 6 34 42 24 28z" fill="currentColor" opacity=".9"/><path d="M24 28 44 6 18 26z" fill="#fff" opacity=".35"/><path d="M18 26v12l6-10" fill="currentColor" opacity=".6"/></svg>
+        <div class="ox-win">
+          <div class="ox-bar"><i></i><i></i><i></i><span>Inbox</span><b class="ox-badge">${rows.length} new</b></div>
+          <ul class="ox-list">${rows.join('')}</ul>
+        </div>
+        <div class="ox-env"><div class="ox-flap"></div><div class="ox-card"><b>For you</b><span>A MESO campaign</span></div></div>
+      </div>
+    </div>`;
+};
+
 export const contact = (c) => {
   const k = c.contact,
     a = k.address;
@@ -740,6 +751,7 @@ export const contact = (c) => {
         </form>
       </div>
     </div>
+    ${outreach(c)}
     <footer class="foot">
       <div class="foot-logo">${logo()}</div>
       <div><h4>Come say hi</h4><address>${esc(a.street)}, ${esc(a.locality)} ${esc(a.postalCode)}</address></div>
