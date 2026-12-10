@@ -103,7 +103,9 @@ export function initMarkLoop() {
     if (document.hidden || now - last < 32) return; // ~30 fps is plenty for this
     last = now;
     const t = ((now - t0) % PERIOD) / PERIOD;
-    for (const it of items) if (it.on && it.cv.offsetParent !== null) draw(it.ctx, it.W, t, color);
+    // the observer already says which are on screen (a hidden one never intersects);
+    // asking offsetParent here forced a page layout every frame
+    for (const it of items) if (it.on) draw(it.ctx, it.W, t, color);
   };
   requestAnimationFrame(frame);
 }

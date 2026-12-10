@@ -390,6 +390,12 @@
   opacity: var(--dim, 0);
   pointer-events: none;
 }
+.slide.on .slide-ph::after {
+  will-change: opacity;
+}
+.lite .slide.on {
+  will-change: transform;
+}
 
 .work-head,
 .work-foot,

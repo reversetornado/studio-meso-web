@@ -736,7 +736,9 @@ const finale = (c) => {
 export const contact = (c) => {
   const k = c.contact,
     a = k.address;
-  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(k.mapQuery || `Studio MESO, ${a.street}, ${a.locality} ${a.postalCode}`)}`;
+  const mapUrl =
+    k.mapUrl ||
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(k.mapQuery || `Studio MESO, ${a.street}, ${a.locality} ${a.postalCode}`)}`;
   return `
 <section id="contact" class="band contact">
   <div class="wrap panel glass" data-rv>
@@ -854,18 +856,21 @@ const findUs = (c) => {
   const a = c.contact.address;
   const full = addr(a);
   const q = encodeURIComponent(c.contact.mapQuery || full);
+  // the studio's own Google listing when we have it, else a search for the address
+  const open = esc(c.contact.mapUrl || `https://www.google.com/maps/search/?api=1&query=${q}`);
+  const ftid = c.contact.mapPlaceFtid ? `&amp;ftid=${encodeURIComponent(c.contact.mapPlaceFtid)}` : '';
   return `<div class="findus glass" id="findus">
       <div class="findus-t">
         <p class="lbl">Find the studio</p>
         <h3>Drop by for <em>chai and drawings.</em></h3>
         <address>${esc(full)}</address>
         <div class="findus-b">
-          <a class="btn btn-primary btn-sm" href="https://www.google.com/maps/search/?api=1&amp;query=${q}" target="_blank" rel="noopener">Open in Google Maps ${arrow}</a>
+          <a class="btn btn-primary btn-sm" href="${open}" target="_blank" rel="noopener">Open in Google Maps ${arrow}</a>
           <a class="btn btn-sm" href="https://www.google.com/maps/dir/?api=1&amp;destination=${q}" target="_blank" rel="noopener">Get directions</a>
         </div>
       </div>
-      <div class="findus-map" data-src="https://www.google.com/maps?q=${q}&amp;z=16&amp;output=embed" aria-label="Map showing Studio MESO at ${esc(a.building || a.street)}, ${esc(a.locality)}">
-        <a class="findus-ph" href="https://www.google.com/maps/search/?api=1&amp;query=${q}" target="_blank" rel="noopener"><span class="findus-pin" aria-hidden="true"></span><span>${esc(a.building || a.street)}<br>${esc(a.locality)} ${esc(a.postalCode)}<br><small>Tap to open the map</small></span></a>
+      <div class="findus-map" data-src="https://maps.google.com/maps?q=${q}${ftid}&amp;z=17&amp;output=embed" aria-label="Map showing Studio MESO at ${esc(a.building || a.street)}, ${esc(a.locality)}">
+        <a class="findus-ph" href="${open}" target="_blank" rel="noopener"><span class="findus-pin" aria-hidden="true"></span><span>${esc(a.building || a.street)}<br>${esc(a.locality)} ${esc(a.postalCode)}<br><small>Tap to open the map</small></span></a>
       </div>
     </div>`;
 };

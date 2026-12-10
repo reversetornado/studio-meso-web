@@ -1591,29 +1591,29 @@ html[data-hat='party'] .m-ant {
   transform: translateX(40px);
 }
 .outreach.in .ox-row {
-  animation: oxRow 6s var(--ease) calc(3s + var(--i) * 0.4s) infinite;
+  /* the messages arrive one by one and stay (they used to vanish and refill
+     every few seconds, which left the inbox empty half the time); then each
+     lights up in turn, like a new message landing */
+  animation:
+    oxRowIn 0.7s var(--ease) calc(0.6s + var(--i) * 0.3s) forwards,
+    oxRowNew 8s ease-in-out calc(2.5s + var(--i) * 2s) infinite;
 }
-@keyframes oxRow {
-  0% {
-    opacity: 0;
-    transform: translateX(40px);
-    background: transparent;
-  }
-  8% {
+@keyframes oxRowIn {
+  to {
     opacity: 1;
     transform: none;
+  }
+}
+@keyframes oxRowNew {
+  0%,
+  100% {
+    background: transparent;
+  }
+  6% {
     background: color-mix(in srgb, var(--or) 16%, transparent);
   }
-  30% {
+  25% {
     background: transparent;
-  }
-  88% {
-    opacity: 1;
-    transform: none;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-10px);
   }
 }
 .ox-av {
@@ -1854,6 +1854,18 @@ html[data-hat='party'] .m-ant {
   }
   .ox-art {
     min-height: 300px;
+  }
+}
+/* phones: the pilot sits still instead of flying across (and past) the screen */
+@media (max-width: 760px) {
+  .outreach.in .ox-pilot,
+  .ox-pilot {
+    animation: none;
+    opacity: 1;
+    transform: translate(10%, 20px);
+  }
+  .ox-trail {
+    display: none;
   }
 }
 @media (max-width: 480px) {

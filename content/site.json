@@ -45,7 +45,9 @@
     "_uploadEndpointNote": "Leave empty until a backend exists. When set (e.g. https://api.studiomeso.co.in/v1/enquiries), the 'Send photos of your space' sheet POSTs multipart/form-data there. See docs/ARCHITECTURE.md#upload-endpoint.",
     "chatEndpoint": "",
     "_chatEndpointNote": "Base URL of the backend in backend/ (e.g. https://api.studiomeso.co.in). Empty = the chat runs as a guided form that hands the lead to WhatsApp.",
-    "mapQuery": "World Trade Tower, Block C, Sector 16, Noida, Uttar Pradesh 201301"
+    "mapQuery": "Studio MESO, World Trade Tower, Sector 16, Noida, Uttar Pradesh 201301",
+    "mapUrl": "https://maps.google.com/maps?sca_esv=6dfb596bac75f595&hl=en&cs=1&um=1&ie=UTF-8&fb=1&gl=in&sa=X&ftid=0x390cfb4443511f9d:0xd2f0170e21e004fb",
+    "mapPlaceFtid": "0x390cfb4443511f9d:0xd2f0170e21e004fb"
   },
   "social": [
     {
@@ -356,7 +358,7 @@
     "outro": {
       "kicker": "Fair warning",
       "title": "Reach out to us, or <em>we might slide into your DMs.</em>",
-      "text": "We’re always on the lookout for great companies and good people. So if we like what you do, don’t be surprised when a campaign customised just for you lands in your inbox or your DMs. Consider yourself warned (in the nicest way).",
+      "text": "We send our campaigns out in big batches, on purpose. Brands we admire get a little something from us again and again, in the inbox and in the DMs, so by the time we say hello properly, you already know it’s MESO. Consider yourself warned (in the nicest way).",
       "cta": "Reach out first",
       "inbox": [
         [
@@ -371,8 +373,13 @@
         ],
         [
           "Studio MESO",
-          "Hello from Delhi",
+          "Hello from Noida",
           "We liked what you do. Let’s build something together."
+        ],
+        [
+          "Studio MESO",
+          "It’s us again",
+          "You’ve seen our name before. That’s the whole plan."
         ]
       ],
       "events": "Heading to a national or international trade show? We curate, design and build your booth or pavilion, end to end, so you walk in ready to win the floor."

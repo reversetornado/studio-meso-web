@@ -5,7 +5,7 @@
  * discipline panel, the large outline word and a line per project follow the
  * front photo. Work is skipped on frames where the scroll has not moved.
  */
-import { $, $$, cl, lerp, siteData, lite } from '../core/util.js';
+import { $, $$, cl, lerp, siteData, lite, coarse } from '../core/util.js';
 import { blip } from './audio.js';
 
 let slides = [],
@@ -65,7 +65,14 @@ export function initGallery() {
     else groups.push({ model: m, a: i, b: i });
   });
   layout();
-  addEventListener('resize', layout);
+  // phones fire resize when the browser bar slides in or out (scrolling back
+  // up); only a width change needs a new layout
+  let lw = innerWidth;
+  addEventListener('resize', () => {
+    if (innerWidth === lw && coarse) return;
+    lw = innerWidth;
+    layout();
+  });
   addEventListener('orientationchange', () => setTimeout(layout, 300));
   document.fonts?.ready.then(layout);
   setTimeout(layout, 1200);
@@ -107,7 +114,12 @@ const refit = () => {
   const w = document.getElementById('dword');
   if (w) fitWord(w);
 };
-addEventListener('resize', refit);
+let rw = innerWidth;
+addEventListener('resize', () => {
+  if (innerWidth === rw && coarse) return;
+  rw = innerWidth;
+  refit();
+});
 document.fonts?.ready.then(refit);
 refit();
 
@@ -145,10 +157,22 @@ export function updateGallery(vh) {
       }
     }
     if (ad > 3.2) {
-      s.style.visibility = 'hidden';
+      if (!s._off) {
+        s._off = true;
+        s.style.visibility = 'hidden';
+        s.classList.remove('on');
+      }
       return;
     }
-    s.style.visibility = '';
+    if (s._off !== false) {
+      s._off = false;
+      s.style.visibility = '';
+      // only the few photos on screen get their own GPU layers (photo and
+      // dimming veil), so a scroll moves and dims them without repainting:
+      // repainting the photos every frame was the stutter. Off-screen ones
+      // cost no memory.
+      s.classList.add('on');
+    }
     const rot = cl(-d * 34, -58, 58);
     // phones: the same arc drawn flat (2D scale), far lighter for the GPU than
     // a 3D ring of large photos; desktop keeps the full 3D turn
@@ -157,7 +181,11 @@ export function updateGallery(vh) {
       : `translateX(${(centers[i] - x0).toFixed(1)}px) translateZ(${(-Math.min(ad, 3) * 240).toFixed(1)}px) rotateY(${rot.toFixed(2)}deg)`;
     s.style.zIndex = String(10 - Math.round(ad));
     // side photos dim through an overlay's opacity (cheap), not a CSS filter
-    s.style.setProperty('--dim', (Math.min(ad, 3) * 0.13).toFixed(3));
+    const dim = (Math.round(Math.min(ad, 3) * 0.13 * 50) / 50).toFixed(2);
+    if (s._dim !== dim) {
+      s._dim = dim;
+      s.style.setProperty('--dim', dim);
+    }
     s.style.pointerEvents = ad < 0.5 ? 'auto' : 'none';
     s.tabIndex = ad < 0.5 ? 0 : -1;
     if (ad < 2.6) s.classList.add('seen');

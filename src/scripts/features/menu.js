@@ -35,17 +35,22 @@ export function initMenu() {
     );
   }
   if (top) {
+    // shown once the page is scrolled past 1.2 screens. An observer on a
+    // marker does this without reading scrollY on every scroll event (each
+    // read forced a page layout and made scrolling stutter)
     let shown = false;
-    const check = () => {
-      const s = scrollY > innerHeight * 1.2;
+    const show = (s) => {
       if (s !== shown) {
         shown = s;
         top.hidden = false;
         top.classList.toggle('show', s);
       }
     };
-    addEventListener('scroll', check, { passive: true });
-    check();
+    const mark = document.createElement('div');
+    mark.setAttribute('aria-hidden', 'true');
+    mark.style.cssText = 'position:absolute;left:0;top:120vh;width:1px;height:1px;pointer-events:none';
+    document.body.appendChild(mark);
+    new IntersectionObserver(([e]) => show(!e.isIntersecting && e.boundingClientRect.top < 0)).observe(mark);
     // A smooth scroll back over 40 screens of scroll-driven scenes is slow and
     // can stall on phones. Fade out, jump to the top, fade back in.
     const veil = document.createElement('div');
