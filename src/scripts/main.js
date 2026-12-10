@@ -8,7 +8,7 @@
  *   scene/      three.js story (stage, logo, discipline models, camera, timeline)
  */
 import * as THREE from 'three';
-import { $, cl, lerp, eio, reducedMotion, lite } from './core/util.js';
+import { $, cl, lerp, eio, reducedMotion, lite, coarse, stableVH } from './core/util.js';
 import { state, set, on } from './core/state.js';
 import { initAudioUI, setSound, blip, clack, updateAudio } from './features/audio.js';
 import { initTheme } from './features/theme.js';
@@ -30,6 +30,7 @@ import { initAwards } from './features/awards.js';
 import { initReader } from './features/reader.js';
 import { initTeamGlow } from './features/team-glow.js';
 import { initKwDemo } from './features/kw-demo.js';
+import { initStack } from './features/stack.js';
 import { initLblIcons } from './features/lbl-icons.js';
 import { initWorldMap, updateWorldMap } from './features/worldmap.js';
 import { createStage } from './scene/stage.js';
@@ -54,6 +55,7 @@ initAwards();
 initReader();
 initTeamGlow();
 initKwDemo();
+initStack();
 initLblIcons();
 initWorldMap();
 initAudioUI();
@@ -77,10 +79,20 @@ if (!reducedMotion && window.Lenis) {
       lerp: 0.055,
       smoothWheel: true,
       wheelMultiplier: 0.7,
-      touchMultiplier: 1.2,
+      // Touch: Lenis drives the scroll too, so it is calmer than a native fling,
+      // strictly vertical (no sideways drift) and the address bar stays put
+      // (no viewport resize mid-scroll).
+      syncTouch: coarse,
+      syncTouchLerp: 0.09,
+      touchMultiplier: coarse ? 0.85 : 1,
+      touchInertiaMultiplier: 18,
+      gestureOrientation: 'vertical',
       // overlay pages, the contact sheet and side-scrolling rows scroll on their
       // own: Lenis must let wheel and touch through to them (also while stopped)
-      prevent: (el) => el.matches('.page, .sheet, .chat-log, .d-thumbs, [data-lenis-prevent]'),
+      prevent: (el) =>
+        el.matches(
+          '.page, .sheet, .chat-log, .d-thumbs, .ins-row, .brief, .play-stage, .pad, .pet-wrap, .mascot, .tet, [data-lenis-prevent]',
+        ),
     }),
   );
   state.lenis.stop();
@@ -180,7 +192,7 @@ function frame(now) {
   const dt = Math.min((now - (lastNow || now)) / 1000 || 0.016, 0.05);
   lastNow = now;
   const y = scrollY,
-    vh = innerHeight;
+    vh = stableVH();
   velocity = lerp(velocity, y - lastY, 0.2);
   lastY = y;
   speed = lerp(speed, Math.abs(velocity), 0.1);

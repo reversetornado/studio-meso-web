@@ -439,3 +439,9 @@
   }
 }
 
+/* the glow canvases bleed past the card edges; never let them widen the page
+   (on phones that made the whole site pan left and right while scrolling) */
+#team,
+.page .kgrid {
+  overflow-x: clip;
+}

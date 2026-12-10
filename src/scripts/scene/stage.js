@@ -1,7 +1,7 @@
 /** three.js renderer, lights and camera shared by the logo and the pavilion. */
 import * as THREE from 'three';
 import { RoomEnvironment } from '../../vendor/RoomEnvironment.js';
-import { isMobile, lite } from '../core/util.js';
+import { isMobile, lite, screenH } from '../core/util.js';
 
 export function createStage(canvas) {
   const renderer = new THREE.WebGLRenderer({
@@ -12,7 +12,7 @@ export function createStage(canvas) {
   });
   renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(devicePixelRatio, lite ? 1 : 1.25));
-  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.setSize(innerWidth, screenH(), false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   // shadows: soft PCF on capable devices, none on lite ones. The map is only
   // redrawn when something moved (main.js sets shadowMap.needsUpdate).
@@ -24,7 +24,7 @@ export function createStage(canvas) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-  const camera = new THREE.PerspectiveCamera(isMobile ? 36 : 30, innerWidth / innerHeight, 0.1, 400);
+  const camera = new THREE.PerspectiveCamera(isMobile ? 36 : 30, innerWidth / screenH(), 0.1, 400);
 
   const hemi = new THREE.HemisphereLight('#fff4ea', '#2a2320', 0.7);
   scene.add(hemi);
@@ -49,10 +49,17 @@ export function createStage(canvas) {
     scene.environmentIntensity = light ? 0.8 : 0.55;
   }
 
+  let sw = innerWidth,
+    sh = screenH();
   addEventListener('resize', () => {
-    camera.aspect = innerWidth / innerHeight;
+    const w = innerWidth,
+      h = screenH();
+    if (w === sw && h === sh) return; // the address bar moved: nothing to redo
+    sw = w;
+    sh = h;
+    camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    renderer.setSize(innerWidth, innerHeight, false);
+    renderer.setSize(w, h, false);
   });
 
   return { renderer, scene, camera, sun, setTheme };

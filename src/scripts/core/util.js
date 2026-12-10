@@ -8,6 +8,46 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const eio = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 export const isMobile = matchMedia('(max-width:700px)').matches;
+/** Touch-first devices (phones, tablets). */
+export const coarse = matchMedia('(pointer: coarse)').matches;
+
+/**
+ * Viewport heights that do not change while a phone's address bar slides in
+ * and out. On touch devices, innerHeight changes mid-scroll, which made every
+ * scroll-linked animation (and the 3D canvas) jump up and down.
+ *   stableVH(): the small viewport (bar shown), matches the 100svh pinned stages
+ *   screenH():  the large viewport (bar hidden), used to size full-screen canvases
+ * Both only update when the width changes (rotation, window resize).
+ */
+let probeS,
+  probeL,
+  lastW = -1,
+  sv = 0,
+  lv = 0;
+function measure() {
+  if (innerWidth === lastW && sv) return;
+  lastW = innerWidth;
+  if (!coarse || !document.body) {
+    sv = lv = innerHeight;
+    if (!coarse) lastW = -1; // desktop: always live
+    return;
+  }
+  if (!probeS) {
+    const mk = (h) => {
+      const d = document.createElement('div');
+      d.style.cssText = `position:fixed;left:0;top:0;width:0;height:${h};visibility:hidden;pointer-events:none`;
+      document.body.appendChild(d);
+      return d;
+    };
+    probeS = mk('100vh;height:100svh');
+    probeL = mk('100vh;height:100lvh');
+  }
+  sv = probeS.offsetHeight || innerHeight;
+  lv = Math.max(probeL.offsetHeight || 0, sv, innerHeight);
+}
+export const stableVH = () => (measure(), sv);
+export const screenH = () => (measure(), lv);
+
 export const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /**
  * Device tier. "lite" for phones, small-memory or few-core devices: lower

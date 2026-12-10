@@ -84,11 +84,31 @@ function setDiscipline(gi) {
   $$('#dindex li').forEach((li) => li.classList.toggle('on', li.dataset.m === g.model));
   const w = $('#dword');
   w.textContent = d.short;
+  fitWord(w);
   w.classList.remove('in');
   void w.offsetWidth;
   w.classList.add('in');
   blip(NOTES[di % NOTES.length], 1.1, 0.04, 'triangle');
 }
+
+/** Shrink the big outline word until it fits the screen (long words on phones). */
+function fitWord(w) {
+  w.style.fontSize = '';
+  const room = innerWidth - w.getBoundingClientRect().left - 12;
+  const wide = w.scrollWidth;
+  if (wide > room && wide > 0) {
+    const fs = parseFloat(getComputedStyle(w).fontSize);
+    w.style.fontSize = Math.floor(fs * (room / wide) * 0.93) + 'px'; // room for the letter-spacing intro
+  }
+}
+
+const refit = () => {
+  const w = document.getElementById('dword');
+  if (w) fitWord(w);
+};
+addEventListener('resize', refit);
+document.fonts?.ready.then(refit);
+refit();
 
 export function updateGallery(vh) {
   if (!slides.length) return;

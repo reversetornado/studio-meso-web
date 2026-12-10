@@ -1,0 +1,306 @@
+/* Hidden game (four quick taps anywhere): the site fades away, MESO Stack fades in. */
+html.tet-open,
+html.tet-open body {
+  overflow: hidden;
+}
+.tet {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  background: var(--bg);
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity 0.6s var(--ease);
+  touch-action: none;
+  overscroll-behavior: contain;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.tet.show {
+  display: block;
+}
+.tet.in {
+  opacity: 1;
+}
+/* the studio grid and a warm glow behind the board */
+.tet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 50% at 50% 45%, color-mix(in srgb, var(--or) 14%, transparent), transparent 70%),
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 32px 32px;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.tet-in {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 12px;
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  max-width: 760px;
+  margin: 0 auto;
+  opacity: 0;
+  transform: scale(0.97);
+  transition:
+    opacity 0.5s 0.35s var(--ease),
+    transform 0.6s 0.35s var(--ease);
+}
+.tet.in .tet-in {
+  opacity: 1;
+  transform: none;
+}
+.tet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tet-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  font: 300 22px/1.1 var(--sans);
+  letter-spacing: -0.01em;
+}
+.tet-title b {
+  font-weight: 600;
+  color: var(--or);
+}
+.tet-title small {
+  flex-basis: 100%;
+  font: 500 11px/1.6 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.tet-dot {
+  width: 12px;
+  height: 12px;
+  background: var(--or);
+  border-radius: 2px;
+  align-self: center;
+  animation: tetDot 2.4s ease-in-out infinite;
+}
+@keyframes tetDot {
+  50% {
+    transform: rotate(90deg) scale(0.8);
+  }
+}
+.tet-tools {
+  display: flex;
+  gap: 8px;
+}
+.tet-ic {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--btn);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.tet-ic svg {
+  width: 20px;
+  height: 20px;
+}
+.tet-ic:hover {
+  background: var(--btn-h);
+}
+.tet-ic:active {
+  transform: scale(0.92);
+}
+.tet-ic.off {
+  opacity: 0.45;
+}
+.tet-ic.on {
+  color: var(--or);
+}
+.tet-x {
+  background: var(--or);
+  border-color: transparent;
+  color: #fff;
+}
+.tet-x:hover {
+  background: var(--or2);
+}
+.tet-main {
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+}
+.tet-board {
+  position: relative;
+  border-radius: 14px;
+  padding: 6px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 30px 80px -30px var(--sh);
+}
+.tet-cv {
+  display: block;
+  touch-action: none;
+  cursor: pointer;
+}
+.tet.tet-boom .tet-board {
+  animation: tetBoom 0.5s var(--ease);
+}
+@keyframes tetBoom {
+  30% {
+    transform: scale(1.03);
+    box-shadow:
+      0 0 0 2px var(--or),
+      0 0 60px color-mix(in srgb, var(--or) 50%, transparent);
+  }
+}
+.tet-side {
+  display: grid;
+  gap: 8px;
+  width: 132px;
+  align-content: center;
+}
+.tet-card {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--gl);
+}
+.tet-card span {
+  display: block;
+  font: 500 10px/1.4 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.tet-card b {
+  font: 500 22px/1.2 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.tet-best b {
+  color: var(--or);
+}
+.tet-nx {
+  display: block;
+  margin: 4px auto 0;
+}
+.tet-help {
+  margin: 4px 0 0;
+  font: 11px/1.5 var(--mono);
+  color: var(--mute);
+}
+.tet-msg {
+  position: absolute;
+  inset: 6px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.tet-msg[hidden] {
+  display: none;
+}
+.tet-msg b {
+  font: 400 24px/1.15 var(--sans);
+  color: var(--or);
+}
+.tet-msg p {
+  margin: 0;
+  max-width: 24ch;
+  color: var(--ink2);
+  font-size: 14px;
+}
+.tet-go {
+  margin-top: 6px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--or);
+  color: #fff;
+  font: 600 15px var(--sans);
+  cursor: pointer;
+}
+.tet-pad {
+  display: none;
+  justify-content: center;
+  gap: 10px;
+}
+.tet-pad button {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--btn);
+  color: var(--ink);
+  touch-action: none;
+}
+.tet-pad button:active {
+  background: color-mix(in srgb, var(--or) 30%, var(--btn));
+  transform: scale(0.94);
+}
+.tet-pad svg {
+  width: 24px;
+  height: 24px;
+}
+.tet-pad [data-k='drop'] {
+  color: var(--or);
+}
+/* phones and tablets: stats ride on top, buttons below the board */
+@media (pointer: coarse), (max-width: 560px) {
+  .tet-pad {
+    display: flex;
+  }
+  .tet-help {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .tet-main {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tet-side {
+    order: -1;
+    width: auto;
+    grid-auto-flow: column;
+    grid-template-columns: auto repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .tet-card {
+    padding: 6px 8px;
+  }
+  .tet-card b {
+    font-size: 16px;
+  }
+  .tet-pad button {
+    width: 54px;
+    height: 54px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tet,
+  .tet-in {
+    transition-duration: 0.01s;
+  }
+}

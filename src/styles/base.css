@@ -3,6 +3,9 @@
   min-width: 0;
 }
 html {
+  /* nothing may ever widen the page: a wider layout lets phones pan sideways */
+  overflow-x: clip;
+  overscroll-behavior-x: none;
   scroll-padding-top: 80px;
   background: var(--bg);
 }
@@ -315,5 +318,16 @@ main {
   to {
     opacity: 0;
     transform: translateY(-18px);
+  }
+}
+
+/* touch devices: full-screen layers keep one height while the address bar moves */
+@media (pointer: coarse) {
+  #gl,
+  #wmap,
+  .px {
+    height: 100vh;
+    height: 100lvh;
+    bottom: auto;
   }
 }
