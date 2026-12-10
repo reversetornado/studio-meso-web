@@ -8,7 +8,7 @@
  *   scene/      three.js story (stage, logo, discipline models, camera, timeline)
  */
 import * as THREE from 'three';
-import { $, cl, lerp, eio, reducedMotion, lite, coarse, stableVH } from './core/util.js';
+import { $, cl, lerp, eio, reducedMotion, lite, stableVH } from './core/util.js';
 import { state, set, on } from './core/state.js';
 import { initAudioUI, setSound, blip, clack, updateAudio } from './features/audio.js';
 import { initTheme } from './features/theme.js';
@@ -31,6 +31,7 @@ import { initReader } from './features/reader.js';
 import { initTeamGlow } from './features/team-glow.js';
 import { initKwDemo } from './features/kw-demo.js';
 import { initStack } from './features/stack.js';
+import { initMenu } from './features/menu.js';
 import { initLblIcons } from './features/lbl-icons.js';
 import { initWorldMap, updateWorldMap } from './features/worldmap.js';
 import { createStage } from './scene/stage.js';
@@ -56,6 +57,7 @@ initReader();
 initTeamGlow();
 initKwDemo();
 initStack();
+initMenu();
 initLblIcons();
 initWorldMap();
 initAudioUI();
@@ -66,27 +68,38 @@ initPlay();
 initChat();
 initGallery();
 initPixelField();
-initGlobe().catch((e) => console.warn('globe disabled:', e));
+// the globe gets its own WebGL context: create it only when it nears the screen,
+// so phones never hold two 3D contexts during the first, heaviest load
+{
+  const g = document.getElementById('globe');
+  const start = () => initGlobe().catch((e) => console.warn('globe disabled:', e));
+  if (g && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (es) => {
+        if (es.some((x) => x.isIntersecting)) {
+          io.disconnect();
+          start();
+        }
+      },
+      { rootMargin: '900px 0px' },
+    );
+    io.observe(g);
+  } else start();
+}
 const route = initRouter();
 
 document.documentElement.classList.toggle('lite', lite); // CSS drops costly effects
 
 /* ---------- smooth scroll ---------- */
-if (!reducedMotion && window.Lenis) {
+// phones scroll natively: smoothing a finger swipe feels wavy and costs memory
+if (!reducedMotion && window.Lenis && matchMedia('(pointer:fine)').matches) {
   set(
     'lenis',
     new window.Lenis({
-      lerp: 0.055,
+      lerp: 0.09,
       smoothWheel: true,
       wheelMultiplier: 0.7,
-      // Touch: Lenis drives the scroll too, so it is calmer than a native fling,
-      // strictly vertical (no sideways drift) and the address bar stays put
-      // (no viewport resize mid-scroll).
-      syncTouch: coarse,
-      syncTouchLerp: 0.09,
-      touchMultiplier: coarse ? 0.85 : 1,
-      touchInertiaMultiplier: 18,
-      gestureOrientation: 'vertical',
+      touchMultiplier: 1.2,
       // overlay pages, the contact sheet and side-scrolling rows scroll on their
       // own: Lenis must let wheel and touch through to them (also while stopped)
       prevent: (el) =>

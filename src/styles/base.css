@@ -3,8 +3,8 @@
   min-width: 0;
 }
 html {
-  /* nothing may ever widen the page: a wider layout lets phones pan sideways */
-  overflow-x: clip;
+  /* no sideways drift on phones: older Safari ignores overflow-x: clip on body */
+  overflow-x: hidden;
   overscroll-behavior-x: none;
   scroll-padding-top: 80px;
   background: var(--bg);
@@ -158,6 +158,7 @@ h2 {
 }
 .band {
   position: relative;
+  overflow-x: clip;
   padding: clamp(90px, 13vw, 200px) var(--edge);
 }
 .wrap {

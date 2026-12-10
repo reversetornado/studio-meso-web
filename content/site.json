@@ -372,6 +372,16 @@
           "Hello from Delhi",
           "We liked what you do. Let’s build something together."
         ]
+      ],
+      "events": "Heading to a national or international trade show? We curate, design and build your booth or pavilion, end to end, so you walk in ready to win the floor."
+    },
+    "finale": {
+      "kicker": "One last thing",
+      "title": "Let’s grow <em>together.</em>",
+      "words": [
+        "Elevate.",
+        "Stand out.",
+        "Go to the next level."
       ]
     }
   },
@@ -1050,7 +1060,57 @@
           "Every touchpoint in <em>one voice</em>"
         ]
       }
-    ]
+    ],
+    "ways": {
+      "title": "However you need us. <em>Wherever it’s going.</em>",
+      "groups": [
+        {
+          "label": "Pick how we work together",
+          "items": [
+            {
+              "icon": "key",
+              "title": "Turnkey",
+              "text": "Empty floor to keys in hand. Design, fabrication, install and handover by one team, with one point of contact and one invoice."
+            },
+            {
+              "icon": "hammer",
+              "title": "Design & Build",
+              "text": "We design it and we build it, so what you approved on screen is exactly what stands on site. No gaps, no blame games."
+            },
+            {
+              "icon": "pad",
+              "title": "Design consultancy",
+              "text": "Just the design: concept, 3D visuals, drawings and specs your own contractor can build from. We stay on call for site visits."
+            }
+          ]
+        },
+        {
+          "label": "And beyond the space",
+          "items": [
+            {
+              "icon": "bell",
+              "title": "Advertising",
+              "text": "Campaigns, print and outdoor that look like they came from the same mind as your space."
+            },
+            {
+              "icon": "globe",
+              "title": "Media & marketing",
+              "text": "Social, digital and launch plans that put the work in front of the right people, at the right time."
+            },
+            {
+              "icon": "book",
+              "title": "Content development",
+              "text": "Words, photos, films and reels that tell your story in your own voice."
+            },
+            {
+              "icon": "spark",
+              "title": "Brand strategy",
+              "text": "Positioning, identity and the story everything else is built on."
+            }
+          ]
+        }
+      ]
+    }
   },
   "clients": {
     "label": "Clients",
