@@ -210,11 +210,29 @@ const member = (m, i) => `
 <figure class="mem" data-rv style="--d:${((i % 4) * 0.12).toFixed(2)}s;--bob:-${(i * 1.3).toFixed(1)}s;--px:${[0.12, -0.08, 0.16, -0.05][i % 4]};--bx:${['8%', '70%', '14%', '62%'][i % 4]};--by:${['10%', '22%', '30%', '6%'][(i + 1) % 4]}">
   <div class="mem-cut">${markBg(i + 1)}<img src="${esc(m.photo)}" alt="${esc(m.name)}, ${esc(m.role)}" loading="lazy" width="400" height="460"></div>
   <figcaption>
-    <span class="mem-focus">${esc(m.focus)}</span>
+    <span class="mem-focus">${esc(m.role)}</span>
     <b class="mem-name">${esc(m.name)}</b>
-    <span class="mem-role">${esc(m.role)}</span>
+    <span class="mem-role">${esc(m.focus)}</span>
   </figcaption>
 </figure>`;
+
+/** The playful sign-off at the end of the team section. */
+const teamOutro = (c) => {
+  const o = c.team.outro;
+  if (!o) return '';
+  const ig = (c.social || []).find((x) => x.id === 'instagram');
+  const li = (c.social || []).find((x) => x.id === 'linkedin');
+  const ext = 'target="_blank" rel="noopener"';
+  return `
+    <div class="team-outro" data-rv>
+      <div class="to-t">
+        <p class="to-k">${esc(o.kicker)}</p>
+        <h3>${rich(o.title)}</h3>
+        <p>${esc(o.text)}</p>
+      </div>
+      <div class="btn-row">${btn(`mailto:${c.contact.email}`, `${icon('mail')} Say hello first`, 'btn-primary', 'data-ev="email"')}${ig ? btn(ig.url, `${icon('instagram')} Slide into ours`, '', ext) : ''}${li ? btn(li.url, `${icon('linkedin')} LinkedIn`, '', ext) : ''}</div>
+    </div>`;
+};
 
 export const team = (c) => {
   const t = c.team,
@@ -226,14 +244,15 @@ export const team = (c) => {
     <div class="lead">
       <figure class="lead-fig" data-rv><div class="mem-cut lead-cut">${markBg(0)}<img src="${esc(L.photo)}" alt="${esc(L.name)}, ${esc(L.role)}" loading="lazy" width="600" height="700"></div></figure>
       <div class="lead-t" data-rv style="--d:.15s">
-        <span class="mem-focus">${esc(L.focus)}</span>
-        <b class="lead-name">${esc(L.name)}</b><span class="mem-role">${esc(L.role)}</span>
+        <span class="mem-focus">${esc(L.role)}</span>
+        <b class="lead-name">${esc(L.name)}</b><span class="mem-role">${esc(L.focus)}</span>
         <p>${esc(L.summary)}</p>
         ${btn('#kajal', `Read her profile ${arrow}`)}
       </div>
     </div>
     <div class="crew" id="crew">${map(t.members, member)}</div>
     ${siteCrew()}
+    ${teamOutro(c)}
   </div>
 </section>`;
 };
@@ -834,7 +853,7 @@ export const pages = (c) => {
     <div class="kgrid">
       <figure class="mem-cut lead-cut">${markBg(3)}<img src="${esc(L.photo)}" alt="${esc(L.name)}" loading="lazy"></figure>
       <div>
-        <span class="mem-focus">${esc(L.focus)}</span><p class="mem-role">${esc(L.role)}, ${esc(c.site.name)}</p>
+        <span class="mem-focus">${esc(L.role)}</span><p class="mem-role">${esc(L.focus)}</p>
         ${map(L.bio, (b) => `<p class="body">${esc(b)}</p>`)}
         <ul class="facts">${map(L.facts, (f) => `<li><b>${esc(f.label)}</b><span>${esc(f.value)}</span></li>`)}</ul>
         <div class="btn-row">${btn('#enquire', `Start a project ${arrow}`, 'btn-primary')}${btn('#projects', 'See the work')}</div>

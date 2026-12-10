@@ -267,7 +267,7 @@
     "lead": {
       "id": "kajal",
       "name": "Kajal Gutgutia",
-      "focus": "Vision & design",
+      "focus": "Vision & Design",
       "role": "Design Principal, Founder",
       "photo": "img/team/kajal.webp",
       "summary": "Every design decision at Studio MESO is hers. Kajal leads each project from the first narrative to the final install, and personally shapes the graphics, materials and detailing that make a MESO space recognisable.",
@@ -298,60 +298,65 @@
       {
         "id": "abhijeet",
         "name": "Abhijeet Kumar",
-        "focus": "Architecture",
-        "role": "General Manager, Design & Architecture",
+        "focus": "Architecture & Design",
+        "role": "General Manager",
         "photo": "img/team/abhijeet.webp"
       },
       {
         "id": "shelka",
         "name": "Shelka Aggarwal",
-        "focus": "Interiors",
-        "role": "Senior Executive, Interior Design",
+        "focus": "Interior Design",
+        "role": "Senior Executive",
         "photo": "img/team/shelka.webp"
       },
       {
         "id": "sandeep",
         "name": "Sandeep Sharma",
-        "focus": "Partnerships",
-        "role": "Business Development Manager",
+        "focus": "Business Development",
+        "role": "Manager",
         "photo": "img/team/sandeep.webp"
       },
       {
         "id": "bridhi",
         "name": "Bridhi Garodia",
-        "focus": "Brand & graphics",
-        "role": "Executive, Brand Strategy & Graphics",
+        "focus": "Brand Strategy & Graphics",
+        "role": "Executive",
         "photo": "img/team/bridhi.webp"
       },
       {
         "id": "debroop",
         "name": "Debroop Roy Choudhury",
         "focus": "Architecture",
-        "role": "Executive, Architecture",
+        "role": "Executive",
         "photo": "img/team/debroop.webp"
       },
       {
         "id": "armaan",
         "name": "Armaan Hasan",
-        "focus": "3D visualisation",
-        "role": "Executive, 3D Visualisation",
+        "focus": "3D Visualisation",
+        "role": "Executive",
         "photo": "img/team/armaan.webp"
       },
       {
         "id": "manjima",
         "name": "Manjima Das",
         "focus": "Architecture",
-        "role": "Executive, Architecture",
+        "role": "Executive",
         "photo": "img/team/manjima.webp"
       },
       {
         "id": "jay",
         "name": "Jay Kumar Hind",
-        "focus": "Operations",
-        "role": "Operations & Accounts",
+        "focus": "Operations & Accounts",
+        "role": "Executive",
         "photo": "img/team/jay.webp"
       }
-    ]
+    ],
+    "outro": {
+      "kicker": "Fair warning",
+      "title": "We’re always on the lookout for <em>great people.</em>",
+      "text": "Brilliant brands, bold companies, talented humans. If that sounds like you, don’t be surprised when we slide into your DMs or your inbox with a campaign. Or skip the suspense and beat us to it."
+    }
   },
   "categories": [
     "Exhibitions",
