@@ -28,9 +28,9 @@
   },
   "contact": {
     "email": "hey@studiomeso.co.in",
-    "phone": "+919015195108",
-    "phoneDisplay": "+91 90151 95108",
-    "whatsapp": "919015195108",
+    "phone": "+919891503409",
+    "phoneDisplay": "+91 98915 03409",
+    "whatsapp": "919891503409",
     "hours": "9:00 am to 6:00 pm",
     "hoursSchema": "Mo-Sa 09:00-18:00",
     "address": {
@@ -43,8 +43,7 @@
     "uploadEndpoint": "",
     "_uploadEndpointNote": "Leave empty until a backend exists. When set (e.g. https://api.studiomeso.co.in/v1/enquiries), the 'Send photos of your space' sheet POSTs multipart/form-data there. See docs/ARCHITECTURE.md#upload-endpoint.",
     "chatEndpoint": "",
-    "_chatEndpointNote": "Base URL of the backend in backend/ (e.g. https://api.studiomeso.co.in). Empty = the chat runs as a guided form that hands the lead to WhatsApp.",
-    "_testNote": "TEMPORARY test number (asked 7 Dec 2026). Studio number was +91 98915 03409 / whatsapp 919891503409. Switch back before launch."
+    "_chatEndpointNote": "Base URL of the backend in backend/ (e.g. https://api.studiomeso.co.in). Empty = the chat runs as a guided form that hands the lead to WhatsApp."
   },
   "social": [
     {
@@ -267,7 +266,7 @@
     "lead": {
       "id": "kajal",
       "name": "Kajal Gutgutia",
-      "focus": "Vision & design",
+      "focus": "Vision & Design",
       "role": "Design Principal, Founder",
       "photo": "img/team/kajal.webp",
       "summary": "Every design decision at Studio MESO is hers. Kajal leads each project from the first narrative to the final install, and personally shapes the graphics, materials and detailing that make a MESO space recognisable.",
@@ -298,60 +297,93 @@
       {
         "id": "abhijeet",
         "name": "Abhijeet Kumar",
-        "focus": "Architecture",
-        "role": "General Manager, Design & Architecture",
+        "focus": "Architecture & Design",
+        "role": "General Manager",
         "photo": "img/team/abhijeet.webp"
       },
       {
         "id": "shelka",
         "name": "Shelka Aggarwal",
-        "focus": "Interiors",
-        "role": "Senior Executive, Interior Design",
+        "focus": "Interior Design",
+        "role": "Senior Executive",
         "photo": "img/team/shelka.webp"
       },
       {
         "id": "sandeep",
         "name": "Sandeep Sharma",
-        "focus": "Partnerships",
-        "role": "Business Development Manager",
+        "focus": "Business Development",
+        "role": "Manager",
         "photo": "img/team/sandeep.webp"
       },
       {
         "id": "bridhi",
         "name": "Bridhi Garodia",
-        "focus": "Brand & graphics",
-        "role": "Executive, Brand Strategy & Graphics",
+        "focus": "Brand Strategy & Graphics",
+        "role": "Executive",
         "photo": "img/team/bridhi.webp"
       },
       {
         "id": "debroop",
         "name": "Debroop Roy Choudhury",
         "focus": "Architecture",
-        "role": "Executive, Architecture",
+        "role": "Executive",
         "photo": "img/team/debroop.webp"
       },
       {
         "id": "armaan",
         "name": "Armaan Hasan",
-        "focus": "3D visualisation",
-        "role": "Executive, 3D Visualisation",
+        "focus": "3D Visualisation",
+        "role": "Executive",
         "photo": "img/team/armaan.webp"
       },
       {
         "id": "manjima",
         "name": "Manjima Das",
         "focus": "Architecture",
-        "role": "Executive, Architecture",
+        "role": "Executive",
         "photo": "img/team/manjima.webp"
       },
       {
         "id": "jay",
         "name": "Jay Kumar Hind",
-        "focus": "Operations",
-        "role": "Operations & Accounts",
+        "focus": "Operations & Accounts",
+        "role": "Executive",
         "photo": "img/team/jay.webp"
       }
-    ]
+    ],
+    "outro": {
+      "kicker": "Fair warning",
+      "title": "Reach out to us, or <em>we might slide into your DMs.</em>",
+      "text": "We’re always on the lookout for great companies and good people. So if we like what you do, don’t be surprised when a campaign customised just for you lands in your inbox or your DMs. Consider yourself warned (in the nicest way).",
+      "cta": "Reach out first",
+      "inbox": [
+        [
+          "Studio MESO",
+          "We designed something for you",
+          "A campaign made just for your brand. Open me."
+        ],
+        [
+          "Studio MESO",
+          "Saw your space. Had ideas.",
+          "Three sketches, one coffee, zero obligation."
+        ],
+        [
+          "Studio MESO",
+          "Hello from Delhi",
+          "We liked what you do. Let’s build something together."
+        ]
+      ],
+      "events": "Heading to a national or international trade show? We curate, design and build your booth or pavilion, end to end, so you walk in ready to win the floor."
+    },
+    "finale": {
+      "kicker": "One last thing",
+      "title": "Let’s grow <em>together.</em>",
+      "words": [
+        "Elevate.",
+        "Stand out.",
+        "Go to the next level."
+      ]
+    }
   },
   "categories": [
     "Exhibitions",
@@ -1028,7 +1060,57 @@
           "Every touchpoint in <em>one voice</em>"
         ]
       }
-    ]
+    ],
+    "ways": {
+      "title": "However you need us. <em>Wherever it’s going.</em>",
+      "groups": [
+        {
+          "label": "Pick how we work together",
+          "items": [
+            {
+              "icon": "key",
+              "title": "Turnkey",
+              "text": "Empty floor to keys in hand. Design, fabrication, install and handover by one team, with one point of contact and one invoice."
+            },
+            {
+              "icon": "hammer",
+              "title": "Design & Build",
+              "text": "We design it and we build it, so what you approved on screen is exactly what stands on site. No gaps, no blame games."
+            },
+            {
+              "icon": "pad",
+              "title": "Design consultancy",
+              "text": "Just the design: concept, 3D visuals, drawings and specs your own contractor can build from. We stay on call for site visits."
+            }
+          ]
+        },
+        {
+          "label": "And beyond the space",
+          "items": [
+            {
+              "icon": "bell",
+              "title": "Advertising",
+              "text": "Campaigns, print and outdoor that look like they came from the same mind as your space."
+            },
+            {
+              "icon": "globe",
+              "title": "Media & marketing",
+              "text": "Social, digital and launch plans that put the work in front of the right people, at the right time."
+            },
+            {
+              "icon": "book",
+              "title": "Content development",
+              "text": "Words, photos, films and reels that tell your story in your own voice."
+            },
+            {
+              "icon": "spark",
+              "title": "Brand strategy",
+              "text": "Positioning, identity and the story everything else is built on."
+            }
+          ]
+        }
+      ]
+    }
   },
   "clients": {
     "label": "Clients",

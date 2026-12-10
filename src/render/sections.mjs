@@ -74,7 +74,31 @@ export const nav = (c) => `
   <button class="btn btn-icon" id="mode" type="button" aria-label="Switch to day mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path id="modeP" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   <button class="btn btn-icon btn-snd" id="snd" type="button" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-l">Sound off</span></button>
   ${btn('#enquire', "Let's talk", 'btn-primary btn-sm')}
-</nav>`;
+  <button class="btn btn-icon burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span aria-hidden="true"><i></i><i></i><i></i></span></button>
+</nav>
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <div class="menu-in">
+    <ol class="menu-links">${map(c.nav, (n, i) => `<li style="--i:${i}"><a href="${esc(n.href)}"><span class="mono">${String(i + 1).padStart(2, '0')}</span>${esc(n.label)}</a></li>`)}</ol>
+    <div class="menu-foot">
+      <p>Got a project, a show coming up, or just an idea?</p>
+      ${connectTags(c)}
+    </div>
+  </div>
+</div>
+<button class="to-top" id="toTop" type="button" aria-label="Back to the top" hidden>${icon('arrow')}<span>Top</span></button>`;
+
+/** Little "mail / message / connect" tags, reused wherever a nudge to get in touch fits. */
+export const connectTags = (c, cls = '') => {
+  const k = c.contact;
+  const li = (c.social || []).find((x) => x.id === 'linkedin');
+  const ext = 'target="_blank" rel="noopener"';
+  return `<div class="ctags ${cls}">
+    <a class="ctag" href="mailto:${esc(k.email)}" data-ev="email">${icon('mail')}<span>Mail us</span></a>
+    <a class="ctag" href="https://wa.me/${esc(k.whatsapp)}" ${ext}>${icon('whatsapp')}<span>Message</span></a>
+    <a class="ctag" href="tel:${esc(k.phone)}">${icon('phone')}<span>Call</span></a>
+    ${li ? `<a class="ctag" href="${esc(li.url)}" ${ext}>${icon('linkedin')}<span>Connect</span></a>` : ''}
+  </div>`;
+};
 
 /* ---------- scroll story ---------- */
 export const hero = (c) => `
@@ -107,6 +131,7 @@ const PIX = {
   pad: ['.######.', '#......#', '#.#..+.#', '##.#+.+#', '#.#..+.#', '#......#', '.######.', '........'],
   hand: ['...#.#..', '..##.##.', '.#######', '########', '########', '.#######', '..######', '...####.'],
   bell: ['...##...', '..####..', '.######.', '.######.', '.######.', '########', '........', '...##...'],
+  key: ['.####...', '#....#..', '#.++.#..', '#....#..', '.####...', '...#....', '...###..', '...##...'],
   up: ['....#...', '...###..', '..#####.', '....#...', '.+..#...', '.+..#.+.', '.+.+#.+.', '.+.+#.+.'],
 };
 export const pix = (name, cls = 'pix') => {
@@ -210,9 +235,9 @@ const member = (m, i) => `
 <figure class="mem" data-rv style="--d:${((i % 4) * 0.12).toFixed(2)}s;--bob:-${(i * 1.3).toFixed(1)}s;--px:${[0.12, -0.08, 0.16, -0.05][i % 4]};--bx:${['8%', '70%', '14%', '62%'][i % 4]};--by:${['10%', '22%', '30%', '6%'][(i + 1) % 4]}">
   <div class="mem-cut">${markBg(i + 1)}<img src="${esc(m.photo)}" alt="${esc(m.name)}, ${esc(m.role)}" loading="lazy" width="400" height="460"></div>
   <figcaption>
-    <span class="mem-focus">${esc(m.focus)}</span>
+    <span class="mem-focus">${esc(m.role)}</span>
     <b class="mem-name">${esc(m.name)}</b>
-    <span class="mem-role">${esc(m.role)}</span>
+    <span class="mem-role">${esc(m.focus)}</span>
   </figcaption>
 </figure>`;
 
@@ -226,14 +251,15 @@ export const team = (c) => {
     <div class="lead">
       <figure class="lead-fig" data-rv><div class="mem-cut lead-cut">${markBg(0)}<img src="${esc(L.photo)}" alt="${esc(L.name)}, ${esc(L.role)}" loading="lazy" width="600" height="700"></div></figure>
       <div class="lead-t" data-rv style="--d:.15s">
-        <span class="mem-focus">${esc(L.focus)}</span>
-        <b class="lead-name">${esc(L.name)}</b><span class="mem-role">${esc(L.role)}</span>
+        <span class="mem-focus">${esc(L.role)}</span>
+        <b class="lead-name">${esc(L.name)}</b><span class="mem-role">${esc(L.focus)}</span>
         <p>${esc(L.summary)}</p>
         ${btn('#kajal', `Read her profile ${arrow}`)}
       </div>
     </div>
     <div class="crew" id="crew">${map(t.members, member)}</div>
     ${siteCrew()}
+    <div class="ct-strip" data-rv><p>Want this lot on your project?</p>${connectTags(c)}</div>
   </div>
 </section>`;
 };
@@ -403,8 +429,32 @@ export const services = (c) => {
       </div>`,
     )}
     </div>
+    ${serviceWays(c)}
   </div>
 </section>`;
+};
+
+/** Ways to work with us (turnkey, design & build, consultancy) and the communication services. */
+const serviceWays = (c) => {
+  const w = c.services.ways;
+  if (!w) return '';
+  const all = w.groups.flatMap((g) => g.items.map((x) => x.title));
+  const tick = map([...all, ...all], (t) => `<span>${esc(t)}</span>`);
+  return `
+    <div class="ways">
+      <div class="ways-tick" aria-hidden="true"><div>${tick}</div></div>
+      <h3 class="ways-h" data-rv>${rich(w.title)}</h3>
+      ${map(
+        w.groups,
+        (g, gi) => `
+      <p class="lbl ways-l">${esc(g.label)}</p>
+      <ul class="ways-g ways-g${gi}">${map(
+        g.items,
+        (it, i) => `<li class="way" data-rv style="--d:${(i * 0.12).toFixed(2)}s">${pix(it.icon, 'pix way-ic')}<b>${esc(it.title)}</b><p>${esc(it.text)}</p></li>`,
+      )}</ul>`,
+      )}
+      <div class="ways-cta" data-rv><p>Not sure which one you need? <b>Tell us about it.</b></p>${connectTags(c)}</div>
+    </div>`;
 };
 
 export const clients = (c) => {
@@ -422,6 +472,7 @@ export const clients = (c) => {
     <div class="sec-head"><div>${lbl(8, k.label)}<h2>${rich(k.title)}</h2></div><p>${esc(k.text)}</p></div>
     <div class="wall" id="wall">${map(tiles, (f, i) => `<div class="tile" style="--i:${i}"><div class="tile-in"><div class="tile-f">${f}</div><div class="tile-b" aria-hidden="true"></div></div></div>`)}</div>
     <p class="love" data-rv>${rich(k.love || 'Years later, they still call us. <em>They still love us.</em>')}</p>
+    <div class="ct-strip center" data-rv><p>Your logo could be next.</p>${connectTags(c)}</div>
   </div>
 </section>`;
 };
@@ -624,6 +675,55 @@ const FOLLOW_WHAT = {
   x: 'Quick thoughts on design and space',
 };
 
+/** The last word on the page: the studio may reach out first, with a campaign made for you. */
+const outreach = (c) => {
+  const o = c.team.outro;
+  if (!o) return '';
+  const ig = (c.social || []).find((x) => x.id === 'instagram');
+  const li = (c.social || []).find((x) => x.id === 'linkedin');
+  const ext = 'target="_blank" rel="noopener"';
+  const rows = (o.inbox || []).map(
+    ([from, subj, prev], i) =>
+      `<li class="ox-row" style="--i:${i}"><span class="ox-av"><img src="img/brand/glyph.png" alt="" width="28" height="28" loading="lazy"></span><span class="ox-m"><b>${esc(from)}</b><span class="ox-s">${esc(subj)}</span><span class="ox-p">${esc(prev)}</span></span><span class="ox-dot" aria-hidden="true"></span></li>`
+  );
+  return `
+    <div class="outreach" id="outreach" data-rv>
+      <div class="ox-t">
+        <p class="ox-k">${esc(o.kicker)}</p>
+        <h3>${rich(o.title)}</h3>
+        <p class="ox-body">${esc(o.text)}</p>
+        ${o.events ? `<p class="ox-events">${pix('frame', 'pix ox-ev-ic')}<span>${esc(o.events)}</span></p>` : ''}
+        <div class="btn-row">${btn(`mailto:${c.contact.email}`, `${icon('mail')} ${esc(o.cta)}`, 'btn-primary', 'data-ev="email"')}${ig ? btn(ig.url, `${icon('instagram')} DM us`, '', ext) : ''}${li ? btn(li.url, `${icon('linkedin')} LinkedIn`, '', ext) : ''}</div>
+      </div>
+      <div class="ox-art" aria-hidden="true">
+        <div class="ox-pilot">
+          <div class="ox-rider">${mascot().replace('class="mascot"', 'class="mascot pilot"').replace('data-eyes="open"', 'data-eyes="happy"').replace('data-mouth="smile"', 'data-mouth="grin"').replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"')}<i class="ox-goggles"></i><i class="ox-scarf"></i></div>
+          <svg class="ox-plane" viewBox="0 0 120 50"><path d="M2 30 118 6 70 44 52 34z" fill="currentColor"/><path d="M52 34 118 6 40 30z" fill="#fff" opacity=".35"/><path d="M40 30l6 16 6-12" fill="currentColor" opacity=".7"/></svg>
+          <span class="ox-trail"></span>
+        </div>
+        <div class="ox-win">
+          <div class="ox-bar"><i></i><i></i><i></i><span>Inbox</span><b class="ox-badge">${rows.length} new</b></div>
+          <ul class="ox-list">${rows.join('')}</ul>
+        </div>
+        <div class="ox-env"><div class="ox-flap"></div><div class="ox-card"><b>For you</b><span>A MESO campaign</span></div></div>
+      </div>
+    </div>`;
+};
+
+/** The final big line: let's grow together. */
+const finale = (c) => {
+  const f = c.team.finale;
+  if (!f) return '';
+  return `
+    <div class="finale" data-rv>
+      <p class="fin-k">${esc(f.kicker)}</p>
+      <h2 class="fin-h">${rich(f.title)}</h2>
+      <p class="fin-w" aria-label="${esc(f.words.join(' '))}">${map(f.words, (w, i) => `<span style="--i:${i};--n:${f.words.length}">${esc(w)}</span>`)}</p>
+      <div class="fin-steps" aria-hidden="true">${Array.from({ length: 7 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
+      ${connectTags(c, 'center')}
+    </div>`;
+};
+
 export const contact = (c) => {
   const k = c.contact,
     a = k.address;
@@ -721,6 +821,8 @@ export const contact = (c) => {
         </form>
       </div>
     </div>
+    ${outreach(c)}
+    ${finale(c)}
     <footer class="foot">
       <div class="foot-logo">${logo()}</div>
       <div><h4>Come say hi</h4><address>${esc(a.street)}, ${esc(a.locality)} ${esc(a.postalCode)}</address></div>
@@ -834,7 +936,7 @@ export const pages = (c) => {
     <div class="kgrid">
       <figure class="mem-cut lead-cut">${markBg(3)}<img src="${esc(L.photo)}" alt="${esc(L.name)}" loading="lazy"></figure>
       <div>
-        <span class="mem-focus">${esc(L.focus)}</span><p class="mem-role">${esc(L.role)}, ${esc(c.site.name)}</p>
+        <span class="mem-focus">${esc(L.role)}</span><p class="mem-role">${esc(L.focus)}</p>
         ${map(L.bio, (b) => `<p class="body">${esc(b)}</p>`)}
         <ul class="facts">${map(L.facts, (f) => `<li><b>${esc(f.label)}</b><span>${esc(f.value)}</span></li>`)}</ul>
         <div class="btn-row">${btn('#enquire', `Start a project ${arrow}`, 'btn-primary')}${btn('#projects', 'See the work')}</div>

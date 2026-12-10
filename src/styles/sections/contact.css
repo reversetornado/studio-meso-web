@@ -1417,3 +1417,507 @@ html[data-hat='party'] .m-ant {
 .contact .bye {
   margin-top: 46px;
 }
+
+/* ---------- the last word: we might reach out first ---------- */
+.outreach {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 64px);
+  margin-top: clamp(80px, 10vw, 150px);
+  padding: clamp(28px, 5vw, 72px);
+  border-radius: calc(var(--radius-lg) + 8px);
+  text-align: left;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--or) 34%, transparent), transparent 62%),
+    radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--or) 16%, transparent), transparent 70%),
+    color-mix(in srgb, var(--or) 7%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--or) 36%, transparent),
+    0 40px 120px -40px color-mix(in srgb, var(--or) 55%, transparent);
+}
+.outreach[data-rv] {
+  opacity: 0;
+  transform: translateY(60px) scale(0.96);
+  transition:
+    opacity 1s var(--ease),
+    transform 1.2s cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+.outreach[data-rv].in {
+  opacity: 1;
+  transform: none;
+}
+/* a slow light sweep across the card */
+.outreach::after {
+  content: '';
+  position: absolute;
+  inset: -40% auto -40% -30%;
+  width: 30%;
+  z-index: -1;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, #fff 10%, transparent), transparent);
+  transform: skewX(-18deg) translateX(-200%);
+  animation: oxSweep 7s ease-in-out 1.5s infinite;
+}
+@keyframes oxSweep {
+  0%, 60% { transform: skewX(-18deg) translateX(-200%); }
+  100% { transform: skewX(-18deg) translateX(700%); }
+}
+.ox-k {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--or);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--or) 60%, transparent);
+  animation: oxPing 2.4s ease-out infinite;
+}
+@keyframes oxPing {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--or) 55%, transparent); }
+  100% { box-shadow: 0 0 0 16px transparent; }
+}
+.outreach h3 {
+  margin: 18px 0 0;
+  font-size: clamp(34px, 4.4vw, 64px);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.outreach h3 em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--or);
+}
+.ox-body {
+  max-width: 46ch;
+  margin: 22px 0 28px;
+  font-size: clamp(17px, 1.5vw, 21px);
+  line-height: 1.5;
+  color: var(--ink);
+}
+.outreach .btn .ic {
+  width: 18px;
+  height: 18px;
+}
+
+/* the picture: a mail window filling up with campaigns from us */
+.ox-art {
+  position: relative;
+  min-height: 340px;
+  display: grid;
+  place-items: center;
+}
+.ox-win {
+  position: relative;
+  width: min(420px, 100%);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--bg, #111) 82%, transparent);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 30px 60px -20px var(--sh, rgb(0 0 0 / 0.5));
+  overflow: hidden;
+  transform: rotate(-2deg);
+}
+.ox-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+}
+.ox-bar i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.ox-bar span {
+  margin-left: 8px;
+}
+.ox-badge {
+  margin-left: auto;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: #fff;
+  background: var(--or);
+  animation: oxBadge 6s var(--ease) 2.8s infinite;
+}
+@keyframes oxBadge {
+  0%, 8% { transform: scale(0); }
+  14% { transform: scale(1.25); }
+  20%, 100% { transform: scale(1); }
+}
+.ox-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+}
+.ox-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 10px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  opacity: 0;
+  transform: translateX(40px);
+}
+.outreach.in .ox-row {
+  animation: oxRow 6s var(--ease) calc(3s + var(--i) * 0.4s) infinite;
+}
+@keyframes oxRow {
+  0% { opacity: 0; transform: translateX(40px); background: transparent; }
+  8% { opacity: 1; transform: none; background: color-mix(in srgb, var(--or) 16%, transparent); }
+  30% { background: transparent; }
+  88% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+.ox-av {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--or);
+}
+.ox-av img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+.ox-m {
+  display: grid;
+  line-height: 1.3;
+}
+.ox-m b {
+  font-size: 12px;
+  font-weight: 600;
+}
+.ox-s {
+  font-size: 14px;
+  font-weight: 500;
+}
+.ox-p {
+  font-size: 12px;
+  color: var(--mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ox-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--or);
+}
+/* Meso Jr. pilots a paper plane in and dives into the inbox */
+.ox-pilot {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  width: clamp(130px, 14vw, 190px);
+  opacity: 0;
+  pointer-events: none;
+}
+.outreach.in .ox-pilot {
+  animation: oxFly 6s cubic-bezier(0.45, 0, 0.3, 1) 0.2s infinite;
+}
+.ox-rider {
+  position: relative;
+  width: 46%;
+  margin: 0 0 -16% 30%;
+  animation: oxWobble 0.5s ease-in-out infinite alternate;
+}
+.ox-rider .mascot {
+  width: 100%;
+  cursor: default;
+  filter: none;
+}
+.ox-rider .m-shadow,
+.ox-rider .m-legs {
+  display: none;
+}
+.ox-rider .m-body {
+  animation: none;
+}
+/* aviator goggles and a scarf in the wind */
+.ox-goggles {
+  position: absolute;
+  left: 22%;
+  top: 34%;
+  width: 62%;
+  height: 16%;
+  border-radius: 6px;
+  border: 2px solid #2a1d17;
+  background: linear-gradient(90deg, rgb(180 230 255 / 0.55) 0 44%, #2a1d17 44% 56%, rgb(180 230 255 / 0.55) 56%);
+}
+.ox-scarf {
+  position: absolute;
+  left: -34%;
+  top: 70%;
+  width: 46%;
+  height: 12%;
+  border-radius: 2px 0 0 2px;
+  background: #fff;
+  transform-origin: 100% 50%;
+  animation: oxScarf 0.25s ease-in-out infinite alternate;
+}
+.ox-plane {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--or);
+  filter: drop-shadow(0 12px 16px color-mix(in srgb, var(--or) 45%, transparent));
+}
+.ox-trail {
+  position: absolute;
+  right: 92%;
+  top: 70%;
+  width: 120%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--or) 70%, transparent));
+  border-radius: 2px;
+}
+@keyframes oxWobble {
+  to {
+    transform: translateY(-3px) rotate(-3deg);
+  }
+}
+@keyframes oxScarf {
+  to {
+    transform: rotate(-12deg) scaleX(1.1);
+  }
+}
+@keyframes oxFly {
+  0% { opacity: 0; transform: translate(-90%, 260px) rotate(-14deg) scale(0.8); }
+  6% { opacity: 1; }
+  24% { transform: translate(10%, 40px) rotate(-6deg) scale(1); }
+  36% { transform: translate(140%, -30px) rotate(4deg) scale(1); }
+  /* dives into the inbox */
+  46% { opacity: 1; transform: translate(190%, 70px) rotate(18deg) scale(0.55); }
+  52%, 100% { opacity: 0; transform: translate(200%, 90px) rotate(22deg) scale(0.1); }
+}
+/* an envelope with a campaign card peeking out */
+.ox-env {
+  position: absolute;
+  right: -2%;
+  bottom: -18px;
+  width: 150px;
+  height: 100px;
+  border-radius: 10px;
+  background: var(--or);
+  box-shadow: 0 24px 40px -14px color-mix(in srgb, var(--or) 70%, transparent);
+  transform: rotate(6deg);
+  animation: oxBob 3.2s ease-in-out infinite;
+}
+.ox-env::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 10px;
+  background: linear-gradient(155deg, transparent 49%, rgb(0 0 0 / 0.12) 50%), linear-gradient(205deg, transparent 49%, rgb(0 0 0 / 0.08) 50%);
+}
+.ox-flap {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 56px;
+  z-index: 3;
+  background: color-mix(in srgb, var(--or) 80%, #000);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  border-radius: 10px 10px 0 0;
+  transform-origin: top;
+  animation: oxFlap 6s var(--ease) infinite;
+}
+.ox-card {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 8px;
+  z-index: 1;
+  height: 80px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1a1a;
+  display: grid;
+  align-content: start;
+  font-size: 11px;
+  line-height: 1.3;
+  animation: oxCard 6s var(--ease) infinite;
+}
+.ox-card b {
+  font-size: 15px;
+  color: var(--or);
+}
+@keyframes oxBob {
+  50% { transform: rotate(4deg) translateY(-10px); }
+}
+@keyframes oxFlap {
+  0%, 20% { transform: rotateX(0); }
+  30%, 80% { transform: rotateX(180deg); z-index: 0; }
+  90%, 100% { transform: rotateX(0); }
+}
+@keyframes oxCard {
+  0%, 28% { transform: translateY(0); }
+  40%, 75% { transform: translateY(-62px) rotate(-4deg); }
+  88%, 100% { transform: translateY(0); }
+}
+@media (max-width: 900px) {
+  .outreach {
+    grid-template-columns: 1fr;
+  }
+  .ox-art {
+    min-height: 300px;
+  }
+}
+@media (max-width: 480px) {
+  .ox-env {
+    width: 120px;
+    height: 80px;
+  }
+  .ox-card {
+    height: 64px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .outreach[data-rv] { opacity: 1; transform: none; }
+  .outreach::after,
+  .ox-k,
+  .ox-badge,
+  .ox-env,
+  .ox-flap,
+  .ox-card,
+  .ox-pilot { animation: none !important; opacity: 1; transform: translate(10%, 20px); }
+  .ox-rider, .ox-scarf { animation: none !important; }
+  .ox-row { animation: none !important; opacity: 1; transform: none; }
+}
+
+/* events line inside the outreach card */
+.ox-events {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 52ch;
+  margin: -8px 0 28px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  font-size: 15px;
+  line-height: 1.5;
+  background: color-mix(in srgb, var(--or) 12%, transparent);
+  box-shadow: inset 3px 0 0 var(--or);
+}
+.ox-ev-ic {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-top: 2px;
+}
+
+/* ---------- finale: let's grow together ---------- */
+.finale {
+  position: relative;
+  margin-top: clamp(80px, 10vw, 150px);
+  padding: clamp(20px, 4vw, 40px) 0 0;
+  text-align: center;
+}
+.fin-k {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--or);
+}
+.fin-h {
+  margin: 10px 0 0;
+  font-size: clamp(48px, 10vw, 150px);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.finale .fin-h em {
+  margin: 0;
+  line-height: inherit;
+  font-size: 1em;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--or);
+  display: inline-block;
+}
+.finale.in .fin-h em {
+  animation: finPop 1.2s cubic-bezier(0.34, 1.6, 0.5, 1) 0.3s both;
+}
+@keyframes finPop {
+  from {
+    transform: translateY(0.4em) scale(0.6);
+    opacity: 0;
+  }
+}
+.fin-w {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 22px;
+  margin: clamp(18px, 2.4vw, 30px) 0 0;
+  font-size: clamp(22px, 3vw, 42px);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+}
+.fin-w span {
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 0.8s var(--ease) calc(0.8s + var(--i) * 0.35s),
+    transform 0.9s cubic-bezier(0.34, 1.5, 0.5, 1) calc(0.8s + var(--i) * 0.35s);
+}
+.finale.in .fin-w span {
+  opacity: 1;
+  transform: none;
+}
+.fin-w span:last-child {
+  font-weight: 600;
+  color: var(--or);
+}
+/* a staircase of blocks climbing to the next level */
+.fin-steps {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  height: clamp(60px, 8vw, 100px);
+  margin: clamp(26px, 4vw, 44px) 0;
+}
+.fin-steps i {
+  width: clamp(14px, 2vw, 22px);
+  height: calc((var(--i) + 1) * 14%);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--or) calc(30% + var(--i) * 10%), transparent);
+  transform: scaleY(0);
+  transform-origin: bottom;
+}
+.finale.in .fin-steps i {
+  animation: finStep 3.6s cubic-bezier(0.34, 1.5, 0.5, 1) calc(1.6s + var(--i) * 0.1s) infinite;
+}
+@keyframes finStep {
+  0% { transform: scaleY(0); }
+  20%, 80% { transform: scaleY(1); }
+  100% { transform: scaleY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fin-w span { opacity: 1; transform: none; transition: none; }
+  .fin-steps i { transform: none; animation: none !important; }
+  .finale.in .fin-h em { animation: none; }
+}

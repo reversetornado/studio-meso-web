@@ -45,7 +45,7 @@ The order in the file is the order in the library. In the homepage arc, featured
 
 ## Team
 
-Each member has `name`, `role` (full title), `focus` (one or two words shown in the light orange line, such as "Architecture") and `photo`. Photos are transparent cut-outs, about 500x560 px. Originals with the orange brand blocks are kept in `assets-src/team-with-blocks/`. The lead (`team.lead`) also has `summary`, `bio` paragraphs and `facts` rows for the profile page.
+Each member has `name`, `role` (job title, shown above the name, such as "General Manager"), `focus` (their discipline, shown in the small orange chip under the name, such as "Architecture & Design") and `photo`. Photos are transparent cut-outs, about 500x560 px. Originals with the orange brand blocks are kept in `assets-src/team-with-blocks/`. The lead (`team.lead`) also has `summary`, `bio` paragraphs and `facts` rows for the profile page.
 
 ## Contact and socials
 
