@@ -119,7 +119,24 @@ export function updateOverlays(T) {
   const zoom = bp > 0.93;
   if (zoom !== put.zoom) {
     put.zoom = zoom;
-    $('#kw').classList.toggle('zoom', zoom);
+    const kw = $('#kw');
+    if (zoom) {
+      // the biggest zoom that still fits on screen, measured on the real text
+      const li = kw.lastElementChild,
+        L = li.getBoundingClientRect(),
+        parts = [...li.querySelectorAll('.kw-ic, .kw-b > div')].map((e) => e.getBoundingClientRect());
+      const W = document.documentElement.clientWidth,
+        pad = 16,
+        phone = W <= 700;
+      const extent = phone
+        ? Math.max(...parts.map((r) => r.right)) - L.left
+        : L.right - Math.min(...parts.map((r) => r.left));
+      const room = phone ? W - pad - L.left : L.right - pad;
+      const want = phone ? 1.2 : 1.45;
+      const fit = parts.length ? room / Math.max(1, extent) : want;
+      li.style.setProperty('--kwz', Math.max(1, Math.min(want, fit)).toFixed(3));
+    }
+    kw.classList.toggle('zoom', zoom);
   }
   $$('#kw li').forEach((li, i) => {
     const on = bp > CLOSE_AT + 0.015 + i * 0.028;

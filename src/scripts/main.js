@@ -30,6 +30,7 @@ import { initAwards } from './features/awards.js';
 import { initReader } from './features/reader.js';
 import { initTeamGlow } from './features/team-glow.js';
 import { initKwDemo } from './features/kw-demo.js';
+import { initMenu } from './features/menu.js';
 import { initLblIcons } from './features/lbl-icons.js';
 import { initWorldMap, updateWorldMap } from './features/worldmap.js';
 import { createStage } from './scene/stage.js';
@@ -54,6 +55,7 @@ initAwards();
 initReader();
 initTeamGlow();
 initKwDemo();
+initMenu();
 initLblIcons();
 initWorldMap();
 initAudioUI();
@@ -64,17 +66,35 @@ initPlay();
 initChat();
 initGallery();
 initPixelField();
-initGlobe().catch((e) => console.warn('globe disabled:', e));
+// the globe gets its own WebGL context: create it only when it nears the screen,
+// so phones never hold two 3D contexts during the first, heaviest load
+{
+  const g = document.getElementById('globe');
+  const start = () => initGlobe().catch((e) => console.warn('globe disabled:', e));
+  if (g && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (es) => {
+        if (es.some((x) => x.isIntersecting)) {
+          io.disconnect();
+          start();
+        }
+      },
+      { rootMargin: '900px 0px' },
+    );
+    io.observe(g);
+  } else start();
+}
 const route = initRouter();
 
 document.documentElement.classList.toggle('lite', lite); // CSS drops costly effects
 
 /* ---------- smooth scroll ---------- */
-if (!reducedMotion && window.Lenis) {
+// phones scroll natively: smoothing a finger swipe feels wavy and costs memory
+if (!reducedMotion && window.Lenis && matchMedia('(pointer:fine)').matches) {
   set(
     'lenis',
     new window.Lenis({
-      lerp: 0.055,
+      lerp: 0.09,
       smoothWheel: true,
       wheelMultiplier: 0.7,
       touchMultiplier: 1.2,

@@ -433,7 +433,7 @@ class Pet {
 }
 
 export function initPets() {
-  const pets = $$('svg.mascot').map((s) => new Pet(s));
+  const pets = $$('svg.mascot:not(.pilot)').map((s) => new Pet(s));
   if (!pets.length) return;
   const all = (k) => pets.forEach((p) => p.visible && !p.gone && !p.asleep && p.react(k));
 
