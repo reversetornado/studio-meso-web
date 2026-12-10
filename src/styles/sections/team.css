@@ -1,0 +1,440 @@
+/* Team: cut-out portraits float on glass discs in a staggered, parallax
+   layout. Each person's main discipline is written in a light, wide
+   gradient line that draws itself in as they arrive. */
+.team-head {
+  margin-bottom: clamp(40px, 6vw, 80px);
+}
+.mem-cut {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  aspect-ratio: 1/1.08;
+  translate: 0 var(--py, 0px);
+  will-change: translate;
+}
+.mem-cut::before {
+  /* glass block behind each portrait */
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 16%;
+  width: 70%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: var(--radius-md);
+  z-index: 0;
+  background: linear-gradient(160deg, var(--gl2), transparent 75%);
+  box-shadow:
+    inset 0 1px 0 -0.5px var(--rim-a),
+    inset 0 0 0 1px var(--rim-b),
+    0 30px 60px -30px var(--sh);
+  transform: scale(0.6);
+  opacity: 0;
+  transition:
+    transform 1.4s var(--ease) var(--d, 0s),
+    opacity 1.4s var(--ease) var(--d, 0s);
+}
+.mem-bg {
+  /* the MESO mark, turned per person, drawn inside the glass block */
+  position: absolute;
+  left: 50%;
+  top: 2%;
+  width: 96%;
+  translate: -50% 0;
+  z-index: 0;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: visible;
+}
+.mem-bg rect {
+  fill: var(--ink);
+  opacity: 0.09;
+  rx: 0.06;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  transition: transform 0.9s var(--ease) calc(var(--d, 0s) + var(--k, 0s) + 0.2s);
+}
+.mem-bg rect.o {
+  fill: var(--or);
+  opacity: 0.95;
+  stroke: var(--or);
+  stroke-width: 0.12;
+  stroke-opacity: 0.5;
+  paint-order: stroke;
+}
+.in .mem-bg rect.o,
+.page.show .mem-bg rect.o {
+  animation: oBlink 2.4s steps(1) calc(var(--d, 0s) + 1.4s) infinite;
+}
+@keyframes oBlink {
+  0%,
+  100% {
+    opacity: 0.95;
+    stroke-width: 0.12;
+  }
+  50% {
+    opacity: 0.25;
+    stroke-width: 0.35;
+  }
+}
+.in .mem-bg rect,
+.page.show .mem-bg rect {
+  transform: scale(1);
+}
+.mem-cut img {
+  position: relative;
+  z-index: 1;
+  max-height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  -webkit-mask-image: linear-gradient(#000 72%, transparent 99%);
+  mask-image: linear-gradient(#000 72%, transparent 99%);
+  /* a fine orange outline traced around the cut-out, then a soft shadow */
+  filter: drop-shadow(1px 0 0 var(--ol)) drop-shadow(-1px 0 0 var(--ol)) drop-shadow(0 -1px 0 var(--ol))
+    drop-shadow(0 24px 24px var(--sh));
+  animation: bob 6s ease-in-out infinite;
+  animation-delay: var(--bob, 0s);
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-18px);
+  }
+}
+.in .mem-cut::before,
+.in.mem-cut::before,
+.page.show .mem-cut::before {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.mem-focus {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(18px, 1.6vw, 22px);
+  font-weight: 300;
+  font-variation-settings: var(--wide);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  background: linear-gradient(90deg, var(--ink) 20%, var(--or));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.3s var(--ease) calc(var(--d, 0s) + 0.45s);
+}
+.mem-focus::before {
+  content: '';
+  width: 18px;
+  height: 1px;
+  background: var(--or);
+  flex: none;
+}
+.mem-name {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.mem-role {
+  display: block;
+  font-size: 12px;
+  color: var(--mute);
+  margin-top: 2px;
+  opacity: 0;
+  transition: opacity 1s var(--ease) calc(var(--d, 0s) + 0.8s);
+}
+.in .mem-focus,
+.page.show .mem-focus {
+  clip-path: inset(0 0 0 0);
+}
+.in .mem-role,
+.page.show .mem-role {
+  opacity: 1;
+}
+
+.lead {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(24px, 5vw, 80px);
+  align-items: center;
+  margin-bottom: clamp(70px, 9vw, 140px);
+}
+.lead-fig {
+  margin: 0;
+  justify-self: center;
+  width: min(400px, 100%);
+}
+.lead-cut::before {
+  width: 82%;
+  top: 8%;
+}
+.lead-t .mem-focus {
+  font-size: clamp(22px, 2vw, 28px);
+}
+.lead-name {
+  display: block;
+  margin-top: 10px;
+  font-size: clamp(24px, 2.6vw, 34px);
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  line-height: 1.1;
+}
+.lead-t .mem-role {
+  font-size: 13px;
+  margin-top: 4px;
+}
+.lead-t p {
+  color: var(--ink2);
+  max-width: 44ch;
+  margin: 18px 0 26px;
+}
+
+.crew {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(30px, 4vw, 60px) clamp(18px, 2.4vw, 34px);
+}
+.mem {
+  margin: 0;
+}
+.mem:nth-child(4n + 2),
+.mem:nth-child(4n + 4) {
+  margin-top: clamp(50px, 7vw, 110px);
+}
+.mem figcaption {
+  margin-top: 16px;
+  padding: 0 6px;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.mem .mem-role {
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.3;
+}
+.mem[data-rv] {
+  transform: translateY(80px);
+}
+.mem[data-rv].in {
+  transform: none;
+}
+.mem[data-rv] {
+  transition:
+    opacity 1.2s var(--ease) var(--d, 0s),
+    transform 1.4s var(--ease) var(--d, 0s);
+}
+@media (max-width: 900px) {
+  .crew {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mem:nth-child(4n + 2),
+  .mem:nth-child(4n + 4) {
+    margin-top: 0;
+  }
+  .mem:nth-child(even) {
+    margin-top: 70px;
+  }
+  .lead {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* outline colour for the cut-outs, and pixels that drift out from each person */
+.mem-cut {
+  --ol: color-mix(in srgb, var(--or) 55%, transparent);
+}
+.mem-cut::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 42%;
+  width: 5px;
+  height: 5px;
+  background: var(--or);
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    -90px -60px 0 -1px var(--or),
+    80px -90px 0 0 var(--or),
+    110px 10px 0 -1px var(--or),
+    -120px 40px 0 0 var(--or),
+    -40px -130px 0 -1px var(--or),
+    60px 70px 0 -1px var(--or);
+  animation: radiate 4.8s ease-out infinite;
+  animation-delay: var(--bob, 0s);
+}
+@keyframes radiate {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  25% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+.lite .mem-cut::after {
+  display: none;
+}
+/* roles stand out: a small tinted chip */
+.mem-role {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--or);
+  background: color-mix(in srgb, var(--or) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--or) 30%, transparent);
+}
+.lite .mem-cut img {
+  filter: drop-shadow(0 24px 24px var(--sh));
+}
+
+/* a radiating outline: the glass block behind each person pulses orange */
+.in .mem-cut::before,
+.page.show .mem-cut::before {
+  animation: halo 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--d, 0s) + 1.4s);
+}
+@keyframes halo {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 1px 0 -0.5px var(--rim-a),
+      inset 0 0 0 1px color-mix(in srgb, var(--or) 35%, var(--rim-b)),
+      0 0 0 0 color-mix(in srgb, var(--or) 30%, transparent),
+      0 30px 60px -30px var(--sh);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 -0.5px var(--rim-a),
+      inset 0 0 0 1px color-mix(in srgb, var(--or) 60%, var(--rim-b)),
+      0 0 0 10px color-mix(in srgb, var(--or) 0%, transparent),
+      0 30px 60px -30px var(--sh);
+  }
+}
+.lite .mem-cut::before {
+  animation: none !important;
+}
+/* real pixels radiating from each cut-out's outline (team-glow.js) */
+.mem-glow {
+  position: absolute;
+  inset: -44px;
+  width: calc(100% + 88px);
+  height: calc(100% + 88px);
+  z-index: 0;
+  pointer-events: none;
+}
+.mem-cut::after {
+  display: none;
+}
+
+/* the site crew: pixel workers who keep working */
+.site-crew {
+  margin-top: clamp(60px, 8vw, 110px);
+}
+.site-h h3 {
+  margin: 8px 0 0;
+  font-size: clamp(26px, 3vw, 42px);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.site-h h3 em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--or);
+}
+.site-h > p:last-child {
+  max-width: 56ch;
+  margin: 12px 0 0;
+  color: var(--ink2);
+}
+.sc-list {
+  list-style: none;
+  margin: 30px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.sc {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 18px 18px 20px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    transform 0.4s cubic-bezier(0.34, 1.5, 0.5, 1),
+    box-shadow 0.3s;
+  cursor: default;
+}
+.sc:hover,
+.sc:focus-visible {
+  transform: translateY(-6px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--or) 60%, transparent);
+  outline: none;
+}
+.sc-fig {
+  width: 64px;
+  height: auto;
+  margin-bottom: 8px;
+  overflow: visible;
+}
+.sc-body {
+  animation: scBob 1.6s ease-in-out calc(var(--i) * -0.3s) infinite;
+}
+@keyframes scBob {
+  50% {
+    transform: translateY(-0.4px);
+  }
+}
+.sc-t {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: scWork 0.9s cubic-bezier(0.5, 0, 0.3, 1) calc(var(--i) * -0.17s) infinite;
+}
+.sc:hover .sc-t {
+  animation-duration: 0.35s;
+}
+@keyframes scWork {
+  0%,
+  100% {
+    transform: rotate(-30deg);
+  }
+  50% {
+    transform: rotate(25deg);
+  }
+}
+.sc b {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.sc span {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink2);
+}
+@media (max-width: 900px) {
+  .sc-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

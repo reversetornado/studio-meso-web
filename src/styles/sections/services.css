@@ -1,0 +1,430 @@
+.rows {
+  border-top: 1px solid var(--line);
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 40px;
+  grid-template-rows: auto 0fr;
+  gap: 0 24px;
+  align-items: center;
+  padding: clamp(22px, 3vw, 30px) 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  transition: grid-template-rows 0.7s var(--ease);
+}
+.row.open {
+  grid-template-rows: auto 1fr;
+}
+.row h3 {
+  margin: 0;
+  font-size: clamp(18px, 2vw, 25px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+  transition:
+    transform 0.6s var(--ease),
+    color 0.3s;
+}
+.row > p {
+  margin: 0;
+  color: var(--ink2);
+  font-size: 14px;
+  max-width: 44ch;
+}
+.row-ar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--btn);
+  box-shadow: inset 0 0 0 1px var(--rim-b);
+  transition:
+    transform 0.5s var(--ease),
+    background 0.3s,
+    color 0.3s;
+}
+.row-ar .ic {
+  width: 16px;
+  height: 16px;
+}
+.row:hover h3 {
+  transform: translateX(10px);
+}
+.row.open h3 {
+  color: var(--or);
+}
+.row.open .row-ar {
+  background: var(--brand);
+  color: #fff;
+  transform: rotate(90deg);
+}
+.row .more {
+  grid-column: 1/-1;
+  overflow: hidden;
+  min-height: 0;
+}
+.row .more > div {
+  display: grid;
+  grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 40px);
+  align-items: center;
+  padding: 24px 0 6px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.6s 0.1s,
+    transform 0.6s 0.1s;
+}
+.row.open .more > div {
+  opacity: 1;
+  transform: none;
+}
+.row .more img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/10;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: var(--line);
+  box-shadow: 0 24px 50px -26px var(--sh);
+  clip-path: inset(0 100% 0 0 round var(--radius-sm));
+  transform: scale(1.04);
+  transition:
+    clip-path 0.9s 0.15s var(--ease),
+    transform 1.4s 0.15s var(--ease);
+}
+.row.open .more img {
+  clip-path: inset(0 0 0 0 round var(--radius-sm));
+  transform: none;
+}
+
+/* "Six disciplines. One studio." The six names flash through one slot and
+   settle on "One studio." while six blocks light up and close ranks. */
+.one {
+  position: relative;
+}
+.one-slot {
+  display: inline-grid;
+  vertical-align: bottom;
+}
+.one-slot > * {
+  grid-area: 1/1;
+}
+.one-slot i {
+  font-style: normal;
+  color: var(--ink2);
+  opacity: 0;
+}
+.one.in .one-slot i {
+  animation: oneWord 0.5s calc(0.6s + var(--i) * 0.36s) var(--ease) both;
+}
+.one.in .one-slot em {
+  animation: oneLand 1s calc(0.6s + var(--i) * 0.36s) var(--ease) both;
+}
+.one-blocks {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+.one-blocks b {
+  width: 12px;
+  height: 12px;
+  background: var(--brand);
+}
+.one.in .one-blocks b {
+  animation:
+    oneLit 0.4s calc(0.6s + var(--i) * 0.36s) both,
+    oneJoin 0.9s calc(0.6s + 6 * 0.36s) var(--ease) both;
+}
+@keyframes oneWord {
+  0% {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+  25%,
+  70% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-0.35em);
+  }
+}
+@keyframes oneLand {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.25em;
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: normal;
+    filter: none;
+  }
+}
+@keyframes oneLit {
+  from {
+    opacity: 0.18;
+    scale: 0.6;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes oneJoin {
+  from {
+    translate: 0;
+  }
+  to {
+    translate: calc((2.5 - var(--i)) * 8px) 0;
+  }
+}
+.row .more p {
+  margin: 0 0 18px;
+  color: var(--ink2);
+  font-size: 14px;
+}
+@media (max-width: 700px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) 40px;
+    grid-template-rows: auto auto 0fr;
+    gap: 10px 16px;
+  }
+  .row.open {
+    grid-template-rows: auto auto 1fr;
+  }
+  .row > p {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .row .more > div {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* a small thumbnail on every row, glowing softly, so each discipline shows its work */
+.row h3 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.row-th {
+  flex: none;
+  width: 64px;
+  height: 46px;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--or) 40%, transparent),
+    0 0 18px -4px color-mix(in srgb, var(--or) 45%, transparent);
+  animation: thGlow 3.6s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+  transition:
+    width 0.5s var(--ease),
+    opacity 0.4s;
+}
+.row-th img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.row.open .row-th {
+  width: 0;
+  opacity: 0;
+  margin-right: -16px;
+}
+@keyframes thGlow {
+  50% {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--or) 70%, transparent),
+      0 0 26px -2px color-mix(in srgb, var(--or) 55%, transparent);
+  }
+}
+.row .more > div > img {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--or) 35%, transparent),
+    0 0 40px -10px color-mix(in srgb, var(--or) 45%, transparent),
+    0 24px 50px -26px var(--sh);
+}
+/* the detail: label, promise, keyword points, then the small print */
+.more-t .lbl {
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.more-promise {
+  margin: 0 0 14px !important;
+  font-size: clamp(22px, 2.2vw, 30px) !important;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink) !important;
+}
+.more-pts {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.more-pts li {
+  position: relative;
+  padding-left: 20px;
+  font-size: 15px;
+  color: var(--ink2);
+}
+.more-pts li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 8px;
+  height: 8px;
+  background: var(--or);
+}
+.more-pts em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--or);
+}
+.more-common {
+  font-size: 13px !important;
+  color: var(--mute) !important;
+}
+@media (max-width: 700px) {
+  .row-th {
+    width: 48px;
+    height: 36px;
+  }
+}
+
+/* magnifier: --mag (0..1) is set by scroll for the row nearest the centre;
+   hovering a row magnifies it fully */
+.row {
+  --mag: 0;
+  position: relative;
+  border-radius: var(--radius-md);
+  transition:
+    grid-template-rows 0.7s var(--ease),
+    background 0.4s,
+    box-shadow 0.4s;
+}
+.row h3 {
+  transform-origin: 0 50%;
+  scale: calc(1 + var(--mag) * 0.12);
+  transition:
+    scale 0.35s var(--ease),
+    color 0.3s,
+    transform 0.6s var(--ease);
+}
+.row > p {
+  opacity: calc(0.55 + var(--mag) * 0.45);
+  transition: opacity 0.35s;
+}
+.row-th {
+  scale: calc(1 + var(--mag) * 0.25);
+  transition:
+    scale 0.35s var(--ease),
+    width 0.5s var(--ease),
+    opacity 0.4s;
+}
+.row:hover {
+  --mag: 1 !important;
+  background: color-mix(in srgb, var(--or) 6%, transparent);
+  box-shadow: 0 0 0 12px color-mix(in srgb, var(--or) 6%, transparent);
+}
+.row:hover h3 {
+  color: var(--or);
+}
+
+/* the six cubes, bigger and on a loop: they spread out and light up one by
+   one (each with its discipline), then gather into one solid block, and again */
+.one-blocks {
+  position: relative;
+  display: block;
+  width: min(100%, 360px);
+  height: 96px;
+  margin-top: 26px;
+  font-size: 0;
+}
+.one-blocks b {
+  --s: clamp(30px, 3.4vw, 42px);
+  --gap: calc(var(--s) * 1.45);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 6px;
+  background: linear-gradient(145deg, #ff8a5f, var(--or) 55%, #b93c18);
+  box-shadow:
+    inset 3px 3px 0 rgb(255 255 255 / 0.25),
+    inset -3px -3px 0 rgb(0 0 0 / 0.18),
+    0 10px 24px -10px var(--or);
+  translate: calc(var(--i) * var(--gap)) 18px;
+}
+.one-blocks b i {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  translate: -50% 0;
+  font: 600 10px/1 var(--mono, monospace);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--or);
+  font-style: normal;
+  opacity: 0;
+}
+.one.in .one-blocks b {
+  animation:
+    cubeLoop 7s cubic-bezier(0.5, 0, 0.3, 1) infinite,
+    cubeLit 7s ease-out calc(var(--i) * 0.4s) infinite both;
+}
+.one.in .one-blocks b i {
+  animation: cubeTag 7s ease-out calc(var(--i) * 0.4s) infinite both;
+}
+@keyframes cubeLoop {
+  0%,
+  42% {
+    translate: calc(var(--i) * var(--gap)) 18px;
+    rotate: 0deg;
+  }
+  56%,
+  80% {
+    translate: calc(var(--c) * var(--s) + var(--gap) * 1.6) calc(var(--r) * var(--s) + 4px);
+    rotate: 0deg;
+    border-radius: 0;
+  }
+  92%,
+  100% {
+    translate: calc(var(--i) * var(--gap)) 18px;
+  }
+}
+@keyframes cubeLit {
+  0% {
+    scale: 0.6;
+    filter: brightness(0.5) saturate(0.4);
+  }
+  5% {
+    scale: 1.3;
+    filter: brightness(1.35);
+  }
+  10%,
+  100% {
+    scale: 1;
+    filter: none;
+  }
+}
+@keyframes cubeTag {
+  0%,
+  16%,
+  100% {
+    opacity: 0;
+  }
+  4%,
+  10% {
+    opacity: 1;
+  }
+}

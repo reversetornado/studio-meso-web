@@ -1,0 +1,423 @@
+/* Featured work: a 3D ring of large photographs that turns as you scroll.
+   Several projects are visible at once; the front one is full size. Each
+   photo resolves from MESO-orange blocks the first time it comes forward. */
+.work {
+  height: calc(var(--n, 16) * 55vh + 100vh);
+}
+.work .stick {
+  pointer-events: auto;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  padding: clamp(78px, 12vh, 120px) 0 clamp(16px, 4vh, 40px);
+}
+.work-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding: 0 var(--edge);
+}
+.work-head > p {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--ink2);
+  font-size: 14px;
+}
+.ring-stage {
+  /* the arc fills the whole sticky screen; heading and footer sit on top */
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  perspective: 1600px;
+  perspective-origin: 50% 45%;
+  overflow: visible;
+}
+.ring {
+  position: absolute;
+  left: 50%;
+  top: var(--rt, 51%);
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.slide {
+  --h: var(--sh, min(62vh, 780px));
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: var(--h);
+  width: calc(var(--h) * min(var(--r), 1.6));
+  translate: -50% -50%;
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  transform-style: preserve-3d;
+  transition: filter 0.4s;
+}
+.slide-ph {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  box-shadow: 0 50px 80px -40px var(--sh);
+  background: var(--gl);
+}
+.slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.slide:focus-visible {
+  outline: none;
+}
+.slide:focus-visible .slide-ph {
+  outline: 2px solid var(--or2);
+  outline-offset: 4px;
+}
+/* block reveal: a grid of orange cells that clears in a random order */
+.tiles {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  pointer-events: none;
+}
+.tiles i {
+  background: var(--brand);
+  opacity: 1;
+  transform: scale(1.02);
+  transition:
+    opacity 0.5s steps(3),
+    transform 0.6s var(--ease);
+  transition-delay: var(--t, 0s);
+}
+.tiles i:nth-child(3n) {
+  background: #2b2a29;
+}
+.tiles i:nth-child(7n) {
+  background: #efe7df;
+}
+.slide.seen .tiles i {
+  opacity: 0;
+  transform: scale(0.2);
+}
+.work-foot {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(16px, 3vw, 40px);
+  padding: 0 var(--edge);
+}
+.now {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 12px;
+  align-items: baseline;
+  width: 300px;
+}
+.now b,
+.now span:last-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.now .mono {
+  grid-row: span 2;
+  align-self: center;
+}
+.now b {
+  font-size: 18px;
+  font-variation-settings: var(--wide);
+  letter-spacing: -0.005em;
+}
+.now span:last-child {
+  font-size: 13px;
+  color: var(--mute);
+}
+.wbar {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  margin-bottom: 10px;
+  height: 2px;
+  background: var(--line);
+}
+.wbar i {
+  display: block;
+  height: 100%;
+  background: var(--or);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+@media (max-width: 900px) {
+  .ring {
+    left: 50%;
+    top: var(--rt, 52%);
+  }
+  .wdisc {
+    display: none;
+  }
+  .work-foot {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .now {
+    width: auto;
+    min-width: 0;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .wquote {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    white-space: normal;
+    margin-bottom: 8px;
+  }
+}
+@media (max-width: 700px) {
+  .slide {
+    --h: var(--sh, 54vh);
+    width: min(calc(var(--h) * min(var(--r), 1.4)), 84vw);
+  }
+  .now {
+    min-width: 0;
+  }
+  .now b {
+    font-size: 16px;
+  }
+  .now .mono {
+    display: none;
+  }
+  .work-foot {
+    padding-right: 86px;
+  }
+  .work-head > p {
+    display: none;
+  }
+}
+
+/* Discipline panel: as the photos of one discipline pass, its 3D model builds
+   on the left (rendered by the WebGL canvas behind this section). */
+.wdisc {
+  /* fixed size, so the box never jumps as disciplines change */
+  width: 290px;
+  flex: none;
+  padding: 14px 18px 16px;
+  border-radius: var(--radius-md);
+}
+.wdisc h3 {
+  margin: 6px 0 12px;
+  font-size: 18px;
+  line-height: 1.2;
+  height: 2.4em;
+  display: flex;
+  align-items: flex-start;
+  overflow: hidden;
+  letter-spacing: -0.005em;
+}
+/* the line under the photos: one per project, then a closing line */
+.wquote {
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(15px, 1.45vw, 22px);
+  font-weight: 400;
+  font-variation-settings: var(--wide);
+  letter-spacing: -0.005em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.wquote::before {
+  content: '';
+  display: inline-block;
+  width: 0.42em;
+  height: 0.42em;
+  margin-right: 0.5em;
+  vertical-align: 0.12em;
+  background: var(--or);
+}
+.wquote.in {
+  animation: wq 0.9s var(--ease);
+}
+@keyframes wq {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(6px);
+  }
+}
+
+.dindex {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+.dindex li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 13px;
+  font-weight: 500;
+  font-variation-settings: var(--wide);
+  color: var(--mute);
+  transition:
+    color 0.4s,
+    transform 0.5s var(--ease);
+}
+.dindex li.on {
+  color: var(--ink);
+  transform: translateX(8px);
+}
+.dindex li.on .mono {
+  color: var(--or);
+}
+.dword {
+  position: absolute;
+  left: var(--edge);
+  bottom: clamp(70px, 13vh, 130px);
+  margin: 0;
+  font-size: clamp(56px, 9vw, 150px);
+  font-weight: 400;
+  font-variation-settings: var(--wide);
+  letter-spacing: -0.01em;
+  line-height: 0.9;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--or) 45%, var(--line));
+  text-transform: uppercase;
+  pointer-events: none;
+  z-index: -1;
+  /* a slow, quiet glow breathing out of the outline */
+  animation: dGlow 4.5s ease-in-out infinite;
+}
+@keyframes dGlow {
+  0%,
+  100% {
+    text-shadow: 0 0 0 transparent;
+  }
+  50% {
+    text-shadow:
+      0 0 18px color-mix(in srgb, var(--or) 22%, transparent),
+      0 0 46px color-mix(in srgb, var(--or) 12%, transparent);
+  }
+}
+.dword.in {
+  animation:
+    dw 1.2s var(--ease),
+    dGlow 4.5s 1.2s ease-in-out infinite;
+}
+@keyframes dw {
+  from {
+    opacity: 0;
+    letter-spacing: 0.05em;
+  }
+}
+@media (max-width: 900px) {
+  .dword {
+    font-size: 16vw;
+    top: 30%;
+    bottom: auto;
+  }
+}
+
+/* phones held sideways: split like desktop, with less chrome */
+@media (orientation: landscape) and (max-height: 600px) {
+  .work .stick {
+    padding-top: 64px;
+  }
+  .work-head .lbl,
+  .wdisc,
+  .dword {
+    display: none;
+  }
+  .work-head h2 {
+    font-size: 22px;
+  }
+  .ring {
+    top: var(--rt, 51%);
+  }
+  .slide {
+    --h: var(--sh, 42vh);
+  }
+  .wquote {
+    display: none;
+  }
+}
+/* short screens (landscape tablets, small laptops): keep everything in view */
+@media (max-height: 820px) and (min-width: 901px) {
+  .dindex {
+    display: none;
+  }
+  .wdisc h3 {
+    margin-bottom: 0;
+  }
+  .slide {
+    --h: var(--sh, min(56vh, 540px));
+  }
+  .dword {
+    font-size: clamp(48px, 15vh, 120px);
+  }
+}
+
+/* side photos dim with distance from the front (set by gallery.js) */
+.slide-ph::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: var(--dim, 0);
+  pointer-events: none;
+}
+
+.work-head,
+.work-foot,
+.wdisc {
+  position: relative;
+  z-index: 2;
+}
+/* the photos float behind; the caption row always sits at the bottom */
+.work-foot {
+  align-self: end;
+  align-content: end;
+}
+.slide {
+  pointer-events: auto;
+}
+
+/* the last slide: an open invitation */
+.slide-you .slide-ph {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 14px;
+  text-align: center;
+  padding: 24px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 19px, color-mix(in srgb, var(--or) 10%, transparent) 19px 20px),
+    repeating-linear-gradient(90deg, transparent 0 19px, color-mix(in srgb, var(--or) 10%, transparent) 19px 20px),
+    var(--bg);
+  outline: 2px dashed color-mix(in srgb, var(--or) 55%, transparent);
+  outline-offset: -14px;
+}
+.slide-you canvas {
+  width: 96px;
+  height: 96px;
+}
+.slide-you b {
+  font-size: clamp(22px, 2.6vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.slide-you small {
+  font-size: 14px;
+  color: var(--ink2);
+  max-width: 30ch;
+}
+.slide-you em {
+  font-style: normal;
+  color: var(--or);
+}

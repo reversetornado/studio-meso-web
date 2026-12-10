@@ -1,0 +1,13 @@
+{
+  "name": "studio-meso-web",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Studio MESO website: static, pre-rendered, content-driven. Zero runtime dependencies beyond vendored three.js and Lenis.",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --watch",
+    "check": "node scripts/validate.mjs"
+  }
+}

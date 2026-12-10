@@ -1,0 +1,22 @@
+name = "studio-meso-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Public, non-secret settings. Secrets are set with `npx wrangler secret put NAME` (see README.md).
+[vars]
+ALLOWED_ORIGINS = "https://studiomeso.co.in,https://www.studiomeso.co.in"
+CLAUDE_MODEL = "claude-opus-5-5"
+WA_TEMPLATE = "meso_lead_alert"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "meso"
+database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "meso-enquiry-photos"
+
+[observability]
+enabled = true

@@ -1,0 +1,2000 @@
+{
+  "_readme": "Single source of truth for all website copy, people, projects and contact details. Edit this file, then run `npm run build`. See docs/CONTENT-GUIDE.md.",
+  "site": {
+    "name": "Studio MESO",
+    "legalName": "Studio MESO",
+    "url": "https://studiomeso.co.in/",
+    "locale": "en_IN",
+    "title": "Studio MESO | Exhibition, Museum & Interior Design, Delhi NCR",
+    "description": "Delhi NCR design studio for exhibition stands, museums, experience centres, retail, offices and homes. From concept narrative to turnkey execution.",
+    "keywords": [
+      "exhibition stand design Delhi",
+      "exhibition pavilion design",
+      "museum design India",
+      "experience centre design",
+      "retail store design",
+      "office interior design Delhi",
+      "brand identity design",
+      "turnkey exhibition contractor"
+    ],
+    "ogImage": "img/brand/og-cover.jpg",
+    "foundingYear": 2012,
+    "yearsOfPractice": 14,
+    "copyrightYear": 2026,
+    "fonts": {
+      "display": "Archivo",
+      "mono": "IBM Plex Mono"
+    }
+  },
+  "contact": {
+    "email": "hey@studiomeso.co.in",
+    "phone": "+919015195108",
+    "phoneDisplay": "+91 90151 95108",
+    "whatsapp": "919015195108",
+    "hours": "9:00 am to 6:00 pm",
+    "hoursSchema": "Mo-Sa 09:00-18:00",
+    "address": {
+      "street": "2nd Floor, B5 Park End, Vikas Marg, near Preet Vihar Metro Station",
+      "locality": "Delhi",
+      "region": "Delhi",
+      "postalCode": "110092",
+      "country": "IN"
+    },
+    "uploadEndpoint": "",
+    "_uploadEndpointNote": "Leave empty until a backend exists. When set (e.g. https://api.studiomeso.co.in/v1/enquiries), the 'Send photos of your space' sheet POSTs multipart/form-data there. See docs/ARCHITECTURE.md#upload-endpoint.",
+    "chatEndpoint": "",
+    "_chatEndpointNote": "Base URL of the backend in backend/ (e.g. https://api.studiomeso.co.in). Empty = the chat runs as a guided form that hands the lead to WhatsApp.",
+    "_testNote": "TEMPORARY test number (asked 7 Dec 2026). Studio number was +91 98915 03409 / whatsapp 919891503409. Switch back before launch."
+  },
+  "social": [
+    {
+      "id": "instagram",
+      "label": "Instagram",
+      "url": "https://www.instagram.com/studiomeso_design/"
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/company/studiomeso.co.in/"
+    },
+    {
+      "id": "facebook",
+      "label": "Facebook",
+      "url": "https://www.facebook.com/StudioMesopotamia/"
+    },
+    {
+      "id": "x",
+      "label": "X",
+      "url": "https://x.com/meso_studio"
+    }
+  ],
+  "nav": [
+    {
+      "label": "Process",
+      "href": "#build"
+    },
+    {
+      "label": "Studio",
+      "href": "#studio"
+    },
+    {
+      "label": "Team",
+      "href": "#team"
+    },
+    {
+      "label": "Work",
+      "href": "#work"
+    },
+    {
+      "label": "Places",
+      "href": "#map"
+    },
+    {
+      "label": "Services",
+      "href": "#services"
+    },
+    {
+      "label": "Insights",
+      "href": "#insights"
+    },
+    {
+      "label": "Clients",
+      "href": "#clients"
+    },
+    {
+      "label": "All projects",
+      "href": "#projects"
+    }
+  ],
+  "hero": {
+    "h1": "Studio MESO, spatial and communication design studio, Delhi NCR",
+    "intro": "A multidisciplinary design studio for Spatial and Communication Design. From conceptual narratives to turnkey execution.",
+    "cue": "Scroll to build the mark",
+    "tagline": "Crafting <em>iconic spaces</em><br>with purpose."
+  },
+  "process": {
+    "label": "How we work",
+    "title": "From your first call to <em>the final install.</em>",
+    "text": "Seven simple steps, one team, no hand-offs. Scroll and watch a real Studio MESO pavilion come together while you read how easy it is.",
+    "stepsLabel": "Your journey",
+    "stages": [
+      {
+        "kicker": "We pick up.",
+        "title": "You reach out",
+        "text": "A call, a WhatsApp, a photo of your space or a sketch on a napkin. Tell us what you need and we reply the same day."
+      },
+      {
+        "kicker": "We listen.",
+        "title": "We meet",
+        "text": "We visit, walk the space with you and listen: your brand, your audience, your budget and your timeline, all on one page."
+      },
+      {
+        "kicker": "We think.",
+        "title": "Problem & solution",
+        "text": "We define the real problem, then weigh the options: what the space must achieve, what it should cost and what it will return."
+      },
+      {
+        "kicker": "We commit.",
+        "title": "Deal & advance",
+        "text": "One clear proposal with a fixed scope. A simple advance, and your project has a team and a date on our calendar."
+      },
+      {
+        "kicker": "We imagine.",
+        "title": "Idea & concept",
+        "text": "Moodboards, a story for the space and 3D options you can walk through. Pick, mix and refine with us."
+      },
+      {
+        "kicker": "You decide.",
+        "title": "Approval",
+        "text": "You sign off the final design, materials and drawings. Everything is agreed, so there are no surprises after this."
+      },
+      {
+        "kicker": "We deliver.",
+        "title": "Build & install",
+        "text": "Our own team fabricates, installs and hands over on time, and we stay until the lights come on."
+      }
+    ],
+    "closing": {
+      "label": "What design gives back",
+      "promise": "We improve. <em>We elevate.</em> We scale you up.",
+      "title": "Premium design that <em>pays&nbsp;back.</em>",
+      "text": "We use design and execution to add value to what you already have, and to grow your business from the first impression to the final sale."
+    },
+    "outcomes": [
+      {
+        "icon": "eye",
+        "title": "Better visibility",
+        "text": "Stand out on a crowded show floor or high street.",
+        "demo": "On a busy show floor people decide in about three seconds where to look. Height, a clear silhouette and light pull eyes from across the aisle, before anyone reads a word."
+      },
+      {
+        "icon": "steps",
+        "title": "More footfall",
+        "text": "Spaces people want to step into, and stay in.",
+        "demo": "An open front, a clear way in and something worth walking towards. We plan the path so stepping in feels natural, and staying feels better."
+      },
+      {
+        "icon": "spark",
+        "title": "Stronger brand recall",
+        "text": "A story visitors remember after they leave.",
+        "demo": "People forget specs and remember moments. One strong idea, told in space, colour and light, is what they still talk about on the drive home."
+      },
+      {
+        "icon": "heart",
+        "title": "Customers who come back",
+        "text": "Experiences that turn first visits into loyalty.",
+        "demo": "A space that’s easy, warm and a little delightful earns a second visit. Then a third. That’s where loyalty quietly starts."
+      },
+      {
+        "icon": "up",
+        "title": "More revenue",
+        "text": "Environments built to turn attention into business.",
+        "demo": "Attention becomes enquiries, enquiries become orders. Good design is not decoration, it’s one of the hardest-working sales tools you own."
+      }
+    ]
+  },
+  "studio": {
+    "label": "Our story",
+    "manifesto": "We are a multidisciplinary design studio specializing in Spatial and Communication Design. For over 14 years, we have partnered with global brands and government institutions to deliver immersive environments that work.",
+    "pillars": [
+      {
+        "title": "A spark of <em>energy</em>",
+        "text": "We don't believe in the dull or the dated. Spaces and visuals that are fun, stimulating, and impossible to ignore.",
+        "icon": "spark",
+        "tags": [
+          "Bold ideas",
+          "Energy",
+          "Fun that works"
+        ]
+      },
+      {
+        "title": "The art of the <em>narrative</em>",
+        "text": "We act as the bridge, using minimalist, intuitive design to tell your story simply, clearly, and beautifully.",
+        "icon": "bubble",
+        "tags": [
+          "Storytelling",
+          "Clarity",
+          "Minimal, intuitive"
+        ]
+      },
+      {
+        "title": "Solving the <em>puzzle</em>",
+        "text": "We dive into your challenges to uncover solutions that aren't just beautiful, but strategically built to work in the real world.",
+        "icon": "puzzle",
+        "tags": [
+          "Research first",
+          "Strategy",
+          "Real-world fit"
+        ]
+      },
+      {
+        "title": "Premium, down to the <em>detail</em>",
+        "text": "Materials you want to touch, light that flatters, joinery that disappears. The finish is where people feel the difference.",
+        "icon": "gem",
+        "tags": [
+          "Materials",
+          "Lighting",
+          "Finishes",
+          "Detailing"
+        ]
+      },
+      {
+        "title": "Crafted by our own <em>hands</em>",
+        "text": "Concept, drawings, fabrication and install by one team. Nothing is lost between the render and the real thing.",
+        "icon": "hammer",
+        "tags": [
+          "In-house build",
+          "Quality checks",
+          "On-site supervision"
+        ]
+      },
+      {
+        "title": "Built to <em>perform</em>",
+        "text": "Every space is designed to be noticed, remembered and returned to. Beautiful is the start. Results are the point.",
+        "icon": "up",
+        "tags": [
+          "Footfall",
+          "Brand recall",
+          "Revenue"
+        ]
+      }
+    ],
+    "stepsTitle": "Six steps up. <em>That’s how premium is built.</em>"
+  },
+  "team": {
+    "label": "The team",
+    "title": "The people behind <em>every detail.</em>",
+    "lead": {
+      "id": "kajal",
+      "name": "Kajal Gutgutia",
+      "focus": "Vision & design",
+      "role": "Design Principal, Founder",
+      "photo": "img/team/kajal.webp",
+      "summary": "Every design decision at Studio MESO is hers. Kajal leads each project from the first narrative to the final install, and personally shapes the graphics, materials and detailing that make a MESO space recognisable.",
+      "bio": [
+        "Kajal founded Studio MESO as a multidisciplinary practice for spatial and communication design. Every design decision passes through her: she sets the narrative of each project and personally shapes the graphics, materials and finishing details, across museums, exhibition pavilions, stores, offices and homes.",
+        "Her belief is simple: every great collaboration starts with a conversation. Listen first, understand the client's world, then build something extraordinary together."
+      ],
+      "facts": [
+        {
+          "label": "Role",
+          "value": "Design Principal and Founder"
+        },
+        {
+          "label": "Leads",
+          "value": "All design decisions, graphics and detailing"
+        },
+        {
+          "label": "Practice",
+          "value": "14+ years of spatial and communication design, Delhi NCR"
+        },
+        {
+          "label": "Education",
+          "value": "National Institute of Design (NID), Ahmedabad, Class of 2004, Communication & Space Design"
+        }
+      ]
+    },
+    "members": [
+      {
+        "id": "abhijeet",
+        "name": "Abhijeet Kumar",
+        "focus": "Architecture",
+        "role": "General Manager, Design & Architecture",
+        "photo": "img/team/abhijeet.webp"
+      },
+      {
+        "id": "shelka",
+        "name": "Shelka Aggarwal",
+        "focus": "Interiors",
+        "role": "Senior Executive, Interior Design",
+        "photo": "img/team/shelka.webp"
+      },
+      {
+        "id": "sandeep",
+        "name": "Sandeep Sharma",
+        "focus": "Partnerships",
+        "role": "Business Development Manager",
+        "photo": "img/team/sandeep.webp"
+      },
+      {
+        "id": "bridhi",
+        "name": "Bridhi Garodia",
+        "focus": "Brand & graphics",
+        "role": "Executive, Brand Strategy & Graphics",
+        "photo": "img/team/bridhi.webp"
+      },
+      {
+        "id": "debroop",
+        "name": "Debroop Roy Choudhury",
+        "focus": "Architecture",
+        "role": "Executive, Architecture",
+        "photo": "img/team/debroop.webp"
+      },
+      {
+        "id": "armaan",
+        "name": "Armaan Hasan",
+        "focus": "3D visualisation",
+        "role": "Executive, 3D Visualisation",
+        "photo": "img/team/armaan.webp"
+      },
+      {
+        "id": "manjima",
+        "name": "Manjima Das",
+        "focus": "Architecture",
+        "role": "Executive, Architecture",
+        "photo": "img/team/manjima.webp"
+      },
+      {
+        "id": "jay",
+        "name": "Jay Kumar Hind",
+        "focus": "Operations",
+        "role": "Operations & Accounts",
+        "photo": "img/team/jay.webp"
+      }
+    ]
+  },
+  "categories": [
+    "Exhibitions",
+    "Museums",
+    "Retail & F&B",
+    "Offices & homes",
+    "Branding"
+  ],
+  "projects": [
+    {
+      "id": "imperial",
+      "name": "Imperial Fragrances",
+      "type": "Pavilion, Sugandh India 2026",
+      "category": "Exhibitions",
+      "model": "exhibitions",
+      "image": "img/projects/imperial.webp",
+      "ratio": 1.92,
+      "featured": true,
+      "year": "2026",
+      "event": "Sugandh India",
+      "city": "Kolkata",
+      "country": "India",
+      "text": "Roots. Rhythms. Renders. Bengal’s heritage reimagined for Imperial Fragrances: tradition meets innovation.",
+      "images": [
+        "img/projects/imperial-sugandh-1.webp",
+        "img/projects/imperial-sugandh-2.webp",
+        "img/projects/imperial-sugandh-3.webp"
+      ],
+      "line": "Heritage you can walk into."
+    },
+    {
+      "id": "imperial-dubai",
+      "name": "Imperial Fragrances",
+      "type": "Two-storey booth, Beautyworld Dubai 2026",
+      "category": "Exhibitions",
+      "model": "exhibitions",
+      "image": "img/projects/imperial-dubai-1.webp",
+      "ratio": 1.294,
+      "featured": true,
+      "year": "2026",
+      "event": "Beautyworld Middle East",
+      "city": "Dubai",
+      "country": "UAE",
+      "text": "A two-storey exhibition booth, designed and executed by Studio MESO, blending timeless elegance with modern design.",
+      "images": [
+        "img/projects/imperial-dubai-2.webp",
+        "img/projects/imperial-dubai-3.webp"
+      ],
+      "line": "Two floors. One unforgettable first impression."
+    },
+    {
+      "id": "akanksha-frankfurt",
+      "name": "Akanksha International",
+      "type": "Booth, Ambiente Frankfurt 2024",
+      "category": "Exhibitions",
+      "model": "exhibitions",
+      "image": "img/projects/akanksha-frankfurt-1.webp",
+      "ratio": 1.126,
+      "featured": true,
+      "year": "2024",
+      "event": "Ambiente",
+      "city": "Frankfurt",
+      "country": "Germany",
+      "text": "A booth where you couldn’t see a single product from the outside, and that was entirely the point. A translucent veil invited visitors in to discover the collection.",
+      "images": [
+        "img/projects/akanksha-frankfurt-2.webp",
+        "img/projects/akanksha-frankfurt-3.webp",
+        "img/projects/akanksha-frankfurt-4.webp",
+        "img/projects/akanksha-unified-1.webp",
+        "img/projects/akanksha-unified-2.webp"
+      ],
+      "line": "Hide the product, and everyone wants to look."
+    },
+    {
+      "id": "aac-istanbul",
+      "name": "AAC",
+      "type": "Booth, Beautyworld Istanbul",
+      "category": "Exhibitions",
+      "model": "exhibitions",
+      "image": "img/projects/aac-istanbul-1.webp",
+      "ratio": 1.268,
+      "featured": true,
+      "year": "2026",
+      "event": "Beautyworld Istanbul",
+      "city": "Istanbul",
+      "country": "Türkiye",
+      "text": "Architecture should do more than stand; it should speak. The brand’s “circle” evolved into a morphing, molecular DNA that flows through every wall and canopy.",
+      "images": [
+        "img/projects/aac-istanbul-2.webp",
+        "img/projects/aac-istanbul-3.webp"
+      ],
+      "line": "A brand idea, turned into architecture."
+    },
+    {
+      "id": "pentachem-dubai",
+      "name": "Penta Chem",
+      "type": "Booth, Beautyworld Middle East",
+      "category": "Exhibitions",
+      "model": "exhibitions",
+      "image": "img/projects/pentachem-dubai-1.webp",
+      "ratio": 1.727,
+      "featured": true,
+      "year": "2026",
+      "event": "Beautyworld Middle East",
+      "city": "Dubai",
+      "country": "UAE",
+      "text": "Chemistry meets architectural elegance. Warm wood and illuminated panels create a sleek space to connect: the studio’s eighth global partnership.",
+      "images": [
+        "img/projects/pentachem-dubai-2.webp",
+        "img/projects/pentachem-dubai-3.webp"
+      ],
+      "line": "Chemistry, made warm enough to linger in."
+    },
+    {
+      "id": "surbhi",
+      "name": "Surbhi Textiles",
+      "type": "Exhibition booth, Bharat Tex 2026",
+      "category": "Exhibitions",
+      "model": "exhibitions",
+      "image": "img/projects/surbhi-1.webp",
+      "ratio": 1.497,
+      "featured": true,
+      "year": "2026",
+      "event": "Bharat Tex",
+      "city": "New Delhi",
+      "country": "India",
+      "text": "Textile tales unfold: Surbhi Textiles’ vision brought to life through thoughtful spatial design and an immersive brand experience.",
+      "images": [
+        "img/projects/surbhi-2.webp",
+        "img/projects/surbhi-3.webp"
+      ],
+      "line": "Fabric tells the story. The space turns the page."
+    },
+    {
+      "id": "abhinav",
+      "name": "Abhinav Perfumers",
+      "type": "36 sqm pavilion, Sugandh",
+      "category": "Exhibitions",
+      "model": "exhibitions",
+      "image": "img/projects/abhinav-1.webp",
+      "ratio": 1.304,
+      "featured": false,
+      "event": "Sugandh India",
+      "city": "Kolkata",
+      "country": "India",
+      "text": "How do you design for a sense you can’t see? Thirty years of olfactory mastery turned into a 36 sqm, counter-free landscape: a reimagined Bengal hand fan, a soft draped canopy and five scent chambers shape the journey.",
+      "images": [
+        "img/projects/abhinav-2.webp",
+        "img/projects/abhinav-3.webp"
+      ]
+    },
+    {
+      "id": "evergreen",
+      "name": "Evergreen Industries",
+      "type": "Expo booth, a forest canopy",
+      "category": "Exhibitions",
+      "model": "exhibitions",
+      "image": "img/projects/evergreen-1.webp",
+      "ratio": 1.0,
+      "featured": false,
+      "text": "The expo floor reimagined as a forest canopy. Rigid grids traded for organic curves and arched niches, blending retail clarity with the fluidity of nature. Design that grows.",
+      "images": [
+        "img/projects/evergreen-2.webp",
+        "img/projects/evergreen-3.webp"
+      ]
+    },
+    {
+      "id": "elofic",
+      "name": "Elofic",
+      "type": "Exhibition booth",
+      "category": "Exhibitions",
+      "model": "exhibitions",
+      "image": "img/projects/elofic-1.webp",
+      "ratio": 1.0,
+      "featured": false,
+      "text": "A circular logo translated into a bold hexagonal spatial system. Gateway frames shape the flow, concentric patterns build cohesion and a Legacy Wall anchors the story.",
+      "images": [
+        "img/projects/elofic-2.webp",
+        "img/projects/elofic-3.webp"
+      ]
+    },
+    {
+      "id": "aace-paris",
+      "name": "AACE (Allied Associate Chemicals Europe)",
+      "type": "Booth, Simparr Paris 2024",
+      "category": "Exhibitions",
+      "model": "exhibitions",
+      "image": "img/projects/aace-paris-1.webp",
+      "ratio": 0.995,
+      "featured": false,
+      "year": "2024",
+      "event": "Simparr",
+      "city": "Paris",
+      "country": "France",
+      "text": "Designing a pause: minimalism that invites visitors into a space of quiet material clarity.",
+      "images": [
+        "img/projects/aace-paris-2.webp",
+        "img/projects/aace-paris-3.webp"
+      ]
+    },
+    {
+      "id": "aacipl-dubai",
+      "name": "Associate Allied Chemical (AACIPL)",
+      "type": "Booth, Beautyworld Dubai 2025",
+      "category": "Exhibitions",
+      "model": "exhibitions",
+      "image": "img/projects/aacipl-dubai-1.webp",
+      "ratio": 1.0,
+      "featured": false,
+      "year": "2025",
+      "event": "Beautyworld Middle East",
+      "city": "Dubai",
+      "country": "UAE",
+      "text": "A long-standing association: brand colours kept consistent, materials made experimental. This time, all things permeable.",
+      "images": [
+        "img/projects/aacipl-dubai-2.webp",
+        "img/projects/aacipl-dubai-3.webp"
+      ]
+    },
+    {
+      "id": "kauri",
+      "name": "KAURI",
+      "type": "Exhibition booth",
+      "category": "Exhibitions",
+      "model": "exhibitions",
+      "image": "img/projects/kauri-1.webp",
+      "ratio": 2.156,
+      "featured": false,
+      "text": "Modern, sophisticated craftsmanship: muted grey walls and structural frames with warm natural-wood furniture, creating intimate, raised domestic displays.",
+      "images": [
+        "img/projects/kauri-2.webp",
+        "img/projects/kauri-3.webp"
+      ]
+    },
+    {
+      "id": "earth-n-heaven",
+      "name": "Earth-n-Heaven",
+      "type": "Booth, Design Democracy 2026",
+      "category": "Exhibitions",
+      "model": "exhibitions",
+      "image": "img/projects/earth-n-heaven-1.webp",
+      "ratio": 1.088,
+      "featured": false,
+      "year": "2026",
+      "event": "Design Democracy",
+      "text": "Designing spaces that let art speak: earthy tones, gallery-inspired framing and thoughtful lighting put intricate tapestries in the spotlight.",
+      "images": [
+        "img/projects/earth-n-heaven-2.webp",
+        "img/projects/earth-n-heaven-3.webp"
+      ]
+    },
+    {
+      "id": "aarav",
+      "name": "Aarav",
+      "type": "Exhibition stand",
+      "category": "Exhibitions",
+      "model": "exhibitions",
+      "image": "img/projects/aarav.webp",
+      "ratio": 1.753,
+      "featured": false
+    },
+    {
+      "id": "booth",
+      "name": "Exhibition stand",
+      "type": "Trade fair",
+      "category": "Exhibitions",
+      "model": "exhibitions",
+      "image": "img/projects/booth.webp",
+      "ratio": 1.333,
+      "featured": false,
+      "_todo": "Confirm client name with the studio"
+    },
+    {
+      "id": "parsons",
+      "name": "Parsons Experience Centre",
+      "type": "Corporate experience centre",
+      "category": "Museums",
+      "model": "museums",
+      "image": "img/projects/parsons-1.webp",
+      "ratio": 1.5,
+      "featured": true,
+      "year": "2026",
+      "text": "Tracing a journey of enterprise, gratitude and legacy: Parsons Nutritionals’ growth (1989–2026), its founder’s tribute and NDRI’s nurturing spirit, brought to life through spatial storytelling.",
+      "images": [
+        "img/projects/parsons-2.webp",
+        "img/projects/parsons-3.webp",
+        "img/projects/parsons-4.webp"
+      ],
+      "line": "Thirty-seven years, told in a single walk."
+    },
+    {
+      "id": "museum",
+      "name": "Experiential gallery",
+      "type": "Museums",
+      "category": "Museums",
+      "model": "museums",
+      "image": "img/projects/museum.webp",
+      "ratio": 1.333,
+      "featured": true,
+      "_todo": "Confirm project name with the studio",
+      "line": "Some stories need room to breathe."
+    },
+    {
+      "id": "havells",
+      "name": "Havells",
+      "type": "Retail store",
+      "category": "Retail & F&B",
+      "model": "retail",
+      "image": "img/projects/havells.webp",
+      "ratio": 0.536,
+      "featured": true,
+      "line": "A store you can read from across the street."
+    },
+    {
+      "id": "madhulika",
+      "name": "Madhulika",
+      "type": "Restaurant",
+      "category": "Retail & F&B",
+      "model": "retail",
+      "image": "img/projects/madhulika.webp",
+      "ratio": 2.528,
+      "featured": true,
+      "line": "Good food deserves a room that remembers it."
+    },
+    {
+      "id": "lullabuy",
+      "name": "Lullabuy",
+      "type": "Kids store, Gwalior",
+      "category": "Retail & F&B",
+      "model": "retail",
+      "image": "img/projects/lullabuy.webp",
+      "ratio": 1.25,
+      "featured": true,
+      "city": "Gwalior",
+      "country": "India",
+      "line": "Built for small hands and big wonder."
+    },
+    {
+      "id": "ahsoyum",
+      "name": "Ah So Yum",
+      "type": "Food kiosk",
+      "category": "Retail & F&B",
+      "model": "retail",
+      "image": "img/projects/ahsoyum.webp",
+      "ratio": 1.333,
+      "featured": false
+    },
+    {
+      "id": "office-delhi",
+      "name": "Office, Delhi",
+      "type": "Office interior",
+      "category": "Offices & homes",
+      "model": "offices",
+      "image": "img/projects/residence.webp",
+      "ratio": 1.058,
+      "featured": true,
+      "city": "New Delhi",
+      "country": "India",
+      "text": "A calm, refined office: natural wood, soft greens and ample daylight. From quiet cabins to the breezy balcony, it balances functional, practical and formal interactions.",
+      "images": [
+        "img/projects/office-delhi-1.webp",
+        "img/projects/office-delhi-2.webp"
+      ],
+      "line": "Daylight is the best furniture."
+    },
+    {
+      "id": "cooffiz",
+      "name": "Co-offiz",
+      "type": "Co-working office",
+      "category": "Offices & homes",
+      "model": "offices",
+      "image": "img/projects/cooffiz.webp",
+      "ratio": 1.772,
+      "featured": true,
+      "line": "Where strangers start working like a team."
+    },
+    {
+      "id": "office",
+      "name": "Open-plan workspace",
+      "type": "Office",
+      "category": "Offices & homes",
+      "model": "offices",
+      "image": "img/projects/office.webp",
+      "ratio": 1.333,
+      "featured": false
+    },
+    {
+      "id": "dining",
+      "name": "Residence",
+      "type": "Dining room",
+      "category": "Offices & homes",
+      "model": "residential",
+      "image": "img/projects/dining.webp",
+      "ratio": 1.333,
+      "featured": true,
+      "line": "The table is where a home gathers."
+    },
+    {
+      "id": "kurkure",
+      "name": "Kurkure",
+      "type": "Brand immersion, Durga Puja",
+      "category": "Branding",
+      "model": "branding",
+      "image": "img/projects/kurkure.webp",
+      "ratio": 1.058,
+      "featured": true,
+      "year": "2025",
+      "event": "Durga Puja",
+      "city": "Kolkata",
+      "country": "India",
+      "text": "A high-impact brand immersion around the cultural relevance of Kolkata’s trams: a life-size traditional tram painted entirely in the brand’s orange and blue.",
+      "images": [
+        "img/projects/kurkure-tram-1.webp",
+        "img/projects/kurkure-tram-2.webp"
+      ],
+      "line": "A city icon, wearing a brand for a festival."
+    },
+    {
+      "id": "sweets",
+      "name": "Sweets Time",
+      "type": "Brand identity",
+      "category": "Branding",
+      "model": "branding",
+      "image": "img/projects/sweets.webp",
+      "ratio": 1.502,
+      "featured": true,
+      "line": "Celebration, wrapped before it is opened."
+    }
+  ],
+  "work": {
+    "label": "Featured projects",
+    "title": "Spaces that <em>work.</em>",
+    "text": "Each discipline builds itself in 3D as its projects pass by. Scroll to turn.",
+    "detailText": "Designed and delivered by Studio MESO, from concept to turnkey execution.",
+    "closing": "Your space could be next. Let’s make it work."
+  },
+  "services": {
+    "label": "Services",
+    "title": "Six disciplines. <em>One studio.</em>",
+    "text": "Every project, from a museum to a home, begins with the same question: what should a person feel when they walk in?",
+    "common": "One studio carries it from the first conversation to the final install: narrative, design, detailing, fabrication and handover.",
+    "items": [
+      {
+        "title": "Exhibitions & events",
+        "text": "Thematic pavilions, exposition design and brand showcases, from trade shows to visitor centres and public venues.",
+        "image": "img/projects/imperial2.webp",
+        "category": "Exhibitions",
+        "model": "exhibitions",
+        "short": "Exhibitions",
+        "seo": {
+          "slug": "exhibition-stand-design-delhi",
+          "metaTitle": "Exhibition Stand Design & Fabrication in Delhi NCR | Studio MESO",
+          "description": "Award-winning exhibition stands and pavilions for IHGF, Ambiente, IFJAS, IIGF and India Expo Mart. Concept, 3D design, fabrication and install by Studio MESO, Delhi.",
+          "h1": "Exhibition stands that win the show floor.",
+          "body": [
+            "A trade fair gives you three seconds of a buyer’s attention. Studio MESO designs stands and pavilions that earn those seconds: a clear story, a strong silhouette from the aisle, and a layout that moves visitors from curiosity to conversation to order.",
+            "Our stands have won Gold and Best Display awards at IHGF Delhi Fair, Ambiente India and IFJAS, and Bronze at IIGF. We handle the full job in one team: brief, concept, 3D visuals, graphics, detailing, fabrication coordination and on-site installation at India Expo Mart and venues across India.",
+            "Whether you need a compact shell-scheme upgrade or a multi-level custom pavilion, we plan for footfall, product display, meeting space and storage, and for a stand that can be reused across shows."
+          ],
+          "faq": [
+            {
+              "q": "How early should we start designing our stand?",
+              "a": "Ideally 8 to 12 weeks before the show, so there is time for concept, approvals from the organiser and fabrication. If your show is sooner, tell us the date and we will tell you honestly what is possible."
+            },
+            {
+              "q": "Do you handle fabrication and installation?",
+              "a": "Yes. One team carries the stand from concept and 3D design through detailing, fabrication coordination, on-site installation and dismantling."
+            },
+            {
+              "q": "What does an exhibition stand cost?",
+              "a": "It depends on the area, height, materials, finishes and whether parts are reused. After a short call about your brief we share a proposal with clear options."
+            }
+          ]
+        },
+        "promise": "Win the aisle in three seconds.",
+        "points": [
+          "<em>Award-winning</em> stands at IHGF, Ambiente and IFJAS",
+          "<em>Concept to install</em> with one team",
+          "Built for <em>footfall</em>, meetings and orders"
+        ]
+      },
+      {
+        "title": "Museums & experiential spaces",
+        "text": "Showcases of heritage, innovation, technology and entrepreneurial journeys: cultural spaces of state, national and international pride.",
+        "image": "img/projects/parsons-1.webp",
+        "category": "Museums",
+        "model": "museums",
+        "short": "Museums",
+        "seo": {
+          "slug": "museum-design-india",
+          "metaTitle": "Museum & Experience Centre Design in India | Studio MESO",
+          "description": "Museum, heritage gallery and corporate experience centre design: storytelling, exhibition design, interactives and graphics. Designers of PNB Dharohar, New Delhi.",
+          "h1": "Museums and experience centres that people remember.",
+          "body": [
+            "A museum is a story told in space. Studio MESO turns archives, objects and ideas into journeys that visitors understand and feel: a clear narrative arc, zones with their own mood, and graphics, light and interactives that make history personal.",
+            "We won a nationwide pitch to design PNB Dharohar, Punjab National Bank’s corporate and heritage museum at its Dwarka headquarters in New Delhi, with three galleries and the ‘Growing Tree’ installation. We also prepared the masterplan for the Rewari Steam Centre for the National Rail Museum and RITES.",
+            "We work with institutions, government bodies and corporates on heritage galleries, brand museums, visitor centres and experience centres, from research and content structure to design, fabrication coordination and installation."
+          ],
+          "faq": [
+            {
+              "q": "What does museum design include?",
+              "a": "Research and content structure, the visitor journey, spatial and exhibition design, graphics and wayfinding, showcases, lighting intent, interactives and media planning, and coordination through fabrication and installation."
+            },
+            {
+              "q": "Do you design corporate museums and experience centres?",
+              "a": "Yes. PNB Dharohar is a corporate heritage museum. We also design brand galleries, innovation centres and visitor centres for companies."
+            },
+            {
+              "q": "Can you work with our historians and curators?",
+              "a": "Yes. We build the narrative with your subject experts and turn their content into a journey visitors can follow."
+            }
+          ]
+        },
+        "promise": "Make heritage feel alive.",
+        "points": [
+          "<em>Story-led</em> galleries and visitor centres",
+          "<em>Interactive</em>, hands-on exhibits",
+          "Designed for <em>every age</em> and every visitor"
+        ]
+      },
+      {
+        "title": "Stores & restaurants",
+        "text": "Retail strategy made spatial, for every format: big or small, modest or luxurious, high-street or shop-in-shop.",
+        "image": "img/projects/madhulika.webp",
+        "category": "Retail & F&B",
+        "model": "retail",
+        "short": "Retail",
+        "seo": {
+          "slug": "retail-store-restaurant-interior-design-delhi",
+          "metaTitle": "Retail Store & Restaurant Interior Design in Delhi NCR | Studio MESO",
+          "description": "Store, showroom, shop-in-shop and restaurant interiors that sell. Brand-led retail design, fixtures and graphics for Havells, Kurkure, Madhulika, Lullabuy and more.",
+          "h1": "Stores and restaurants designed to sell.",
+          "body": [
+            "Good retail design is commercial before it is pretty. Studio MESO plans stores and restaurants around how your customer walks, looks, chooses and pays: a facade that stops people, a layout that leads them, fixtures that show product at its best and a brand they remember.",
+            "We have designed retail and food spaces for brands including Havells, Kurkure, Madhulika, Lullabuy kids store in Gwalior and Ah So Yum. Every format is in scope: flagship, high-street, mall store, shop-in-shop, kiosk and restaurant.",
+            "Because we are also a branding studio, the signage, graphics and packaging of the space come from the same hand as the interior, so the whole store speaks one language. We can also turn one successful store into a rollout kit for more locations."
+          ],
+          "faq": [
+            {
+              "q": "Can you design a format we can roll out to many stores?",
+              "a": "Yes. We design the first store as a system, with fixture families, a materials palette and a graphics kit, so later stores are faster and consistent."
+            },
+            {
+              "q": "Do you also do the shop signage and graphics?",
+              "a": "Yes. Branding, signage, wayfinding and in-store graphics are designed together with the interior."
+            },
+            {
+              "q": "Do you take projects outside Delhi?",
+              "a": "Yes. We have delivered projects in Gwalior and other cities, and coordinate site work remotely with local teams."
+            }
+          ]
+        },
+        "promise": "Turn walk-ins into buyers.",
+        "points": [
+          "<em>Retail strategy</em> made spatial",
+          "Layouts that lift <em>dwell time</em> and sales",
+          "From <em>kiosks</em> to flagship stores and restaurants"
+        ]
+      },
+      {
+        "title": "Offices",
+        "text": "Corporate interiors, boutique offices and co-work formats, planned for collaboration, interactivity and creative thinking.",
+        "image": "img/projects/office-delhi-1.webp",
+        "category": "Offices & homes",
+        "model": "offices",
+        "short": "Workplaces",
+        "seo": {
+          "slug": "office-interior-design-delhi",
+          "metaTitle": "Office Interior Design in Delhi NCR | Corporate & Co-working | Studio MESO",
+          "description": "Corporate offices, boutique studios and co-working spaces planned for collaboration and focus, with brand graphics built in. Office interior design by Studio MESO, Delhi.",
+          "h1": "Offices people want to come back to.",
+          "body": [
+            "An office now has to earn the commute. Studio MESO designs workplaces that balance focus and collaboration, with meeting rooms that work, places to think, and the company’s identity carried through graphics, colour and material.",
+            "From boutique studios to corporate floors and co-working formats such as Co-offiz, we start with how your teams actually work, then plan seating, meeting and social space, acoustics, light and storage around it.",
+            "Our brand and communication background means your values, history and culture show up on the walls, not just in the handbook."
+          ],
+          "faq": [
+            {
+              "q": "Do you design co-working spaces?",
+              "a": "Yes, including Co-offiz. Co-working needs flexible layouts, strong wayfinding and a brand members identify with, and we design all three together."
+            },
+            {
+              "q": "Can you work in an occupied office?",
+              "a": "Yes. We plan the work in phases to keep your team running during the changes."
+            },
+            {
+              "q": "Do you provide 3D visuals before we commit?",
+              "a": "Yes. You see the space in 3D and agree the materials before anything is built."
+            }
+          ]
+        },
+        "promise": "Offices people want to come to.",
+        "points": [
+          "Planned for <em>collaboration</em> and focus",
+          "Your <em>brand</em> built into every wall",
+          "Turnkey <em>fit-outs</em>, delivered on time"
+        ]
+      },
+      {
+        "title": "Residential",
+        "text": "Studio apartments to villas and penthouses, including the material, hardware and product selection.",
+        "image": "img/projects/residence.webp",
+        "category": "Offices & homes",
+        "model": "residential",
+        "short": "Homes",
+        "seo": {
+          "slug": "home-interior-design-delhi",
+          "metaTitle": "Home Interior Design in Delhi NCR | Villas & Apartments | Studio MESO",
+          "description": "Full home interiors in Delhi NCR, from studio apartments to villas and penthouses, including material, hardware and product selection. Studio MESO, Delhi.",
+          "h1": "Homes with a story of their own.",
+          "body": [
+            "Your home should feel like you, not like a catalogue. Studio MESO designs homes from studio apartments to villas and penthouses, starting with how you live: mornings, guests, storage, light and the pieces you love.",
+            "We handle space planning, joinery, lighting, and the selection of materials, hardware and products, and coordinate the work through to handover so you are not managing ten vendors.",
+            "The same eye that shapes our museums and brand spaces brings narrative, craft and detail to every room."
+          ],
+          "faq": [
+            {
+              "q": "Do you do full home interiors or single rooms?",
+              "a": "Mostly full homes and major renovations, where planning, joinery, lighting and materials can work together. Tell us about your project and we will advise honestly."
+            },
+            {
+              "q": "Do you help choose materials and products?",
+              "a": "Yes. Material, hardware and product selection is part of our residential service."
+            },
+            {
+              "q": "Where do you work?",
+              "a": "We are based in Preet Vihar, Delhi, and work across Delhi NCR and other cities."
+            }
+          ]
+        },
+        "promise": "Homes that feel like you.",
+        "points": [
+          "<em>Personal</em>, liveable interiors",
+          "Custom <em>furniture</em> and detailing",
+          "One team from <em>plan to handover</em>"
+        ]
+      },
+      {
+        "title": "Branding & communication strategy",
+        "text": "An identity tied to your mission, vision and philosophy, with a distinctive story that carries across every touchpoint.",
+        "image": "img/projects/kurkure-tram-1.webp",
+        "category": "Branding",
+        "model": "branding",
+        "short": "Branding",
+        "seo": {
+          "slug": "branding-communication-design-agency-delhi",
+          "metaTitle": "Branding & Communication Design Agency in Delhi | Studio MESO",
+          "description": "Brand identity, communication strategy, graphics, signage, wayfinding and websites, designed to work in space and on screen. Studio MESO, Delhi.",
+          "h1": "Brands that hold together, from logo to lobby.",
+          "body": [
+            "Studio MESO is a spatial and communication design studio, so we design identities that work in three dimensions: on a stand, a shopfront, a museum wall and a phone screen.",
+            "We build brand identities, communication strategy, graphics, signage and wayfinding systems, packaging and websites, rooted in your mission, vision and philosophy, with a story that carries across every touchpoint.",
+            "Because the same team designs your spaces, your brand looks and feels the same in a trade fair pavilion as on your website. This website is an example of our work."
+          ],
+          "faq": [
+            {
+              "q": "Can you rebrand an existing business?",
+              "a": "Yes. We start with what customers already recognise, keep what works and build a clearer, more distinctive system around it."
+            },
+            {
+              "q": "Do you design websites?",
+              "a": "Yes, as part of brand activation. This site is our own example."
+            },
+            {
+              "q": "Can the brand be applied to our store or stand?",
+              "a": "Yes. That is our strength: identity, graphics and space designed together."
+            }
+          ]
+        },
+        "promise": "Brands people remember.",
+        "points": [
+          "<em>Identity</em>, graphics and wayfinding",
+          "<em>Campaigns</em> and brand activations",
+          "Every touchpoint in <em>one voice</em>"
+        ]
+      }
+    ]
+  },
+  "clients": {
+    "label": "Clients",
+    "title": "We've worked with <em>amazing brands.</em>",
+    "text": "Global brands, national institutions and growing businesses.",
+    "logos": [
+      {
+        "name": "Kurkure",
+        "image": "img/clients/kurkure.webp"
+      },
+      {
+        "name": "Punjab National Bank",
+        "image": "img/clients/pnb.webp"
+      },
+      {
+        "name": "Abhinav Perfumers",
+        "image": "img/clients/abhinav-perfumers.webp"
+      },
+      {
+        "name": "National Rail Museum",
+        "image": "img/clients/national-rail-museum.webp"
+      },
+      {
+        "name": "Tianu",
+        "image": "img/clients/tianu.webp"
+      },
+      {
+        "name": "Lay’s",
+        "image": "img/clients/lays.webp"
+      },
+      {
+        "name": "PVR",
+        "image": "img/clients/pvr.webp"
+      },
+      {
+        "name": "Orient BlackSwan",
+        "image": "img/clients/orient-blackswan.webp"
+      },
+      {
+        "name": "Beruru",
+        "image": "img/clients/beruru.webp"
+      }
+    ],
+    "names": [
+      "Woodland",
+      "Haldiram’s",
+      "Future Group",
+      "Vedas Exports",
+      "Havells",
+      "Madhulika",
+      "Paragon",
+      "Ichiban",
+      "Health Freaks",
+      "Fintellect",
+      "Co-offiz",
+      "Armonia",
+      "Imperial Fragrances",
+      "Surbhi Textiles",
+      "Parsons Nutritionals",
+      "Akanksha International",
+      "Penta Chem",
+      "AAC",
+      "Elofic",
+      "Evergreen Industries",
+      "KAURI",
+      "Earth-n-Heaven",
+      "Samsonite",
+      "American Tourister"
+    ]
+  },
+  "play": {
+    "label": "One last thing",
+    "title": "Every block <em>in its place.</em>",
+    "text": "That is the whole job, really. Our mark is ten by nine blocks. Drop each one where it belongs and build it yourself.",
+    "help": "Arrows to move, Up to turn, Down to drop faster. On a phone, use the buttons or swipe.",
+    "start": "Play",
+    "restart": "Restart",
+    "again": "Play again",
+    "done": "Built in {t}, {m}. Imagine what we could build for you.",
+    "cta": "Start your project"
+  },
+  "cta": {
+    "label": "We're ready. Are you?",
+    "title": "<em>Transform</em> your vision into reality.",
+    "text": "Great stories aren't told alone. Tell us about your space, your brand or your next exhibition.",
+    "bye": "Thanks for walking all the way through our studio. Whatever you’re dreaming up, a stall, a store or a home, we’d love to hear about it over a cup of chai."
+  },
+  "enquiry": {
+    "types": [
+      "Exhibition or event",
+      "Museum or experience centre",
+      "Store or restaurant",
+      "Office",
+      "Residence",
+      "Branding and communication"
+    ]
+  },
+  "quickContact": {
+    "fabLabel": "Talk to Studio MESO",
+    "hint": "Tap to reach us",
+    "title": "Talk to Studio MESO",
+    "text": "Ask anything about your space. Or call, WhatsApp or send photos.",
+    "photoTitle": "Send photos of your space",
+    "photoText": "Snap or pick a few photos. Add your number and we'll call you back with ideas.",
+    "chatHello": "Hi, I'm the Studio MESO assistant. What are you planning?",
+    "chatChips": [
+      "Exhibition stand",
+      "Museum or gallery",
+      "Store or restaurant",
+      "Office",
+      "Home interiors",
+      "Branding"
+    ]
+  },
+  "recognition": {
+    "label": "Recognition",
+    "title": "Awarded on India's <em>biggest show floors.</em>",
+    "text": "Display awards at the country's leading trade fairs, and national pitches won for institutions.",
+    "items": [
+      {
+        "year": "2020",
+        "event": "India International Garment Fair (IIGF)",
+        "award": "Bronze",
+        "client": "Laxmipati Group"
+      },
+      {
+        "year": "2019",
+        "event": "Indian Fashion Jewellery & Accessories Show (IFJAS)",
+        "award": "Gold",
+        "client": "K Rocks"
+      },
+      {
+        "year": "2019",
+        "event": "Indian Handicrafts & Gifts Fair, Spring (EPCH)",
+        "award": "Gold",
+        "client": "Sia Crafts"
+      },
+      {
+        "year": "2019",
+        "event": "Indian Handicrafts & Gifts Fair, Spring (EPCH)",
+        "award": "Bronze",
+        "client": "MONA B, Raghav Home Fashions"
+      },
+      {
+        "year": "2018",
+        "event": "Indian Handicrafts & Gifts Fair, Autumn (EPCH)",
+        "award": "Gold, Best Display",
+        "client": "MONA B, Raghav Home Fashions"
+      },
+      {
+        "year": "2018",
+        "event": "Ambiente India",
+        "award": "Gold",
+        "client": "Gift World"
+      },
+      {
+        "year": "2017",
+        "event": "Indian Handicrafts & Gifts Fair, Autumn (EPCH)",
+        "award": "Gold, Best Display",
+        "client": "Bag Studio, Patodia Organics"
+      }
+    ],
+    "landmarks": [
+      {
+        "title": "PNB Dharohar, heritage museum",
+        "text": "Won a nationwide pitch to design Punjab National Bank's corporate and heritage museum at its Dwarka headquarters: three galleries and the 'Growing Tree' installation, inaugurated in 2019.",
+        "year": "2018-19"
+      },
+      {
+        "title": "Rewari Steam Centre masterplan",
+        "text": "Masterplan for India's first working steam-locomotive museum, for the National Rail Museum and RITES, with Aishwarya Tipnis Architects.",
+        "year": "2014"
+      }
+    ]
+  },
+  "locations": {
+    "label": "Where we've built",
+    "title": "From Delhi to <em>the world.</em>",
+    "text": "Stands, museums, stores and offices across India, and pavilions in Dubai, Istanbul, Paris and Frankfurt. Drag the globe, tap a block.",
+    "places": [
+      {
+        "id": "delhi",
+        "city": "New Delhi",
+        "country": "India",
+        "lat": 28.61,
+        "lon": 77.21,
+        "note": "Studio. PNB Dharohar museum, Surbhi Textiles at Bharat Tex, offices, award-winning stands.",
+        "projects": [
+          "surbhi",
+          "office-delhi"
+        ]
+      },
+      {
+        "id": "greater-noida",
+        "city": "Greater Noida",
+        "country": "India",
+        "lat": 28.47,
+        "lon": 77.51,
+        "note": "India Expo Mart: award-winning stands at the Indian Handicrafts & Gifts Fair.",
+        "projects": []
+      },
+      {
+        "id": "kolkata",
+        "city": "Kolkata",
+        "country": "India",
+        "lat": 22.57,
+        "lon": 88.36,
+        "note": "Imperial Fragrances and Abhinav Perfumers at Sugandh; the Kurkure tram at Durga Puja.",
+        "projects": [
+          "imperial",
+          "abhinav",
+          "kurkure"
+        ]
+      },
+      {
+        "id": "gwalior",
+        "city": "Gwalior",
+        "country": "India",
+        "lat": 26.22,
+        "lon": 78.18,
+        "note": "Lullabuy kids store.",
+        "projects": [
+          "lullabuy"
+        ]
+      },
+      {
+        "id": "rewari",
+        "city": "Rewari",
+        "country": "India",
+        "lat": 28.2,
+        "lon": 76.62,
+        "note": "Rewari Steam Centre masterplan.",
+        "projects": []
+      },
+      {
+        "id": "dubai",
+        "city": "Dubai",
+        "country": "UAE",
+        "lat": 25.2,
+        "lon": 55.27,
+        "note": "Beautyworld Middle East: Imperial Fragrances, Penta Chem and AACIPL.",
+        "projects": [
+          "imperial-dubai",
+          "pentachem-dubai",
+          "aacipl-dubai"
+        ]
+      },
+      {
+        "id": "istanbul",
+        "city": "Istanbul",
+        "country": "Türkiye",
+        "lat": 41.01,
+        "lon": 28.98,
+        "note": "Beautyworld Istanbul: AAC.",
+        "projects": [
+          "aac-istanbul"
+        ]
+      },
+      {
+        "id": "frankfurt",
+        "city": "Frankfurt",
+        "country": "Germany",
+        "lat": 50.11,
+        "lon": 8.68,
+        "note": "Ambiente: Akanksha International.",
+        "projects": [
+          "akanksha-frankfurt"
+        ]
+      },
+      {
+        "id": "paris",
+        "city": "Paris",
+        "country": "France",
+        "lat": 48.86,
+        "lon": 2.35,
+        "note": "Simparr: AACE.",
+        "projects": [
+          "aace-paris"
+        ]
+      }
+    ],
+    "purpose": "Anywhere. Any size. <em>Always with purpose.</em>"
+  },
+  "stats": [
+    {
+      "value": "63+",
+      "label": "projects completed"
+    },
+    {
+      "value": "142,120+",
+      "label": "sq ft of space transformed"
+    },
+    {
+      "value": "45+",
+      "label": "brands served"
+    },
+    {
+      "value": "5",
+      "label": "countries"
+    }
+  ],
+  "insights": {
+    "label": "Knowledge series",
+    "title": "We research before <em>we draw.</em>",
+    "text": "Every month the studio studies one kind of space: who uses it, what is changing, and what design can do about it. Short reads, with the full research behind them.",
+    "items": [
+      {
+        "slug": "intergenerational-senior-living",
+        "title": "Ageing, without the isolation",
+        "kicker": "Senior living",
+        "date": "2025-06",
+        "readMin": 4,
+        "image": "img/insights/senior-living-photo.webp",
+        "summary": "India is home to over 100 million seniors, yet most still face outdated care models. Intergenerational communities, rooted in dignity, culture and belonging, are the next decade of housing.",
+        "description": "Designing intergenerational senior living in India: the market shift, the three dimensions of ageing, and design rules for safe, social spaces.",
+        "sections": [
+          {
+            "h": "Why now",
+            "p": "With changing family dynamics and rising demand for care, senior living is moving from a niche option to a lifestyle choice. Seniors are projected to be 20% of India’s population by 2050, double today’s share, and the age-dependency ratio is expected to reach 34%. Senior housing is also supported by recent government initiatives and commands a premium of roughly ₹2,000–3,000 per sq ft over regular flats.",
+            "stats": [
+              {
+                "v": "20%",
+                "l": "of India will be over 60 by 2050"
+              },
+              {
+                "v": "65%",
+                "l": "of residents chose to buy in senior housing projects"
+              },
+              {
+                "v": "25%",
+                "l": "of residents prefer living alone"
+              }
+            ]
+          },
+          {
+            "h": "Ageing is three changes, not one",
+            "list": [
+              "Biological: immunity, digestion and mobility change.",
+              "Psychological: cognitive shifts, emotional adjustment, new ways of perceiving space.",
+              "Social: evolving roles, isolation and the risk of community disconnect."
+            ]
+          },
+          {
+            "h": "What today’s seniors want",
+            "p": "More than a safe place to live: purpose and community, active and independent lifestyles, and tools to stay physically and mentally fit. A Centre for Healthy Living (CHL) is not a healthcare centre; it is a wellness ecosystem for mind, body and spirit, from preventive care and fitness to counselling, lectures, healthy dining and time with children."
+          },
+          {
+            "h": "How we design for it",
+            "list": [
+              "Open layouts and wide paths that welcome wheelchairs and walkers.",
+              "Slip-resistant floors, secured rugs, comfort-height toilets, grab bars where balance is needed.",
+              "Vertical gardens and solid or glass railings that soften the fear of height on balconies.",
+              "Lighting, scent and familiar décor that help residents feel oriented and safe, including memory-care spaces.",
+              "Shared hubs where children and older adults meet through programmes, building empathy and reducing isolation."
+            ]
+          },
+          {
+            "h": "Selling it: the experience centre",
+            "p": "For developers, a brochure is not enough. We design experience centres with a 1:1 mock-up of an accessible flat, a material and smart-home station families can touch, a data wall of research and testimonials, a community hub mock-up, and VR walkthroughs. Buyers feel the design instead of imagining it, which turns interest into conviction."
+          }
+        ],
+        "source": "Studio MESO Knowledge Series, June 2025.",
+        "gist": {
+          "v": "20%",
+          "l": "of India will be over 60 by 2050",
+          "chain": [
+            "Outdated, isolating care",
+            "Homes designed for dignity and belonging",
+            "More families served, premium value"
+          ]
+        }
+      },
+      {
+        "slug": "designing-fertility-clinics",
+        "title": "Where life finds its first breath",
+        "kicker": "Healthcare · IVF",
+        "date": "2026-03",
+        "readMin": 3,
+        "image": "img/insights/fertility.webp",
+        "summary": "India’s fertility market is growing fast, and patients now look for a sanctuary, not just a doctor. Design can close the gap between clinical necessity and human experience.",
+        "description": "How IVF and fertility clinics in India can be designed for privacy, compliance, calm: patient flow, zoning, ART-compliant layouts and brand standards for clinic chains.",
+        "sections": [
+          {
+            "h": "The shift",
+            "p": "Infertility affects about 1 in 6 adults globally. In India, the fertility market is projected to triple by 2033, while the “clinical cold” era is ending. Egg freezing is becoming a proactive choice, ART is shedding its taboo, and patients with higher expectations are trading basic for bespoke."
+          },
+          {
+            "h": "The gap",
+            "list": [
+              "The reality: many centres struggle to meet strict state and national operational standards for ART.",
+              "The barrier: lack of privacy and visible medical chaos are the top triggers of patient anxiety and drop-out."
+            ]
+          },
+          {
+            "h": "The design intervention",
+            "list": [
+              "Space optimisation: clear segregation of public, private and sterile zones to protect lab integrity.",
+              "Streamlined patient flow: shorter paths and no cross-traffic between staff and visitors.",
+              "Clinically compliant: layouts aligned with national ART rules, inspection-ready from day one.",
+              "Empathetic clinical design: separate waiting areas for first-time, treatment and post-conception patients, for emotional privacy.",
+              "Value-driven brand language: one premium visual identity that signals professional authority.",
+              "Scalable prototype standards: one system so every branch of a chain feels the same."
+            ]
+          }
+        ],
+        "source": "Studio MESO Knowledge Series, March 2026.",
+        "gist": {
+          "v": "1 in 6",
+          "l": "adults face infertility worldwide",
+          "chain": [
+            "Cold, clinical waiting rooms",
+            "Calm spaces that feel like a sanctuary",
+            "More trust, more patients choose you"
+          ]
+        }
+      },
+      {
+        "slug": "future-of-bank-branches",
+        "title": "Banks don’t need to disappear. They need to evolve.",
+        "kicker": "Banking · Retail",
+        "date": "2025-07",
+        "readMin": 3,
+        "image": "img/insights/banks.webp",
+        "summary": "Branches still earn most retail banking revenue, while urban footfall falls. The future of banking is not less space; it is better space.",
+        "description": "The evolving purpose of bank branches in a digital-first India: the bank café model, hybrid modular branches, and how design lowers cost and customer anxiety.",
+        "sections": [
+          {
+            "h": "A system in transition",
+            "p": "Digitalisation spiked after Covid, yet physical branches still contribute an estimated 80–95% of retail banking revenue, even as urban branches see 30–40% less footfall. Banks keep opening branches, but the operating conditions inside them have barely changed."
+          },
+          {
+            "h": "The challenges",
+            "list": [
+              "Long waits and a poor customer experience.",
+              "Weak integration between digital and physical service.",
+              "Infrastructure that no longer fits how people bank.",
+              "Rising operating cost and under-used branch networks."
+            ]
+          },
+          {
+            "h": "What we propose",
+            "list": [
+              "More efficient design with lower operating cost.",
+              "Proper digital integration, from self-service kiosks to queue-free flows.",
+              "Repurposed, modular spaces for a hybrid way of banking."
+            ]
+          },
+          {
+            "h": "The bank café",
+            "p": "The bank café connects two territories that seem opposite: the structured, secure world of banking and the relaxed world of the neighbourhood café. It turns branches into destinations where people linger, learn and ask, it eases anxiety for younger and first-time customers, and modular self-service zones let staff serve more people, faster."
+          }
+        ],
+        "source": "Studio MESO Knowledge Series, July 2025.",
+        "gist": {
+          "v": "80–95%",
+          "l": "of retail banking revenue still comes from branches",
+          "chain": [
+            "Footfall down 30–40%",
+            "Branches redesigned as advice spaces",
+            "Better visits, more business per branch"
+          ]
+        }
+      },
+      {
+        "slug": "jewellery-retail-beyond-the-counter",
+        "title": "The stone is no longer the story",
+        "kicker": "Jewellery · Retail",
+        "date": "2026-05",
+        "readMin": 2,
+        "image": "img/insights/jewellery.webp",
+        "summary": "Before a customer touches a single stone, they have already formed an opinion. Your brand is talking; the space has to deliver every promise it makes.",
+        "description": "Why jewellery retail is moving beyond the counter: experience-led stores and exhibition stands where story and space sell before the product does.",
+        "sections": [
+          {
+            "h": "From inventory to story",
+            "p": "Wearable art and radical materials are changing Indian jewellery. The future of retail is not in the inventory; it is in the story and the space. Before the customer walks in, before they touch a single stone, they have already formed an opinion."
+          },
+          {
+            "h": "What design does",
+            "list": [
+              "Moves pieces from products to experiences, with multi-sensory display.",
+              "Replaces the counter barrier with places to sit, talk and try.",
+              "Makes the brand say one clear thing, from the façade to the tray."
+            ]
+          },
+          {
+            "h": "In practice",
+            "p": "At Ambiente in Frankfurt we built a booth for Akanksha International where you could not see a single product from outside, and that was the point: curiosity brought people in. Across Frankfurt and Delhi, consistent forms, materials and lighting gave the brand one visual language across borders."
+          }
+        ],
+        "source": "Studio MESO, May 2026.",
+        "gist": {
+          "v": "First",
+          "l": "impression forms before a stone is touched",
+          "chain": [
+            "Counters that all look the same",
+            "A space that tells your brand story",
+            "Longer visits, bigger tickets"
+          ]
+        }
+      },
+      {
+        "slug": "what-we-unlearned",
+        "title": "Four things we unlearned",
+        "kicker": "Studio notes",
+        "date": "2025-08",
+        "readMin": 2,
+        "image": "img/insights/unlearn.webp",
+        "summary": "Design isn’t just about what we learn; it is also about what we unlearn. Less noise, more clarity. Less signature, more sensitivity. Less showing, more listening.",
+        "description": "Studio MESO’s design philosophy in four lessons: not everything needs a signature, the new isn’t always better, clarity over complexity, silence as a design tool.",
+        "sections": [
+          {
+            "h": "1. Not everything needs a signature",
+            "p": "We used to think each project had to scream our identity. Now we design spaces that breathe with theirs."
+          },
+          {
+            "h": "2. The new isn’t always better",
+            "p": "We unlearned our obsession with novelty. Some of our best ideas came from reinterpreting the familiar, with purpose."
+          },
+          {
+            "h": "3. Clarity over complexity",
+            "p": "We let go of the urge to impress with layers and detail. The real work is in editing, not adding."
+          },
+          {
+            "h": "4. Silence is a design tool",
+            "p": "We used to fill every zone with ideas. Now we create spaces where something can be left unsaid. Still learning. Still unlearning."
+          }
+        ],
+        "source": "Studio MESO, August 2025.",
+        "gist": {
+          "v": "4",
+          "l": "habits we let go of",
+          "chain": [
+            "Signatures, novelty, layers, noise",
+            "Clarity, sensitivity, silence",
+            "Spaces that serve people first"
+          ]
+        }
+      },
+      {
+        "slug": "design-for-social-change",
+        "title": "Design strategy for social change",
+        "kicker": "Government · Institutions",
+        "date": "2026-04",
+        "readMin": 2,
+        "image": "img/insights/pillars.webp",
+        "summary": "Complex data and public narratives, made visible. We combine branding, planning, communication and technology to turn a vision for change into real-world impact.",
+        "description": "How Studio MESO works with governments and institutions: district branding, urban planning, interpretation centres and interactive technology for public impact.",
+        "sections": [
+          {
+            "h": "Where we come in",
+            "p": "Having worked across diverse partnerships, our cross-sector view helps interpret complex data and communicate it to the people it is for, through four pillars."
+          },
+          {
+            "h": "The four pillars",
+            "list": [
+              "Branding: city and constituency branding, district branding, investor meets, industry expos and large-scale events.",
+              "Planning: urban and city planning, township development, public infrastructure, amenities and cultural hubs.",
+              "Communication: knockdown exhibitions, travelling experience rooms, experience and interpretation centres, immersive experiences and museums.",
+              "Technology: VR and AR tools, touchscreens, multi-touch walls and projection mapping that amplify the impact."
+            ]
+          }
+        ],
+        "source": "Studio MESO, April 2026.",
+        "gist": {
+          "v": "1",
+          "l": "vision, made visible to millions",
+          "chain": [
+            "Complex data nobody reads",
+            "Branding, planning and storytelling",
+            "Real-world change people join"
+          ]
+        }
+      }
+    ]
+  },
+  "pops": {
+    "1": "14 years in, still excited every Monday.",
+    "2": "Real people. Say hi, we reply.",
+    "3": "Yes, we built every one of these.",
+    "4": "From Delhi to Frankfurt, and back.",
+    "5": "Whatever your space, we’ve got you covered.",
+    "6": "Shiny things we’re quietly proud of.",
+    "7": "Short reads. Big ideas.",
+    "8": "You’d be in very good company."
+  },
+  "thinking": {
+    "All": [
+      "How we think",
+      "Every space is a conversation between a brand and a person. We design that conversation: what people see first, where they slow down, what they remember and what makes them come back."
+    ],
+    "Exhibitions": [
+      "Exhibitions are a brand’s loudest three seconds.",
+      "On a show floor, buyers decide in a glance whether to step in. We design for that glance: a clear silhouette from the aisle, one strong story, and a layout that moves visitors from curiosity to conversation to order."
+    ],
+    "Museums": [
+      "Museums are containers of culture.",
+      "A museum keeps a community’s memory and hands it to the next generation. We turn archives into journeys that every age can feel, touch and understand, so heritage stays alive instead of behind glass."
+    ],
+    "Retail & F&B": [
+      "A store is a story you can walk into.",
+      "People buy from places that make them feel something. We plan the path, the light and the pause points so the space sells quietly: longer visits, bigger baskets, and guests who come back with friends."
+    ],
+    "Offices & homes": [
+      "Spaces shape how people live and work.",
+      "A good office makes collaboration easy and focus possible. A good home feels like the people in it. We start with how you actually spend your day, then design every room around it."
+    ],
+    "Branding": [
+      "A brand is a promise, kept everywhere.",
+      "Logos are the start, not the end. We carry one clear idea through identity, graphics, signage and space, so every touchpoint speaks in the same voice and people recognise you before they read your name."
+    ]
+  },
+  "brief": {
+    "title": "Project <em>brief.</em>",
+    "intro": "The same sheet our design team starts every project with. Skip anything that doesn’t apply, ten minutes is plenty. When you’re done we turn it into a neat file you can email or WhatsApp to us.",
+    "sections": [
+      {
+        "h": "About you",
+        "say": "First, who are we talking to?",
+        "f": [
+          [
+            "Company name",
+            "t"
+          ],
+          [
+            "Contact person (name and designation)",
+            "t"
+          ],
+          [
+            "Mobile",
+            "t"
+          ],
+          [
+            "Email",
+            "t"
+          ],
+          [
+            "Website",
+            "t"
+          ]
+        ]
+      },
+      {
+        "h": "Your company",
+        "say": "Tell us your story in a few lines.",
+        "f": [
+          [
+            "About the company",
+            "a"
+          ],
+          [
+            "Project brief",
+            "a"
+          ]
+        ]
+      },
+      {
+        "h": "Location and area",
+        "say": "Where is it, and how big?",
+        "f": [
+          [
+            "Location (floor, building, city, country)",
+            "t"
+          ],
+          [
+            "Approx. area, and duration of visit and interaction",
+            "t"
+          ]
+        ]
+      },
+      {
+        "h": "Aim of the project",
+        "say": "What should people walk away with?",
+        "f": [
+          [
+            "Aim of the project",
+            "a"
+          ],
+          [
+            "Target audience (age group, gender, profile)",
+            "t"
+          ],
+          [
+            "Maximum group size at a time",
+            "n"
+          ],
+          [
+            "End result to be achieved (tangible and intangible)",
+            "a"
+          ],
+          [
+            "Type of data or information to be displayed",
+            "a"
+          ],
+          [
+            "How many layers of information",
+            "t"
+          ],
+          [
+            "Activities to be planned",
+            "a"
+          ],
+          [
+            "Preferred storytelling approach",
+            "c",
+            [
+              "A guided journey",
+              "Free exploration",
+              "Hero moment and zones",
+              "Not sure yet"
+            ]
+          ]
+        ]
+      },
+      {
+        "h": "Technology",
+        "say": "How should it feel to interact?",
+        "f": [
+          [
+            "Type of interaction",
+            "m",
+            [
+              "Visual",
+              "Tactile",
+              "Audio",
+              "Olfactory",
+              "Taste"
+            ]
+          ],
+          [
+            "Format of display",
+            "m",
+            [
+              "Textual",
+              "Visual",
+              "Photographic",
+              "Illustration"
+            ]
+          ],
+          [
+            "Specific technology required",
+            "t"
+          ],
+          [
+            "How many displays",
+            "n"
+          ],
+          [
+            "Any integration of tech",
+            "t"
+          ],
+          [
+            "Live streaming from online platforms",
+            "yn"
+          ],
+          [
+            "Automatic updates required",
+            "t"
+          ],
+          [
+            "AR, VR, touch",
+            "m",
+            [
+              "AR",
+              "VR",
+              "Touchscreen",
+              "Multi-touch",
+              "Projection mapping",
+              "None"
+            ]
+          ]
+        ]
+      },
+      {
+        "h": "Space and infrastructure",
+        "say": "The practical bits.",
+        "f": [
+          [
+            "Look and feel",
+            "a"
+          ],
+          [
+            "Info counter (how many)",
+            "yn"
+          ],
+          [
+            "People at the info counter",
+            "n"
+          ],
+          [
+            "Aligned to house or corporate colours?",
+            "c",
+            [
+              "Yes, corporate colours",
+              "Can be different",
+              "Open to ideas"
+            ]
+          ],
+          [
+            "Pre-function or waiting area",
+            "yn"
+          ],
+          [
+            "Zones that need to be physically separated",
+            "t"
+          ],
+          [
+            "Workshops, technical presentations or launches",
+            "yn"
+          ],
+          [
+            "Meeting or conference rooms",
+            "yn"
+          ],
+          [
+            "Open discussion areas",
+            "yn"
+          ],
+          [
+            "Store room",
+            "yn"
+          ],
+          [
+            "Shelf or display cases",
+            "yn"
+          ],
+          [
+            "Brochure rack",
+            "yn"
+          ],
+          [
+            "Pantry or store",
+            "yn"
+          ],
+          [
+            "Coffee machine or water dispenser",
+            "yn"
+          ],
+          [
+            "Type of lighting",
+            "c",
+            [
+              "Warm",
+              "Cool",
+              "Dramatic",
+              "Open for options"
+            ]
+          ],
+          [
+            "Type of flooring",
+            "t"
+          ]
+        ]
+      },
+      {
+        "h": "Life and access",
+        "say": "How long will it live?",
+        "f": [
+          [
+            "Life of the project",
+            "t"
+          ],
+          [
+            "Restricted access",
+            "yn"
+          ],
+          [
+            "Security features (please specify)",
+            "t"
+          ],
+          [
+            "People operating the back end",
+            "n"
+          ],
+          [
+            "Back-end area and functions required",
+            "t"
+          ]
+        ]
+      },
+      {
+        "h": "Products and graphics",
+        "say": "What will be on show?",
+        "f": [
+          [
+            "Products or models to display (list)",
+            "a"
+          ],
+          [
+            "Dimensions of each product",
+            "t"
+          ],
+          [
+            "Weight, if applicable",
+            "t"
+          ],
+          [
+            "Special requirements",
+            "t"
+          ],
+          [
+            "Entry signage, logo and branding",
+            "t"
+          ],
+          [
+            "Graphic posters or visuals",
+            "t"
+          ],
+          [
+            "Internal signage and labelling",
+            "t"
+          ],
+          [
+            "Statutory signage",
+            "t"
+          ]
+        ]
+      },
+      {
+        "h": "Audio and visual",
+        "say": "Screens, sound and light.",
+        "f": [
+          [
+            "Plasma screens",
+            "n"
+          ],
+          [
+            "TV or media player",
+            "n"
+          ],
+          [
+            "Video wall or backlit graphics",
+            "n"
+          ],
+          [
+            "Projectors",
+            "n"
+          ],
+          [
+            "Data monitors",
+            "n"
+          ]
+        ]
+      },
+      {
+        "h": "Last few things",
+        "say": "Nearly there!",
+        "f": [
+          [
+            "Date",
+            "t"
+          ],
+          [
+            "Marketing contact person",
+            "t"
+          ],
+          [
+            "Design presentation (preferred date or format)",
+            "t"
+          ],
+          [
+            "Other requirements",
+            "a"
+          ]
+        ]
+      }
+    ]
+  }
+}

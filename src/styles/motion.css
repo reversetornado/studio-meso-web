@@ -1,0 +1,33 @@
+/* Reveal on scroll: any element with [data-rv] fades and rises into place when
+   it enters view. Grids and lists stagger their items (see sections.js). */
+/* opacity + transform only: both run on the compositor. (A blur filter here
+   made every section stutter as a dozen blurred blocks entered at once.) */
+[data-rv] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 1.1s var(--ease),
+    transform 1.2s var(--ease);
+  transition-delay: var(--d, 0s);
+}
+[data-rv].in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+  [data-rv] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .mem-focus {
+    clip-path: none;
+  }
+  .mem-role {
+    opacity: 1;
+  }
+}
