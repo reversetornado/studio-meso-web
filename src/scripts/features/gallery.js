@@ -52,7 +52,7 @@ export function initGallery() {
   for (const s of slides) {
     const t = s.querySelector('.tiles');
     if (t)
-      t.innerHTML = Array.from({ length: 40 }, () => `<i style="--t:${(Math.random() * 0.7).toFixed(2)}s"></i>`).join(
+      t.innerHTML = Array.from({ length: 40 }, () => `<i style="--t:${(Math.random() * 0.35).toFixed(2)}s"></i>`).join(
         '',
       );
   }
@@ -127,6 +127,15 @@ export function updateGallery(vh) {
   slides.forEach((s, i) => {
     const d = i - pos,
       ad = Math.abs(d);
+    // load (and decode) photos a few places ahead, so none arrives blank
+    if (ad < 5 && !s._ld) {
+      s._ld = true;
+      const im = s.querySelector('img');
+      if (im) {
+        im.loading = 'eager';
+        im.decode?.().catch(() => {});
+      }
+    }
     if (ad > 3.2) {
       s.style.visibility = 'hidden';
       return;
@@ -139,7 +148,7 @@ export function updateGallery(vh) {
     s.style.setProperty('--dim', (Math.min(ad, 3) * 0.13).toFixed(3));
     s.style.pointerEvents = ad < 0.5 ? 'auto' : 'none';
     s.tabIndex = ad < 0.5 ? 0 : -1;
-    if (ad < 1.3) s.classList.add('seen');
+    if (ad < 2.6) s.classList.add('seen');
   });
   $('#wbar').style.transform = `scaleX(${cl(-r.top / span)})`;
 

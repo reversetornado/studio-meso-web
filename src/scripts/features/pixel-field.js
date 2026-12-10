@@ -45,7 +45,7 @@ export function initPixelField() {
   const animate = !reducedMotion;
 
   const size = () => {
-    dpr = Math.min(devicePixelRatio || 1, 2);
+    dpr = Math.min(devicePixelRatio || 1, lite ? 1 : 2);
     W = innerWidth;
     H = screenH();
     cv.width = W * dpr;

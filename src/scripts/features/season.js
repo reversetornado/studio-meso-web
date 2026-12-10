@@ -331,7 +331,7 @@ function startFx() {
     P = [],
     run = false,
     last = 0;
-  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const dpr = Math.min(devicePixelRatio || 1, lite ? 1 : 2);
   const size = () => {
     const r = cv.getBoundingClientRect();
     W = r.width;

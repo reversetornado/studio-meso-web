@@ -823,6 +823,7 @@ export const contact = (c) => {
     </div>
     ${outreach(c)}
     ${finale(c)}
+    ${findUs(c)}
     <footer class="foot">
       <div class="foot-logo">${logo()}</div>
       <div><h4>Come say hi</h4><address>${esc(a.street)}, ${esc(a.locality)} ${esc(a.postalCode)}</address></div>
@@ -834,6 +835,27 @@ export const contact = (c) => {
     <p class="big" aria-hidden="true">MESO.</p>
   </div>
 </section>`;
+};
+
+/** Where the studio is: a Google Map (loaded only when scrolled near) plus links. */
+const findUs = (c) => {
+  const a = c.contact.address;
+  const full = `${a.street}, ${a.locality} ${a.postalCode}`;
+  const q = encodeURIComponent(`B5 Park End, Vikas Marg, Preet Vihar, Delhi ${a.postalCode}`);
+  return `<div class="findus glass" id="findus">
+      <div class="findus-t">
+        <p class="lbl">Find the studio</p>
+        <h3>Drop by for <em>chai and drawings.</em></h3>
+        <address>${esc(full)}</address>
+        <div class="findus-b">
+          <a class="btn btn-primary btn-sm" href="https://www.google.com/maps/search/?api=1&amp;query=${q}" target="_blank" rel="noopener">Open in Google Maps ${arrow}</a>
+          <a class="btn btn-sm" href="https://www.google.com/maps/dir/?api=1&amp;destination=${q}" target="_blank" rel="noopener">Get directions</a>
+        </div>
+      </div>
+      <div class="findus-map" data-src="https://www.google.com/maps?q=${q}&amp;z=16&amp;output=embed" aria-label="Map showing Studio MESO near Preet Vihar Metro Station, Delhi">
+        <a class="findus-ph" href="https://www.google.com/maps/search/?api=1&amp;query=${q}" target="_blank" rel="noopener"><span class="findus-pin" aria-hidden="true"></span><span>Preet Vihar, Delhi 110092<br><small>Tap to open the map</small></span></a>
+      </div>
+    </div>`;
 };
 
 export const main = (c) => (

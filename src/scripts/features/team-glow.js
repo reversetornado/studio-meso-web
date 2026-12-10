@@ -56,7 +56,7 @@ class Glow {
   }
   size() {
     const r = this.fig.getBoundingClientRect();
-    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(devicePixelRatio || 1, lite ? 1 : 1.5);
     this.W = r.width + PAD * 2;
     this.H = r.height + PAD * 2;
     this.cv.width = this.W * dpr;

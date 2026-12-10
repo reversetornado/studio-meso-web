@@ -332,3 +332,28 @@ main {
     bottom: auto;
   }
 }
+
+/* Phones and small devices (html.lite): keep GPU memory low so the tab is never
+   discarded mid-visit (that showed as a white screen and a reload). */
+.lite .sky i {
+  display: none; /* huge blurred blobs: the costliest layers on the page */
+}
+.lite .sky {
+  background:
+    radial-gradient(70% 45% at 10% 5%, color-mix(in srgb, var(--b2) 18%, transparent), transparent 70%),
+    radial-gradient(60% 40% at 95% 35%, color-mix(in srgb, var(--b1) 8%, transparent), transparent 70%),
+    radial-gradient(70% 45% at 20% 95%, color-mix(in srgb, var(--b3) 16%, transparent), transparent 70%), var(--bg);
+}
+.lite .slide,
+.lite .mem {
+  will-change: auto;
+}
+.lite *,
+.lite *::before,
+.lite *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.lite .sky::after {
+  display: none; /* full-screen blend layer */
+}

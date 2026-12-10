@@ -29,7 +29,10 @@ export function initMenu() {
     menu.addEventListener('click', (e) => {
       if (e.target.closest('a') || e.target === menu) set(false);
     });
-    addEventListener('keydown', (e) => e.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true' && set(false));
+    addEventListener(
+      'keydown',
+      (e) => e.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true' && set(false),
+    );
   }
   if (top) {
     let shown = false;
@@ -43,10 +46,54 @@ export function initMenu() {
     };
     addEventListener('scroll', check, { passive: true });
     check();
+    // A smooth scroll back over 40 screens of scroll-driven scenes is slow and
+    // can stall on phones. Fade out, jump to the top, fade back in.
+    const veil = document.createElement('div');
+    veil.className = 'jump-veil';
+    document.body.appendChild(veil);
     top.addEventListener('click', () => {
-      if (location.hash && location.hash !== '#site' && location.hash !== '#hero') location.hash = '#site';
-      if (state.lenis) state.lenis.scrollTo(0, { duration: 1.6 });
-      else scrollTo({ top: 0, behavior: 'smooth' });
+      if (location.hash && location.hash !== '#site' && location.hash !== '#hero')
+        history.replaceState(null, '', location.pathname + location.search);
+      veil.classList.add('on');
+      setTimeout(() => {
+        state.lenis?.stop();
+        scrollTo({ top: 0, behavior: 'instant' });
+        state.lenis?.start();
+        state.lenis?.scrollTo(0, { immediate: true });
+        requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.remove('on')));
+      }, 280);
     });
   }
+}
+
+/** The studio map: the Google Maps frame is only created when it nears the screen. */
+export function initFindUs() {
+  const box = document.querySelector('.findus-map');
+  if (!box || !('IntersectionObserver' in window)) return;
+  // Sandboxed previews block third-party frames, which would leave a blank
+  // box: there, the pin card (which opens Google Maps) stays instead.
+  const host = location.hostname;
+  if (
+    !/(^|\.)studiomeso\.co\.in$/.test(host) &&
+    host !== 'localhost' &&
+    host !== '127.0.0.1' &&
+    location.protocol !== 'file:'
+  )
+    return;
+  const io = new IntersectionObserver(
+    (es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      const f = document.createElement('iframe');
+      f.src = box.dataset.src;
+      f.title = 'Studio MESO on Google Maps';
+      f.loading = 'lazy';
+      f.referrerPolicy = 'no-referrer-when-downgrade';
+      f.setAttribute('allowfullscreen', '');
+      f.addEventListener('load', () => box.classList.add('live'));
+      box.appendChild(f);
+    },
+    { rootMargin: '400px 0px' },
+  );
+  io.observe(box);
 }

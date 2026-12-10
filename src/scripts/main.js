@@ -31,7 +31,7 @@ import { initReader } from './features/reader.js';
 import { initTeamGlow } from './features/team-glow.js';
 import { initKwDemo } from './features/kw-demo.js';
 import { initStack } from './features/stack.js';
-import { initMenu } from './features/menu.js';
+import { initMenu, initFindUs } from './features/menu.js';
 import { initLblIcons } from './features/lbl-icons.js';
 import { initWorldMap, updateWorldMap } from './features/worldmap.js';
 import { createStage } from './scene/stage.js';
@@ -39,6 +39,12 @@ import { createLogo } from './scene/logo.js';
 import { createWorld } from './scene/world.js';
 import { updateCamera } from './scene/camera.js';
 import { readTimeline, updateOverlays } from './scene/story.js';
+
+// A reload (or a phone restoring a discarded tab) starts at the top, where the
+// entry screen is: never reopen mid-page behind the "enter" prompt.
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+scrollTo(0, 0);
+addEventListener('pageshow', (e) => e.persisted || state.entered || scrollTo(0, 0));
 
 const loader = $('#gbar');
 const progress = (p) => (loader.style.width = p + '%');
@@ -58,6 +64,7 @@ initTeamGlow();
 initKwDemo();
 initStack();
 initMenu();
+initFindUs();
 initLblIcons();
 initWorldMap();
 initAudioUI();
@@ -175,7 +182,11 @@ preloadImages((f) => progress(85 + f * 15)).then(() => {
  * Gives up after 8 s on slow connections; the rest keep loading lazily.
  */
 function preloadImages(onProgress) {
-  const imgs = [...document.querySelectorAll('#work img, #team img, #services img, #studio img, #insights img')];
+  let imgs = [...document.querySelectorAll('#work img, #team img, #services img, #studio img, #insights img')];
+  // phones: decoding every photo at once can use hundreds of MB and get the tab
+  // killed (white screen, reload). Warm up the first work photos only; the
+  // carousel loads the rest just before they slide in.
+  if (lite) imgs = [...document.querySelectorAll('#work .slide img')].slice(0, 5);
   if (!imgs.length) return Promise.resolve();
   let done = 0;
   const one = (img) => {
