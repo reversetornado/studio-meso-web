@@ -26,6 +26,8 @@ const r = (...p) => join(ROOT, ...p);
 async function build() {
   const t0 = Date.now();
   const content = JSON.parse(readFileSync(r('content/site.json'), 'utf8'));
+  // events on the radar live in their own file so the BD team (or the backend) can refresh them alone
+  if (existsSync(r('content/events.json'))) content.radar = JSON.parse(readFileSync(r('content/events.json'), 'utf8'));
   const problems = validate(content, ROOT);
   if (problems.length) {
     console.error('\nContent errors in content/site.json:\n  - ' + problems.join('\n  - ') + '\n');
@@ -64,6 +66,12 @@ async function build() {
 
   cpSync(r('src/scripts'), join(DIST, 'js'), { recursive: true });
   cpSync(r('public'), DIST, { recursive: true });
+  // the page re-reads this to redraw the events carousel when it changes, no rebuild needed
+  if (content.radar) {
+    mkdirSync(join(DIST, 'data'), { recursive: true });
+    const { _readme, ...radar } = content.radar;
+    writeFileSync(join(DIST, 'data/events.json'), JSON.stringify(radar));
+  }
   linkModules(version);
 
   // service landing pages + their stylesheet (tokens and buttons are shared with the main site)

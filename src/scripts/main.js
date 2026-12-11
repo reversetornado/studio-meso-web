@@ -14,6 +14,7 @@ import { initAudioUI, setSound, blip, clack, updateAudio } from './features/audi
 import { initTheme } from './features/theme.js';
 import { initRouter } from './features/router.js';
 import { initSections, updateSections } from './features/sections.js';
+import { initEvents } from './features/events.js';
 import { initGallery, updateGallery } from './features/gallery.js';
 import { initPixelField } from './features/pixel-field.js';
 import { initGlobe } from './features/globe.js';
@@ -70,6 +71,7 @@ initWorldMap();
 initAudioUI();
 initTheme();
 initSections();
+initEvents();
 initQuickContact();
 initPlay();
 initChat();
@@ -116,7 +118,7 @@ if (!reducedMotion && window.Lenis && matchMedia('(pointer:fine)').matches) {
         el.matches(
           '.page, .sheet, .chat-log, .d-thumbs, .brief, .play-stage, .pad, .pet-wrap, .mascot, .tet, [data-lenis-prevent]',
         ) ||
-        (el.id === 'insRow' && el._sideways),
+        ((el.id === 'insRow' || el.id === 'evRow') && el._sideways),
     }),
   );
   state.lenis.stop();

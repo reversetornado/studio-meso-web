@@ -101,6 +101,10 @@
       "href": "#insights"
     },
     {
+      "label": "Events",
+      "href": "#events"
+    },
+    {
       "label": "Clients",
       "href": "#clients"
     },
@@ -1813,6 +1817,12 @@
       }
     ]
   },
+  "events": {
+    "label": "On the radar",
+    "title": "Your calendar is <em>our calendar.</em>",
+    "text": "The expos, fairs and weeks that matter to the people we design for, from Dubai to Delhi to Milan. We follow them all year, so when your big week comes, we already know what it asks of you.",
+    "foot": "Dates are checked against the organisers and updated by our team. Going to one of these? Tell us early: the best stands start with time."
+  },
   "pops": {
     "1": "14 years in, still excited every Monday.",
     "2": "Real people. Say hi, we reply.",
@@ -1821,7 +1831,8 @@
     "5": "Whatever your space, we’ve got you covered.",
     "6": "Shiny things we’re quietly proud of.",
     "7": "Short reads. Big ideas.",
-    "8": "You’d be in very good company."
+    "8": "You’d be in very good company.",
+    "12": "We read the trade calendars so you don’t have to."
   },
   "thinking": {
     "All": [

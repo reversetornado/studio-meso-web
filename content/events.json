@@ -1,0 +1,574 @@
+{
+  "_readme": "Events on the radar: the fairs, expos and weeks our clients live by. The website shows this list as the 'On the radar' carousel (between Insights and Clients). Past events hide themselves; 'Live now', 'In 12 days' and the 'brief us by' date are worked out in the visitor's browser from start/end, so the section stays current without a rebuild. To refresh: edit this file (or have the BD sheet/backend write it), bump 'updated', and either rebuild, or upload just dist/data/events.json to the host: the page fetches it and redraws the cards when 'updated' differs. Fields: id (unique, lowercase-dashes), name, city, country, venue, start/end (YYYY-MM-DD; leave start empty if dates are not announced), sectors (keys from 'sectors'), note (one line, to the client, in our voice: we know what this week means for you), meso (optional: who we have built for there), for (optional: who should care, used by the BD team), url (official site), source (where the dates were checked), verified (true only when the dates were read on the organiser's site or trusted trade press), leadWeeks (optional, default 8: how many weeks before opening a stand brief should reach us), bd (optional, internal: matching BD vertical in POTAMIA; never shown).",
+  "updated": "2026-12-11",
+  "sectors": {
+    "fragrance": "Fragrance & beauty",
+    "food": "Food & hospitality",
+    "jewellery": "Jewellery & fashion",
+    "home": "Home & lifestyle",
+    "design": "Design & interiors",
+    "retail": "Retail",
+    "culture": "Museums, books & art",
+    "health": "Healthcare",
+    "industry": "Mobility, energy & packaging"
+  },
+  "items": [
+    {
+      "id": "dsf-2026",
+      "name": "Dubai Shopping Festival",
+      "city": "Dubai",
+      "country": "UAE",
+      "venue": "Citywide, malls and souks",
+      "start": "2026-12-04",
+      "end": "2027-01-17",
+      "sectors": [
+        "retail",
+        "jewellery",
+        "fragrance"
+      ],
+      "note": "45 days when every mall in Dubai competes for the same shopper. If your store, kiosk or pop-up looks like last season, she has already walked past it.",
+      "for": "Retail brands, jewellers and fragrance houses with a Gulf presence",
+      "url": "https://tradearabia.com/News/487977/Dubai-Shopping-Festival-returns-for-32nd-edition-from-December-4-to-January-17/TTN",
+      "source": "https://tradearabia.com/News/487977/Dubai-Shopping-Festival-returns-for-32nd-edition-from-December-4-to-January-17/TTN",
+      "verified": true,
+      "leadWeeks": 4
+    },
+    {
+      "id": "iijs-signature-2027",
+      "name": "IIJS Bharat Signature 2027",
+      "city": "Mumbai",
+      "country": "India",
+      "venue": "Jio World Convention Centre and Bombay Exhibition Centre",
+      "start": "2027-01-07",
+      "end": "2027-01-11",
+      "sectors": [
+        "jewellery"
+      ],
+      "note": "The first jewellery show of the year sets the tone for every order that follows. Your booth has to look like the collection inside it is worth the flight.",
+      "for": "Lab-grown diamond and luxury jewellery houses",
+      "url": "https://gjepc.org/iijs-signature",
+      "source": "https://gjepc.org/emailer_gjepc/17-8-2026/index.html",
+      "verified": true,
+      "bd": [
+        "Lab-grown diamonds",
+        "Experimental & luxury jewellery"
+      ]
+    },
+    {
+      "id": "sugandh-2027",
+      "name": "Sugandh India Expo 2027",
+      "city": "Indore",
+      "country": "India",
+      "venue": "Labhganga Exhibition Center",
+      "start": "2027-01-09",
+      "end": "2027-01-10",
+      "sectors": [
+        "fragrance"
+      ],
+      "note": "Two days, one aisle of attar, oud and essential oils after another. A buyer remembers the stand that smelled and looked like a house, not a counter.",
+      "meso": "We built here for Abhinav Perfumers and Imperial Fragrances.",
+      "url": "https://sugandhindia.in/",
+      "source": "https://sugandhindia.in/?p=9285",
+      "verified": true
+    },
+    {
+      "id": "nrf-2027",
+      "name": "NRF 2027: Retail’s Big Show",
+      "city": "New York",
+      "country": "USA",
+      "venue": "Javits Center",
+      "start": "2027-01-10",
+      "end": "2027-01-12",
+      "sectors": [
+        "retail"
+      ],
+      "note": "Where the next three years of store design get decided. We watch it so the store we design for you this year still feels new in 2029.",
+      "for": "Retail chains, banks and showrooms planning a refit",
+      "url": "https://nrfbigshow.nrf.com/",
+      "source": "https://nrf.com/blog/fast-facts-about-nrf-2027-retails-big-show",
+      "verified": true
+    },
+    {
+      "id": "maison-objet-2027-jan",
+      "name": "Maison&Objet Paris",
+      "city": "Paris",
+      "country": "France",
+      "venue": "Paris Nord Villepinte",
+      "start": "2027-01-14",
+      "end": "2027-01-18",
+      "sectors": [
+        "home",
+        "design"
+      ],
+      "note": "Five days that decide which homeware and decor ranges travel the world this year. Your stand is the first showroom a buyer ever sees.",
+      "for": "Home decor, gifting and lifestyle exporters",
+      "url": "https://www.maison-objet.com/en/paris",
+      "source": "https://www.expobeds.com/event/maison-objet-january/2027",
+      "verified": false
+    },
+    {
+      "id": "ndwbf-2027",
+      "name": "New Delhi World Book Fair",
+      "city": "New Delhi",
+      "country": "India",
+      "venue": "Bharat Mandapam",
+      "start": "2027-01-16",
+      "end": "2027-01-24",
+      "sectors": [
+        "culture"
+      ],
+      "note": "Nine days, a million readers, and every publisher fighting for the same pair of eyes. A good pavilion turns a browse into a queue.",
+      "meso": "We have built here for Orient BlackSwan and the National Book Trust since 2019.",
+      "url": "https://www.nbtindia.gov.in/",
+      "source": "https://thenewpublishingstandard.com/tag/india-publishing",
+      "verified": true
+    },
+    {
+      "id": "whx-dubai-2027",
+      "name": "WHX Dubai (formerly Arab Health)",
+      "city": "Dubai",
+      "country": "UAE",
+      "venue": "Dubai Exhibition Centre, Expo City, and Dubai World Trade Centre",
+      "start": "2027-01-25",
+      "end": "2027-01-28",
+      "sectors": [
+        "health"
+      ],
+      "note": "Healthcare is learning that patients judge care by the room before the doctor. The clinics that feel calm and kind are the ones people choose and recommend.",
+      "for": "Fertility, dermatology and rehab clinics, hospital groups",
+      "url": "https://www.worldhealthexpo.com/events/healthcare/dubai/en",
+      "source": "https://www.worldhealthexpo.com/events/healthcare/dubai/overview/general-event-faqs/",
+      "verified": true,
+      "bd": [
+        "Fertility / IVF clinics",
+        "Dermatology & aesthetic clinics",
+        "Orthopaedic & sports rehab clinics"
+      ]
+    },
+    {
+      "id": "iew-2027",
+      "name": "India Energy Week 2027",
+      "city": "Kolkata",
+      "country": "India",
+      "venue": "First edition in eastern India",
+      "start": "2027-01-28",
+      "end": "2027-01-31",
+      "sectors": [
+        "industry"
+      ],
+      "note": "Energy companies are telling a new story about who they are. A pavilion is the one place investors, ministers and engineers see that story at the same time.",
+      "for": "Renewable energy and infrastructure companies",
+      "url": "https://www.indiaenergyweek.com/",
+      "source": "https://www.constructionworld.in/energy-infrastructure/power-and-renewable-energy/india-energy-week-moves-to-kolkata-for-2027/95982",
+      "verified": true,
+      "bd": [
+        "Renewable energy",
+        "Infrastructure & EPC consultants"
+      ]
+    },
+    {
+      "id": "ambiente-2027",
+      "name": "Ambiente 2027",
+      "city": "Frankfurt",
+      "country": "Germany",
+      "venue": "Messe Frankfurt",
+      "start": "2027-01-29",
+      "end": "2027-02-02",
+      "sectors": [
+        "home",
+        "design"
+      ],
+      "note": "The world’s biggest consumer goods fair, and a long way from home for an Indian exporter. We know the halls, the rules and the shipping, so your stand arrives ready.",
+      "meso": "We built Akanksha International’s stand here.",
+      "url": "https://ambiente.messefrankfurt.com/",
+      "source": "https://ambiente.messefrankfurt.com/frankfurt/en/press/press-releases/ambiente/designer-2027.html",
+      "verified": true,
+      "leadWeeks": 12
+    },
+    {
+      "id": "paris-packaging-week-2027",
+      "name": "Paris Packaging Week",
+      "city": "Paris",
+      "country": "France",
+      "venue": "Paris Expo Porte de Versailles",
+      "start": "2027-02-03",
+      "end": "2027-02-04",
+      "sectors": [
+        "industry",
+        "fragrance"
+      ],
+      "note": "Luxury, beauty and drinks packaging in two days. Your bottle or box is the hero; the stand’s job is to make people pick it up.",
+      "for": "Packaging manufacturers, fragrance and beauty suppliers",
+      "url": "https://www.packaginginsights.com/events/paris-packaging-week-2027.html",
+      "source": "https://www.packaginginsights.com/events/paris-packaging-week-2027.html",
+      "verified": true,
+      "leadWeeks": 12,
+      "bd": [
+        "Packaging manufacturers"
+      ]
+    },
+    {
+      "id": "bharat-mobility-2027",
+      "name": "Bharat Mobility Global Expo 2027",
+      "city": "New Delhi",
+      "country": "India",
+      "venue": "Bharat Mandapam and Yashobhoomi",
+      "start": "2027-02-04",
+      "end": "2027-02-09",
+      "sectors": [
+        "industry"
+      ],
+      "note": "Six days, two venues, the whole automotive world in Delhi. Component makers stand next to carmakers: your stand has to hold its own.",
+      "meso": "We have built here before, for INDAG, and for Elofic at Automechanika.",
+      "url": "https://www.autocarpro.in/news/bharat-mobility-global-expo-2027-to-be-held-from-4-to-9-february-in-new-delhi-135847",
+      "source": "https://www.autocarpro.in/news/bharat-mobility-global-expo-2027-to-be-held-from-4-to-9-february-in-new-delhi-135847",
+      "verified": true
+    },
+    {
+      "id": "india-art-fair-2027",
+      "name": "India Art Fair 2027",
+      "city": "New Delhi",
+      "country": "India",
+      "venue": "NSIC Exhibition Grounds, Okhla",
+      "start": "2027-02-04",
+      "end": "2027-02-07",
+      "sectors": [
+        "culture",
+        "design",
+        "jewellery"
+      ],
+      "note": "Delhi’s most-photographed four days. Brands that show up here are judged as art too; the installation is the advertisement.",
+      "for": "Luxury, jewellery and lifestyle brands, galleries",
+      "url": "https://indiaartfair.in/",
+      "source": "https://indiaartfair.in/visit/faqs",
+      "verified": true
+    },
+    {
+      "id": "india-design-id-2027",
+      "name": "India Design ID Delhi 2027",
+      "city": "New Delhi",
+      "country": "India",
+      "venue": "NSIC Grounds, Okhla (venue to confirm)",
+      "start": "2027-02-18",
+      "end": "2027-02-21",
+      "sectors": [
+        "design",
+        "home"
+      ],
+      "note": "Every architect and interior designer in North India walks these aisles. If you sell to them, your stand is your portfolio.",
+      "for": "Furniture, lighting, surfaces and decor brands",
+      "url": "https://indiadesignid.com/",
+      "source": "https://indiadesignid.com/id-delhi-programme/",
+      "verified": true
+    },
+    {
+      "id": "aahar-2027",
+      "name": "AAHAR 2027",
+      "city": "New Delhi",
+      "country": "India",
+      "venue": "Bharat Mandapam",
+      "start": "2027-03-02",
+      "end": "2027-03-06",
+      "sectors": [
+        "food"
+      ],
+      "note": "Asia’s big food and hospitality week. Hotel buyers and distributors decide in seconds; a stand that looks like your brand tastes wins the tasting.",
+      "meso": "We design for food brands like Kurkure, Lay’s, Haldiram’s and Madhulika.",
+      "url": "https://www.exhibitionshowcase.com/?p=19067",
+      "source": "https://www.exhibitionshowcase.com/?p=19067",
+      "verified": true
+    },
+    {
+      "id": "hk-jewellery-2027",
+      "name": "Hong Kong International Jewellery Show",
+      "city": "Hong Kong",
+      "country": "China",
+      "venue": "HKCEC (gems and pearls at AsiaWorld-Expo, 2 to 6 Mar)",
+      "start": "2027-03-04",
+      "end": "2027-03-08",
+      "sectors": [
+        "jewellery"
+      ],
+      "note": "The world’s jewellery buyers in one building. Indian makers compete on craft and price; the stand is where you show you compete on brand too.",
+      "for": "Lab-grown diamond and fine jewellery exporters",
+      "url": "https://gulfnews.com/gn-focus/company-news/hong-kong-trade-development-council-hktdc-presents-global-jewellery-shows-for-middle-east-traders-in-dubai-1.500762818",
+      "source": "https://gulfnews.com/gn-focus/company-news/hong-kong-trade-development-council-hktdc-presents-global-jewellery-shows-for-middle-east-traders-in-dubai-1.500762818",
+      "verified": true,
+      "leadWeeks": 12,
+      "bd": [
+        "Lab-grown diamonds",
+        "Experimental & luxury jewellery"
+      ]
+    },
+    {
+      "id": "gulfood-2027",
+      "name": "Gulfood 2027",
+      "city": "Dubai",
+      "country": "UAE",
+      "venue": "Dubai World Trade Centre and Expo City Dubai",
+      "start": "2027-03-15",
+      "end": "2027-03-19",
+      "sectors": [
+        "food"
+      ],
+      "note": "Five days, two venues, and every importer you have chased all year in one city. Your stand gets three seconds to make them stop walking.",
+      "for": "Snack, sweets, spice and beverage exporters",
+      "url": "https://gulfood.com/exhibit-gulfood",
+      "source": "https://www.portugalglobal.pt/noticias/2026/outubro/gulfood-2027-reune-industria-alimentar-global-no-dubai/",
+      "verified": true,
+      "leadWeeks": 12
+    },
+    {
+      "id": "ihgf-spring-2027",
+      "name": "IHGF Delhi Fair (Spring)",
+      "city": "Greater Noida",
+      "country": "India",
+      "venue": "India Expo Centre & Mart",
+      "start": "2027-03-15",
+      "end": "2027-03-19",
+      "sectors": [
+        "home"
+      ],
+      "note": "Thousands of handicraft and gift exporters, one hall after another. Buyers remember the stand that felt like a shop they would want to own.",
+      "meso": "We have built here every year since 2021, for Nodi, Akanksha and others.",
+      "url": "https://www.epch.in/",
+      "source": "https://epch.in/ihgf-delhi-fair-spring-autumn-edition-dates-year-2027-2030",
+      "verified": true
+    },
+    {
+      "id": "cosmoprof-2027",
+      "name": "Cosmoprof Worldwide Bologna",
+      "city": "Bologna",
+      "country": "Italy",
+      "venue": "BolognaFiere",
+      "start": "2027-03-18",
+      "end": "2027-03-21",
+      "sectors": [
+        "fragrance"
+      ],
+      "note": "The beauty industry’s 60th Cosmoprof. Ingredients, packaging and brands, all asking the same question: why you, why now.",
+      "for": "Fragrance, ingredients and cosmetics makers",
+      "url": "https://www.cosmoprof.com/en",
+      "source": "https://www.gcimagazine.com/events/calendar/event/22976893/cosmoprof-bologna",
+      "verified": true,
+      "leadWeeks": 12
+    },
+    {
+      "id": "green-expo-2027",
+      "name": "GREEN×EXPO 2027",
+      "city": "Yokohama",
+      "country": "Japan",
+      "venue": "International Horticultural Expo, former Kamiseya site",
+      "start": "2027-03-19",
+      "end": "2027-09-26",
+      "sectors": [
+        "culture",
+        "design"
+      ],
+      "note": "The next world expo after Osaka. Six months of national pavilions showing how a country tells its story in space, the work we love most.",
+      "for": "Governments, boards and brands planning pavilions",
+      "url": "https://expo2027yokohama.or.jp/en/",
+      "source": "https://www.maff.go.jp/e/announce/info/GREEN_EXPO_2027.html",
+      "verified": true
+    },
+    {
+      "id": "salone-2027",
+      "name": "Salone del Mobile.Milano",
+      "city": "Milan",
+      "country": "Italy",
+      "venue": "Fiera Milano, Rho, and Milan Design Week citywide",
+      "start": "2027-04-13",
+      "end": "2027-04-18",
+      "sectors": [
+        "design",
+        "home"
+      ],
+      "note": "Where the colours, materials and moods of the next few years first appear. We go looking so your next office, store or home feels ahead, not behind.",
+      "for": "Furniture, lighting and interiors brands; anyone planning a space",
+      "url": "https://www.salonemilano.it/en",
+      "source": "https://www.dezeen.com/?p=2363388",
+      "verified": true
+    },
+    {
+      "id": "aam-2027",
+      "name": "AAM Annual Meeting & MuseumExpo",
+      "city": "Houston",
+      "country": "USA",
+      "venue": "American Alliance of Museums",
+      "start": "2027-05-05",
+      "end": "2027-05-08",
+      "sectors": [
+        "culture"
+      ],
+      "note": "Museum people from everywhere, asking how a gallery can feel alive for a phone-first visitor. We bring those answers back to Indian museums and experience centres.",
+      "meso": "We designed the National Rail Museum and PNB Dharohar galleries.",
+      "for": "Museums, heritage boards, corporate experience centres",
+      "url": "https://annualmeeting.aam-us.org/",
+      "source": "https://blooloop.com/american-alliance-of-museums-annual-meeting-museum-expo-2027/",
+      "verified": true
+    },
+    {
+      "id": "index-dubai-2027",
+      "name": "INDEX Dubai",
+      "city": "Dubai",
+      "country": "UAE",
+      "venue": "Dubai World Trade Centre",
+      "start": "2027-06-01",
+      "end": "2027-06-03",
+      "sectors": [
+        "design",
+        "home"
+      ],
+      "note": "The Gulf’s interior and fit-out week. Hotels, offices and homes are being built faster than anywhere; the people furnishing them are all in this hall.",
+      "for": "Interiors, fit-out and furniture suppliers",
+      "url": "https://archup.net/event/index-dubai-2027/",
+      "source": "https://archup.net/event/index-dubai-2027/",
+      "verified": false
+    },
+    {
+      "id": "simppar-2027",
+      "name": "SIMPPAR 2027",
+      "city": "Paris",
+      "country": "France",
+      "venue": "Espace Champerret",
+      "start": "2027-06-01",
+      "end": "2027-06-03",
+      "sectors": [
+        "fragrance"
+      ],
+      "note": "Perfumery raw materials, now over three days. The world’s noses come here to choose; your stand is the first note they smell.",
+      "meso": "We built AAC’s stand here.",
+      "url": "https://www.premiumbeautynews.com/en/perfumery-simppar-expands-to-three,28667",
+      "source": "https://www.premiumbeautynews.com/en/perfumery-simppar-expands-to-three,28667",
+      "verified": true,
+      "leadWeeks": 12
+    },
+    {
+      "id": "jck-2027",
+      "name": "JCK Las Vegas",
+      "city": "Las Vegas",
+      "country": "USA",
+      "venue": "The Venetian Expo",
+      "start": "2027-06-04",
+      "end": "2027-06-07",
+      "sectors": [
+        "jewellery"
+      ],
+      "note": "America’s jewellery market in four days. For an Indian house, it is the room where a stand has to say luxury before anyone opens a tray.",
+      "for": "Lab-grown diamond and fine jewellery exporters",
+      "url": "https://lasvegas.jckonline.com/",
+      "source": "https://lasvegas.jckonline.com/en-us/plan-your-visit.html",
+      "verified": true,
+      "leadWeeks": 12,
+      "bd": [
+        "Lab-grown diamonds",
+        "Experimental & luxury jewellery"
+      ]
+    },
+    {
+      "id": "world-of-coffee-2027",
+      "name": "World of Coffee Lisbon",
+      "city": "Lisbon",
+      "country": "Portugal",
+      "venue": "FIL, Parque das Nações",
+      "start": "2027-06-17",
+      "end": "2027-06-19",
+      "sectors": [
+        "food"
+      ],
+      "note": "Specialty coffee is a story of origin and craft. A roaster’s stand should feel like the best café a buyer has ever stood in.",
+      "meso": "We built Attesa Coffee’s stand at World of Coffee.",
+      "url": "https://europe.worldofcoffee.org/",
+      "source": "https://europe.worldofcoffee.org/blog/world-of-coffee-announces-lisbon-as-2027-european-host-city",
+      "verified": true,
+      "leadWeeks": 12
+    },
+    {
+      "id": "beautyworld-riyadh-2027",
+      "name": "Beautyworld Riyadh 2027",
+      "city": "Riyadh",
+      "country": "Saudi Arabia",
+      "venue": "Riyadh Front Exhibition & Conference Center",
+      "start": "2027-06-21",
+      "end": "2027-06-23",
+      "sectors": [
+        "fragrance"
+      ],
+      "note": "Saudi Arabia is now one of the fastest-growing beauty markets in the world. Getting in early, with a stand that looks established, matters.",
+      "for": "Fragrance, oud and cosmetics brands",
+      "url": "https://beautyworld-riyadh.ksa.messefrankfurt.com/ksa/en.html",
+      "source": "https://ae.messefrankfurt.com/dubai/en/press/press-releases/corporate-news/19052026.html",
+      "verified": true
+    },
+    {
+      "id": "beautyworld-dubai-2027",
+      "name": "Beautyworld Dubai 2027",
+      "city": "Dubai",
+      "country": "UAE",
+      "venue": "Dubai Exhibition Centre, Expo City Dubai (new venue)",
+      "start": "2027-10-19",
+      "end": "2027-10-21",
+      "sectors": [
+        "fragrance"
+      ],
+      "note": "The show is moving to Expo City and getting bigger. New halls, new layouts: the brands that plan early get the best spots.",
+      "meso": "We have built here for Imperial Fragrances, Penta Chem and AACIPL.",
+      "url": "https://beautyworld-dubai.ae.messefrankfurt.com/",
+      "source": "https://www.premiumbeautynews.com/en/beautyworld-dubai-moves-to-expo,28581",
+      "verified": true,
+      "leadWeeks": 12
+    },
+    {
+      "id": "ihgf-autumn-2027",
+      "name": "IHGF Delhi Fair (Autumn)",
+      "city": "Greater Noida",
+      "country": "India",
+      "venue": "India Expo Centre & Mart",
+      "start": "2027-10-15",
+      "end": "2027-10-19",
+      "sectors": [
+        "home"
+      ],
+      "note": "The autumn edition, when buyers fill their Christmas and spring orders. The stand that sold in March has to feel new by October.",
+      "meso": "We have built here every year since 2021.",
+      "url": "https://www.epch.in/",
+      "source": "https://epch.in/ihgf-delhi-fair-spring-autumn-edition-dates-year-2027-2030",
+      "verified": true
+    },
+    {
+      "id": "ifra-gfs-2027",
+      "name": "IFRA Global Fragrance Summit 2027",
+      "city": "Mumbai",
+      "country": "India",
+      "venue": "Venue to be announced",
+      "start": "",
+      "end": "",
+      "sectors": [
+        "fragrance"
+      ],
+      "note": "The world fragrance industry’s summit comes to India for the first time. A rare chance for Indian houses to host the world on home ground.",
+      "for": "Fragrance and flavour houses, ingredient makers",
+      "url": "https://ifrafragrance.org/latest-updates/events/ifra-global-fragrance-summit-2027",
+      "source": "https://ifrafragrance.org/latest-updates/events/ifra-global-fragrance-summit-2027",
+      "verified": false
+    },
+    {
+      "id": "fafai-next",
+      "name": "FAFAI Convention & Expo",
+      "city": "India",
+      "country": "India",
+      "venue": "Next edition to be announced",
+      "start": "",
+      "end": "",
+      "sectors": [
+        "fragrance",
+        "food"
+      ],
+      "note": "India’s fragrance and flavour industry in one room. We are watching for the next dates so our clients hear first.",
+      "meso": "We built here for Petorose, AACIPL and others.",
+      "url": "https://www.perfumerflavorist.com/events/event-coverage/news/22926057/fafai-fragrances-flavours-assoc-of-india-fafai-to-hold-26th-annual-conference-and-expo",
+      "source": "https://www.perfumerflavorist.com/events/event-coverage/news/22926057/fafai-fragrances-flavours-assoc-of-india-fafai-to-hold-26th-annual-conference-and-expo",
+      "verified": false
+    }
+  ]
+}

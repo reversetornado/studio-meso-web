@@ -1,0 +1,285 @@
+/* On the radar: events our clients live by, as a sideways shelf of cards.
+   Text only and no live blur, so it costs a phone almost nothing to scroll. */
+.ev-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: clamp(20px, 3vw, 36px) 0 0;
+}
+.ev-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ink2) 22%, transparent);
+  background: transparent;
+  color: var(--ink2);
+  font: 500 13px/1 var(--sans);
+  cursor: pointer;
+  transition:
+    background 0.3s var(--ease),
+    color 0.3s var(--ease),
+    border-color 0.3s var(--ease);
+}
+.ev-chip small {
+  font: 500 11px/1 var(--mono);
+  color: var(--mute);
+}
+.ev-chip:hover {
+  border-color: var(--or);
+}
+.ev-chip.on {
+  background: var(--or);
+  border-color: var(--or);
+  color: #fff;
+}
+.ev-chip.on small {
+  color: rgb(255 255 255 / 0.8);
+}
+
+.ev-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(280px, 28vw, 360px);
+  gap: clamp(14px, 1.6vw, 22px);
+  margin-top: clamp(20px, 3vw, 32px);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 2px 2px 6px;
+  cursor: grab;
+}
+.ev-row::-webkit-scrollbar {
+  display: none;
+}
+.ev-row.drag {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+.ev-shelf .ins-nav [data-dir='-1'] .ic {
+  transform: rotate(180deg);
+}
+
+.ev {
+  scroll-snap-align: start;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 100%;
+  padding: 20px 20px 16px;
+  border-radius: var(--radius-lg, 28px);
+  background: linear-gradient(
+    170deg,
+    color-mix(in srgb, var(--bg) 55%, var(--gl2)),
+    color-mix(in srgb, var(--bg) 72%, var(--gl)) 60%
+  );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--ink2) 12%, transparent),
+    0 24px 50px -34px var(--sh);
+  transition:
+    transform 0.5s var(--ease),
+    box-shadow 0.5s var(--ease);
+}
+.ev[hidden] {
+  display: none;
+}
+@media (hover: hover) {
+  .ev:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--or) 45%, transparent),
+      0 30px 60px -34px var(--sh);
+  }
+}
+.ev-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.ev-st {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 12px/1 var(--mono);
+  color: var(--mute);
+}
+.ev-st i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mute);
+}
+.ev-soon .ev-st,
+.ev-live .ev-st {
+  color: var(--or);
+}
+.ev-soon .ev-st i {
+  background: var(--or);
+}
+.ev-st i {
+  position: relative;
+}
+.ev-live .ev-st i {
+  background: var(--or);
+}
+/* the live dot pings with transform and opacity only, so it never repaints the card */
+.ev-live .ev-st i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--or);
+  animation: ev-ping 1.8s ease-out infinite;
+}
+@keyframes ev-ping {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+.ev-tbc {
+  font: 500 10.5px/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 5px 8px;
+  border-radius: 999px;
+  color: var(--mute);
+  border: 1px dashed color-mix(in srgb, var(--mute) 60%, transparent);
+}
+.ev-when {
+  margin: 6px 0 0;
+  font-family: var(--sans);
+  font-size: clamp(21px, 1.9vw, 26px);
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+.ev-sec {
+  margin: 0;
+  color: var(--or);
+  font: 700 12px/1.3 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.ev h3 {
+  margin: 0;
+  font-size: clamp(19px, 1.6vw, 22px);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.ev-where {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.ev-where small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--mute);
+}
+.ev-note {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink2);
+}
+.ev-meso {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mute);
+}
+.ev-meso b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.ev-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--ink2) 12%, transparent);
+}
+.ev-go {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.ev-go .ic {
+  flex: none;
+  width: 18px;
+  color: var(--or);
+  transition: transform 0.4s var(--ease);
+}
+.ev-go:hover .ic {
+  transform: translateX(4px);
+}
+.ev-out {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--mute);
+  border: 1px solid color-mix(in srgb, var(--ink2) 16%, transparent);
+}
+.ev-out .ic {
+  width: 16px;
+}
+.ev-out:hover {
+  color: var(--or);
+  border-color: var(--or);
+}
+.ev-foot-note {
+  margin: clamp(18px, 2.4vw, 28px) 0 0;
+  max-width: 62ch;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--mute);
+}
+
+@media (max-width: 800px) {
+  .ev-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-right: calc(var(--edge) * -1);
+    padding-right: var(--edge);
+  }
+  .ev-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .ev-chip {
+    flex: none;
+  }
+  .ev-row {
+    grid-auto-columns: 84%;
+    margin-right: calc(var(--edge) * -1);
+    padding-right: var(--edge);
+    scroll-padding-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ev-live .ev-st i::after {
+    animation: none;
+  }
+}

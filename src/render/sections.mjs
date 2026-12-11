@@ -8,6 +8,7 @@
  * order it should appear, and add its styles in src/styles/sections/.
  */
 import { esc, rich, plain, attr, map, logo, icon } from './util.mjs';
+import { card as eventCard, visible as visibleEvents } from '../scripts/features/events-card.js';
 import { GLYPH } from '../scripts/scene/models/parts.js';
 
 /**
@@ -48,6 +49,7 @@ const LBL_IC = {
   9: 'pad',
   10: 'hand',
   11: 'bell',
+  12: 'pin',
 };
 const lbl = (n, text, cls = '') =>
   `<p class="lbl ${cls}"><span class="lbl-n">${String(n).padStart(2, '0')}</span>${LBL_IC[n] ? `<button type="button" class="lbl-ic" aria-label="Play">${pix(LBL_IC[n], 'pix')}</button>` : ''}${esc(text)}${POPS[n] ? `<span class="pop">${esc(POPS[n])}</span>` : ''}</p>`;
@@ -131,6 +133,7 @@ const PIX = {
   pad: ['.######.', '#......#', '#.#..+.#', '##.#+.+#', '#.#..+.#', '#......#', '.######.', '........'],
   hand: ['...#.#..', '..##.##.', '.#######', '########', '########', '.#######', '..######', '...####.'],
   bell: ['...##...', '..####..', '.######.', '.######.', '.######.', '########', '........', '...##...'],
+  pin: ['..####..', '.#....#.', '#..++..#', '#..++..#', '.#....#.', '..#..#..', '...##...', '...##...'],
   key: ['.####...', '#....#..', '#.++.#..', '#....#..', '.####...', '...#....', '...###..', '...##...'],
   up: ['....#...', '...###..', '..#####.', '....#...', '.+..#...', '.+..#.+.', '.+.+#.+.', '.+.+#.+.'],
 };
@@ -517,6 +520,30 @@ export const insights = (c) => {
 </section>`;
 };
 
+/** On the radar: the fairs, expos and weeks our clients live by (content/events.json).
+ *  Pre-rendered for search engines; src/scripts/features/events.js keeps the
+ *  "live now / opens in" badges current and redraws from a fresher data file. */
+export const radar = (c) => {
+  const k = c.events,
+    R = c.radar;
+  if (!k || !R?.items?.length) return '';
+  const list = visibleEvents(R.items);
+  const used = new Set(list.flatMap((x) => x.ev.sectors || []));
+  const chips = Object.entries(R.sectors || {}).filter(([key]) => used.has(key));
+  return `
+<section id="events" class="band radar" data-updated="${esc(R.updated)}">
+  <div class="wrap">
+    <div class="sec-head"><div>${lbl(12, k.label)}<h2>${rich(k.title)}</h2></div><p>${esc(k.text)}</p></div>
+    <div data-rv><div class="ev-chips" role="group" aria-label="Show events for"><button type="button" class="ev-chip on" data-sec="" aria-pressed="true">All<small>${list.length}</small></button>${map(chips, ([key, name]) => `<button type="button" class="ev-chip" data-sec="${esc(key)}" aria-pressed="false">${esc(name)}<small>${list.filter((x) => x.ev.sectors?.includes(key)).length}</small></button>`)}</div></div>
+    <div class="ins-shelf ev-shelf" data-rv>
+      <div class="ev-row" id="evRow">${list.map((x) => eventCard(x.ev, R.sectors)).join('')}</div>
+      <div class="ins-nav"><button class="btn btn-icon" type="button" data-shelf="evRow" data-dir="-1" aria-label="Earlier events">${icon('arrow')}</button><button class="btn btn-icon" type="button" data-shelf="evRow" data-dir="1" aria-label="Later events">${icon('arrow')}</button></div>
+    </div>
+    <p class="ev-foot-note">${esc(k.foot || '')}</p>
+  </div>
+</section>`;
+};
+
 const socials = (c, cls = 'soc') =>
   `<div class="${cls}">${map(c.social, (s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener me" aria-label="Studio MESO on ${esc(s.label)}">${icon(s.id)}<span>${esc(s.label)}</span></a>`)}</div>`;
 
@@ -877,7 +904,7 @@ const findUs = (c) => {
 
 export const main = (c) => (
   (POPS = c.pops || {}),
-  [hero, build, studio, team, work, map3d, services, recognition, insights, clients, play, contact]
+  [hero, build, studio, team, work, map3d, services, recognition, insights, radar, clients, play, contact]
     .map((f) => f(c))
     .join('\n')
 );
