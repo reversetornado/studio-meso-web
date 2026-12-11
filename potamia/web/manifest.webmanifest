@@ -1,0 +1,3 @@
+{"name":"POTAMIA · Studio MESO","short_name":"POTAMIA","start_url":"./","display":"standalone",
+ "background_color":"#16131a","theme_color":"#16131a",
+ "icons":[{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}

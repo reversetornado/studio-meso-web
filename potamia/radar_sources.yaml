@@ -1,0 +1,10 @@
+# Pages the event radar checks every Monday. Add organiser calendars for the sectors you target.
+# Only public event listings; the radar never collects personal contact details.
+- url: https://epch.in/ihgf-delhi-fair-spring-autumn-edition-dates-year-2027-2030
+  sector: Home & handicrafts
+- url: https://www.nbtindia.gov.in/bookfairs/
+  sector: Publishing
+- url: https://www.indiaexpocentre.com/events
+  sector: Multi-sector (India Expo Mart)
+- url: https://www.bharatmandapam.gov.in/events
+  sector: Multi-sector (Bharat Mandapam)
