@@ -23,7 +23,7 @@
 }
 .foot {
   position: relative;
-  margin-top: clamp(70px, 9vw, 120px);
+  margin-top: clamp(50px, 6vw, 84px);
   display: grid;
   grid-template-columns: 1.2fr repeat(4, minmax(0, 1fr));
   gap: 28px;
@@ -1426,7 +1426,7 @@ html[data-hat='party'] .m-ant {
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(28px, 4vw, 64px);
-  margin-top: clamp(80px, 10vw, 150px);
+  margin-top: clamp(56px, 6.5vw, 96px);
   padding: clamp(28px, 5vw, 72px);
   border-radius: calc(var(--radius-lg) + 8px);
   text-align: left;
@@ -1462,8 +1462,13 @@ html[data-hat='party'] .m-ant {
   animation: oxSweep 7s ease-in-out 1.5s infinite;
 }
 @keyframes oxSweep {
-  0%, 60% { transform: skewX(-18deg) translateX(-200%); }
-  100% { transform: skewX(-18deg) translateX(700%); }
+  0%,
+  60% {
+    transform: skewX(-18deg) translateX(-200%);
+  }
+  100% {
+    transform: skewX(-18deg) translateX(700%);
+  }
 }
 .ox-k {
   display: inline-flex;
@@ -1480,8 +1485,12 @@ html[data-hat='party'] .m-ant {
   animation: oxPing 2.4s ease-out infinite;
 }
 @keyframes oxPing {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--or) 55%, transparent); }
-  100% { box-shadow: 0 0 0 16px transparent; }
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--or) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 16px transparent;
+  }
 }
 .outreach h3 {
   margin: 18px 0 0;
@@ -1554,9 +1563,17 @@ html[data-hat='party'] .m-ant {
   animation: oxBadge 6s var(--ease) 2.8s infinite;
 }
 @keyframes oxBadge {
-  0%, 8% { transform: scale(0); }
-  14% { transform: scale(1.25); }
-  20%, 100% { transform: scale(1); }
+  0%,
+  8% {
+    transform: scale(0);
+  }
+  14% {
+    transform: scale(1.25);
+  }
+  20%,
+  100% {
+    transform: scale(1);
+  }
 }
 .ox-list {
   list-style: none;
@@ -1574,14 +1591,30 @@ html[data-hat='party'] .m-ant {
   transform: translateX(40px);
 }
 .outreach.in .ox-row {
-  animation: oxRow 6s var(--ease) calc(3s + var(--i) * 0.4s) infinite;
+  /* the messages arrive one by one and stay (they used to vanish and refill
+     every few seconds, which left the inbox empty half the time); then each
+     lights up in turn, like a new message landing */
+  animation:
+    oxRowIn 0.7s var(--ease) calc(0.6s + var(--i) * 0.3s) forwards,
+    oxRowNew 8s ease-in-out calc(2.5s + var(--i) * 2s) infinite;
 }
-@keyframes oxRow {
-  0% { opacity: 0; transform: translateX(40px); background: transparent; }
-  8% { opacity: 1; transform: none; background: color-mix(in srgb, var(--or) 16%, transparent); }
-  30% { background: transparent; }
-  88% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: translateY(-10px); }
+@keyframes oxRowIn {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes oxRowNew {
+  0%,
+  100% {
+    background: transparent;
+  }
+  6% {
+    background: color-mix(in srgb, var(--or) 16%, transparent);
+  }
+  25% {
+    background: transparent;
+  }
 }
 .ox-av {
   width: 32px;
@@ -1702,13 +1735,29 @@ html[data-hat='party'] .m-ant {
   }
 }
 @keyframes oxFly {
-  0% { opacity: 0; transform: translate(-90%, 260px) rotate(-14deg) scale(0.8); }
-  6% { opacity: 1; }
-  24% { transform: translate(10%, 40px) rotate(-6deg) scale(1); }
-  36% { transform: translate(140%, -30px) rotate(4deg) scale(1); }
+  0% {
+    opacity: 0;
+    transform: translate(-90%, 260px) rotate(-14deg) scale(0.8);
+  }
+  6% {
+    opacity: 1;
+  }
+  24% {
+    transform: translate(10%, 40px) rotate(-6deg) scale(1);
+  }
+  36% {
+    transform: translate(140%, -30px) rotate(4deg) scale(1);
+  }
   /* dives into the inbox */
-  46% { opacity: 1; transform: translate(190%, 70px) rotate(18deg) scale(0.55); }
-  52%, 100% { opacity: 0; transform: translate(200%, 90px) rotate(22deg) scale(0.1); }
+  46% {
+    opacity: 1;
+    transform: translate(190%, 70px) rotate(18deg) scale(0.55);
+  }
+  52%,
+  100% {
+    opacity: 0;
+    transform: translate(200%, 90px) rotate(22deg) scale(0.1);
+  }
 }
 /* an envelope with a campaign card peeking out */
 .ox-env {
@@ -1729,7 +1778,9 @@ html[data-hat='party'] .m-ant {
   inset: 0;
   z-index: 2;
   border-radius: 10px;
-  background: linear-gradient(155deg, transparent 49%, rgb(0 0 0 / 0.12) 50%), linear-gradient(205deg, transparent 49%, rgb(0 0 0 / 0.08) 50%);
+  background:
+    linear-gradient(155deg, transparent 49%, rgb(0 0 0 / 0.12) 50%),
+    linear-gradient(205deg, transparent 49%, rgb(0 0 0 / 0.08) 50%);
 }
 .ox-flap {
   position: absolute;
@@ -1764,17 +1815,38 @@ html[data-hat='party'] .m-ant {
   color: var(--or);
 }
 @keyframes oxBob {
-  50% { transform: rotate(4deg) translateY(-10px); }
+  50% {
+    transform: rotate(4deg) translateY(-10px);
+  }
 }
 @keyframes oxFlap {
-  0%, 20% { transform: rotateX(0); }
-  30%, 80% { transform: rotateX(180deg); z-index: 0; }
-  90%, 100% { transform: rotateX(0); }
+  0%,
+  20% {
+    transform: rotateX(0);
+  }
+  30%,
+  80% {
+    transform: rotateX(180deg);
+    z-index: 0;
+  }
+  90%,
+  100% {
+    transform: rotateX(0);
+  }
 }
 @keyframes oxCard {
-  0%, 28% { transform: translateY(0); }
-  40%, 75% { transform: translateY(-62px) rotate(-4deg); }
-  88%, 100% { transform: translateY(0); }
+  0%,
+  28% {
+    transform: translateY(0);
+  }
+  40%,
+  75% {
+    transform: translateY(-62px) rotate(-4deg);
+  }
+  88%,
+  100% {
+    transform: translateY(0);
+  }
 }
 @media (max-width: 900px) {
   .outreach {
@@ -1782,6 +1854,18 @@ html[data-hat='party'] .m-ant {
   }
   .ox-art {
     min-height: 300px;
+  }
+}
+/* phones: the pilot sits still instead of flying across (and past) the screen */
+@media (max-width: 760px) {
+  .outreach.in .ox-pilot,
+  .ox-pilot {
+    animation: none;
+    opacity: 1;
+    transform: translate(10%, 20px);
+  }
+  .ox-trail {
+    display: none;
   }
 }
 @media (max-width: 480px) {
@@ -1794,16 +1878,30 @@ html[data-hat='party'] .m-ant {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .outreach[data-rv] { opacity: 1; transform: none; }
+  .outreach[data-rv] {
+    opacity: 1;
+    transform: none;
+  }
   .outreach::after,
   .ox-k,
   .ox-badge,
   .ox-env,
   .ox-flap,
   .ox-card,
-  .ox-pilot { animation: none !important; opacity: 1; transform: translate(10%, 20px); }
-  .ox-rider, .ox-scarf { animation: none !important; }
-  .ox-row { animation: none !important; opacity: 1; transform: none; }
+  .ox-pilot {
+    animation: none !important;
+    opacity: 1;
+    transform: translate(10%, 20px);
+  }
+  .ox-rider,
+  .ox-scarf {
+    animation: none !important;
+  }
+  .ox-row {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* events line inside the outreach card */
@@ -1830,7 +1928,7 @@ html[data-hat='party'] .m-ant {
 /* ---------- finale: let's grow together ---------- */
 .finale {
   position: relative;
-  margin-top: clamp(80px, 10vw, 150px);
+  margin-top: clamp(56px, 6.5vw, 96px);
   padding: clamp(20px, 4vw, 40px) 0 0;
   text-align: center;
 }
@@ -1912,12 +2010,117 @@ html[data-hat='party'] .m-ant {
   animation: finStep 3.6s cubic-bezier(0.34, 1.5, 0.5, 1) calc(1.6s + var(--i) * 0.1s) infinite;
 }
 @keyframes finStep {
-  0% { transform: scaleY(0); }
-  20%, 80% { transform: scaleY(1); }
-  100% { transform: scaleY(0); }
+  0% {
+    transform: scaleY(0);
+  }
+  20%,
+  80% {
+    transform: scaleY(1);
+  }
+  100% {
+    transform: scaleY(0);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fin-w span { opacity: 1; transform: none; transition: none; }
-  .fin-steps i { transform: none; animation: none !important; }
-  .finale.in .fin-h em { animation: none; }
+  .fin-w span {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .fin-steps i {
+    transform: none;
+    animation: none !important;
+  }
+  .finale.in .fin-h em {
+    animation: none;
+  }
+}
+
+/* Find the studio: address, links and a Google Map */
+.findus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: clamp(18px, 3vw, 40px);
+  align-items: stretch;
+  margin-top: clamp(40px, 6vw, 80px);
+  padding: clamp(18px, 3vw, 32px);
+  border-radius: var(--radius-lg);
+}
+.findus h3 {
+  margin: 6px 0 10px;
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.findus address {
+  color: var(--ink2);
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 36ch;
+}
+.findus-b {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.findus-map {
+  position: relative;
+  min-height: 280px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background:
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 28px 28px,
+    color-mix(in srgb, var(--or) 8%, var(--bg));
+}
+.findus-map iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.findus-map.live iframe {
+  opacity: 1;
+}
+.findus-ph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 500;
+}
+.findus-ph small {
+  color: var(--mute);
+  font-weight: 400;
+}
+.findus-pin {
+  width: 22px;
+  height: 22px;
+  background: var(--or);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--or) 22%, transparent);
+  animation: pinBob 2.4s ease-in-out infinite;
+}
+@keyframes pinBob {
+  50% {
+    translate: 0 -6px;
+  }
+}
+@media (max-width: 760px) {
+  .findus {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .findus-map {
+    min-height: 240px;
+  }
 }

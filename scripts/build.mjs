@@ -13,9 +13,9 @@
  *   5. write service landing pages (src/render/seo.mjs) to dist/services/
  *   6. write sitemap.xml, robots.txt, site.webmanifest
  */
-import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, watch } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, watch, readdirSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { join, dirname, extname } from 'node:path';
+import { join, dirname, extname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validate } from './validate.mjs';
 
@@ -53,7 +53,7 @@ async function build() {
     if (!(k in slots)) throw new Error(`layout.html uses unknown slot {{${k}}}`);
     return slots[k];
   });
-  writeFileSync(join(DIST, 'index.html'), html);
+  writeFileSync(join(DIST, 'index.html'), phoneImages(html));
 
   const order = readFileSync(r('src/styles/index.txt'), 'utf8')
     .split('\n')
@@ -64,6 +64,7 @@ async function build() {
 
   cpSync(r('src/scripts'), join(DIST, 'js'), { recursive: true });
   cpSync(r('public'), DIST, { recursive: true });
+  linkModules(version);
 
   // service landing pages + their stylesheet (tokens and buttons are shared with the main site)
   const pageCss = ['tokens.css', 'components/buttons.css', 'page.css']
@@ -163,4 +164,41 @@ if (process.argv.includes('--watch')) {
       timer = setTimeout(() => build().catch((e) => console.error(e.message)), 120);
     });
   }
+}
+
+/**
+ * Rewrite module imports in dist so the site runs everywhere and never mixes
+ * old and new files:
+ *  - the bare 'three' import becomes a relative path (import maps need
+ *    Safari 16.4+; older iPhones would load nothing at all)
+ *  - every relative import gets ?v=<build>, so a phone that cached an older
+ *    module never pairs it with a newer one
+ */
+function linkModules(version) {
+  const three = join(DIST, 'vendor/three.module.min.js');
+  const walk = (dir) =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith('.js') ? [join(dir, e.name)] : [],
+    );
+  for (const f of [...walk(join(DIST, 'js')), join(DIST, 'vendor/RoomEnvironment.js')]) {
+    let src = readFileSync(f, 'utf8');
+    let rel = relative(dirname(f), three).split(sep).join('/');
+    if (!rel.startsWith('.')) rel = './' + rel;
+    src = src.replace(/(from\s*|import\s*\(\s*)(['"])three\2/g, `$1$2${rel}?v=${version}$2`);
+    src = src.replace(/(from\s*|import\s*\(\s*)(['"])(\.{1,2}\/[^'"?]+\.js)\2/g, `$1$2$3?v=${version}$2`);
+    writeFileSync(f, src);
+  }
+}
+
+/**
+ * Phones get smaller copies of the photos (public/img/sm, made once from the
+ * originals): same look on a phone screen, a fraction of the decoded memory.
+ * <img src="img/projects/x.webp"> becomes a <picture> with a phone source.
+ */
+function phoneImages(html) {
+  return html.replace(/<img src="img\/(projects|team|insights)\/([^"]+\.webp)"([^>]*)>/g, (m, dir, file, rest) =>
+    existsSync(join(ROOT, 'public/img/sm', dir, file))
+      ? `<picture><source media="(max-width: 760px)" srcset="img/sm/${dir}/${file}"><img src="img/${dir}/${file}"${rest}></picture>`
+      : m,
+  );
 }

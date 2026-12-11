@@ -4,7 +4,7 @@
  * orange lines that draw out from the Delhi studio to every project city.
  * Drawn on its own canvas under the 3D layer; it only animates while visible.
  */
-import { siteData, lite, reducedMotion } from '../core/util.js';
+import { siteData, lite, reducedMotion, screenH } from '../core/util.js';
 import { state } from '../core/state.js';
 
 let cv,

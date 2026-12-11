@@ -20,4 +20,5 @@ sections/play.css
 sections/contact.css
 sections/pages.css
 components/brief.css
+components/stack.css
 motion.css

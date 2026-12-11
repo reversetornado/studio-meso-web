@@ -481,8 +481,11 @@ export function initPets() {
   addEventListener(
     'scroll',
     () => {
-      const now = performance.now(),
-        v = Math.abs(scrollY - ly2) / Math.max(1, now - lt);
+      // sampled every ~120ms: reading scrollY on every scroll event forced a
+      // page layout each time and made scrolling stutter
+      const now = performance.now();
+      if (now - lt < 120) return;
+      const v = Math.abs(scrollY - ly2) / Math.max(1, now - lt);
       ly2 = scrollY;
       lt = now;
       if (v > 6 && now - dz > 6000) {

@@ -208,7 +208,7 @@
 }
 .mem:nth-child(4n + 2),
 .mem:nth-child(4n + 4) {
-  margin-top: clamp(50px, 7vw, 110px);
+  margin-top: clamp(40px, 5vw, 76px);
 }
 .mem figcaption {
   margin-top: 16px;
@@ -347,7 +347,7 @@
 
 /* the site crew: pixel workers who keep working */
 .site-crew {
-  margin-top: clamp(60px, 8vw, 110px);
+  margin-top: clamp(44px, 5.5vw, 76px);
 }
 .site-h h3 {
   margin: 8px 0 0;
@@ -439,3 +439,47 @@
   }
 }
 
+/* the glow canvases bleed past the card edges; never let them widen the page
+   (on phones that made the whole site pan left and right while scrolling) */
+#team,
+.page .kgrid {
+  overflow-x: clip;
+}
+
+/* phones: each title sits the same short distance under its photo, on every
+   phone and browser. The photo box takes the photo's own height (no
+   aspect-ratio box or percentage max-height, which Safari can size
+   differently), nothing drifts or bobs, the two columns line up instead of
+   staggering, and the photo fades out only at its very bottom edge. */
+@media (max-width: 760px) {
+  .mem-cut {
+    display: block;
+    aspect-ratio: auto;
+    translate: none;
+    will-change: auto;
+  }
+  .mem-cut picture {
+    display: block;
+  }
+  .mem-cut img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    margin: 0 auto;
+    animation: none;
+    -webkit-mask-image: linear-gradient(#000 88%, transparent 100%);
+    mask-image: linear-gradient(#000 88%, transparent 100%);
+  }
+  .mem:nth-child(even),
+  .mem:nth-child(4n + 2),
+  .mem:nth-child(4n + 4) {
+    margin-top: 0;
+  }
+  .mem[data-rv] {
+    transform: none;
+  }
+  .mem figcaption {
+    margin-top: 8px;
+  }
+}

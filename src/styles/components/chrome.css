@@ -448,3 +448,23 @@
   font-size: 17px;
   font-weight: 500;
 }
+.jump-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+.jump-veil.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (max-width: 760px) {
+  .in-work .to-top,
+  .in-work #fabTime {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}

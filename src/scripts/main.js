@@ -8,7 +8,7 @@
  *   scene/      three.js story (stage, logo, discipline models, camera, timeline)
  */
 import * as THREE from 'three';
-import { $, cl, lerp, eio, reducedMotion, lite } from './core/util.js';
+import { $, cl, lerp, eio, reducedMotion, lite, stableVH } from './core/util.js';
 import { state, set, on } from './core/state.js';
 import { initAudioUI, setSound, blip, clack, updateAudio } from './features/audio.js';
 import { initTheme } from './features/theme.js';
@@ -30,7 +30,8 @@ import { initAwards } from './features/awards.js';
 import { initReader } from './features/reader.js';
 import { initTeamGlow } from './features/team-glow.js';
 import { initKwDemo } from './features/kw-demo.js';
-import { initMenu } from './features/menu.js';
+import { initStack } from './features/stack.js';
+import { initMenu, initFindUs } from './features/menu.js';
 import { initLblIcons } from './features/lbl-icons.js';
 import { initWorldMap, updateWorldMap } from './features/worldmap.js';
 import { createStage } from './scene/stage.js';
@@ -38,6 +39,12 @@ import { createLogo } from './scene/logo.js';
 import { createWorld } from './scene/world.js';
 import { updateCamera } from './scene/camera.js';
 import { readTimeline, updateOverlays } from './scene/story.js';
+
+// A reload (or a phone restoring a discarded tab) starts at the top, where the
+// entry screen is: never reopen mid-page behind the "enter" prompt.
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+scrollTo(0, 0);
+addEventListener('pageshow', (e) => e.persisted || state.entered || scrollTo(0, 0));
 
 const loader = $('#gbar');
 const progress = (p) => (loader.style.width = p + '%');
@@ -55,7 +62,9 @@ initAwards();
 initReader();
 initTeamGlow();
 initKwDemo();
+initStack();
 initMenu();
+initFindUs();
 initLblIcons();
 initWorldMap();
 initAudioUI();
@@ -100,7 +109,14 @@ if (!reducedMotion && window.Lenis && matchMedia('(pointer:fine)').matches) {
       touchMultiplier: 1.2,
       // overlay pages, the contact sheet and side-scrolling rows scroll on their
       // own: Lenis must let wheel and touch through to them (also while stopped)
-      prevent: (el) => el.matches('.page, .sheet, .chat-log, .d-thumbs, [data-lenis-prevent]'),
+      // the studies shelf only takes sideways swipes: a normal wheel over it
+      // keeps scrolling the page through Lenis (letting it through natively
+      // made the page and Lenis fight: the stuck, jittery blog section)
+      prevent: (el) =>
+        el.matches(
+          '.page, .sheet, .chat-log, .d-thumbs, .brief, .play-stage, .pad, .pet-wrap, .mascot, .tet, [data-lenis-prevent]',
+        ) ||
+        (el.id === 'insRow' && el._sideways),
     }),
   );
   state.lenis.stop();
@@ -170,7 +186,11 @@ preloadImages((f) => progress(85 + f * 15)).then(() => {
  * Gives up after 8 s on slow connections; the rest keep loading lazily.
  */
 function preloadImages(onProgress) {
-  const imgs = [...document.querySelectorAll('#work img, #team img, #services img, #studio img, #insights img')];
+  let imgs = [...document.querySelectorAll('#work img, #team img, #services img, #studio img, #insights img')];
+  // phones: decoding every photo at once can use hundreds of MB and get the tab
+  // killed (white screen, reload). Warm up the first work photos only; the
+  // carousel loads the rest just before they slide in.
+  if (lite) imgs = [...document.querySelectorAll('#work .slide img')].slice(0, 5);
   if (!imgs.length) return Promise.resolve();
   let done = 0;
   const one = (img) => {
@@ -200,7 +220,7 @@ function frame(now) {
   const dt = Math.min((now - (lastNow || now)) / 1000 || 0.016, 0.05);
   lastNow = now;
   const y = scrollY,
-    vh = innerHeight;
+    vh = stableVH();
   velocity = lerp(velocity, y - lastY, 0.2);
   lastY = y;
   speed = lerp(speed, Math.abs(velocity), 0.1);

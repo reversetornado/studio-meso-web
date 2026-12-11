@@ -6,7 +6,7 @@
  * drawn once as a CSS background; only the walkers redraw, at 20 to 30 fps.
  * Pauses when the tab is hidden and stays a static grid for reduced motion.
  */
-import { $, lite, reducedMotion } from '../core/util.js';
+import { $, lite, reducedMotion, screenH } from '../core/util.js';
 import { state } from '../core/state.js';
 import { GLYPH } from '../scene/models/parts.js';
 
@@ -45,9 +45,9 @@ export function initPixelField() {
   const animate = !reducedMotion;
 
   const size = () => {
-    dpr = Math.min(devicePixelRatio || 1, 2);
+    dpr = Math.min(devicePixelRatio || 1, lite ? 1 : 2);
     W = innerWidth;
-    H = innerHeight;
+    H = screenH();
     cv.width = W * dpr;
     cv.height = H * dpr;
     cols = Math.ceil(W / CELL);

@@ -5,7 +5,7 @@
  * discipline panel, the large outline word and a line per project follow the
  * front photo. Work is skipped on frames where the scroll has not moved.
  */
-import { $, $$, cl, lerp, siteData } from '../core/util.js';
+import { $, $$, cl, lerp, siteData, lite, coarse } from '../core/util.js';
 import { blip } from './audio.js';
 
 let slides = [],
@@ -52,19 +52,27 @@ export function initGallery() {
   for (const s of slides) {
     const t = s.querySelector('.tiles');
     if (t)
-      t.innerHTML = Array.from({ length: 40 }, () => `<i style="--t:${(Math.random() * 0.7).toFixed(2)}s"></i>`).join(
-        '',
-      );
+      t.innerHTML = Array.from(
+        { length: lite ? 12 : 40 },
+        () => `<i style="--t:${(Math.random() * 0.35).toFixed(2)}s"></i>`,
+      ).join('');
   }
   // consecutive slides with the same model form one group
   slides.forEach((s, i) => {
     const m = s.dataset.m;
-    const g = groups.at(-1);
+    const g = groups[groups.length - 1];
     if (g && g.model === m) g.b = i;
     else groups.push({ model: m, a: i, b: i });
   });
   layout();
-  addEventListener('resize', layout);
+  // phones fire resize when the browser bar slides in or out (scrolling back
+  // up); only a width change needs a new layout
+  let lw = innerWidth;
+  addEventListener('resize', () => {
+    if (innerWidth === lw && coarse) return;
+    lw = innerWidth;
+    layout();
+  });
   addEventListener('orientationchange', () => setTimeout(layout, 300));
   document.fonts?.ready.then(layout);
   setTimeout(layout, 1200);
@@ -84,16 +92,48 @@ function setDiscipline(gi) {
   $$('#dindex li').forEach((li) => li.classList.toggle('on', li.dataset.m === g.model));
   const w = $('#dword');
   w.textContent = d.short;
+  fitWord(w);
   w.classList.remove('in');
   void w.offsetWidth;
   w.classList.add('in');
   blip(NOTES[di % NOTES.length], 1.1, 0.04, 'triangle');
 }
 
+/** Shrink the big outline word until it fits the screen (long words on phones). */
+function fitWord(w) {
+  w.style.fontSize = '';
+  const room = innerWidth - w.getBoundingClientRect().left - 12;
+  const wide = w.scrollWidth;
+  if (wide > room && wide > 0) {
+    const fs = parseFloat(getComputedStyle(w).fontSize);
+    w.style.fontSize = Math.floor(fs * (room / wide) * 0.93) + 'px'; // room for the letter-spacing intro
+  }
+}
+
+const refit = () => {
+  const w = document.getElementById('dword');
+  if (w) fitWord(w);
+};
+let rw = innerWidth;
+addEventListener('resize', () => {
+  if (innerWidth === rw && coarse) return;
+  rw = innerWidth;
+  refit();
+});
+document.fonts?.ready.then(refit);
+refit();
+
 export function updateGallery(vh) {
   if (!slides.length) return;
   const wk = $('#work'),
     r = wk.getBoundingClientRect();
+  // phones: the floating Top button and clock pill step aside over the carousel,
+  // whose caption and "Open the library" button sit at the very bottom
+  const inWork = r.top < vh * 0.5 && r.bottom > vh * 0.5;
+  if (inWork !== updateGallery.inWork) {
+    updateGallery.inWork = inWork;
+    document.documentElement.classList.toggle('in-work', inWork);
+  }
   if (r.top >= vh || r.bottom <= 0) return;
   const span = wk.offsetHeight - vh;
   const n = slides.length;
@@ -107,19 +147,48 @@ export function updateGallery(vh) {
   slides.forEach((s, i) => {
     const d = i - pos,
       ad = Math.abs(d);
+    // load (and decode) photos a few places ahead, so none arrives blank
+    if (ad < 5 && !s._ld) {
+      s._ld = true;
+      const im = s.querySelector('img');
+      if (im) {
+        im.loading = 'eager';
+        im.decode?.().catch(() => {});
+      }
+    }
     if (ad > 3.2) {
-      s.style.visibility = 'hidden';
+      if (!s._off) {
+        s._off = true;
+        s.style.visibility = 'hidden';
+        s.classList.remove('on');
+      }
       return;
     }
-    s.style.visibility = '';
+    if (s._off !== false) {
+      s._off = false;
+      s.style.visibility = '';
+      // only the few photos on screen get their own GPU layers (photo and
+      // dimming veil), so a scroll moves and dims them without repainting:
+      // repainting the photos every frame was the stutter. Off-screen ones
+      // cost no memory.
+      s.classList.add('on');
+    }
     const rot = cl(-d * 34, -58, 58);
-    s.style.transform = `translateX(${(centers[i] - x0).toFixed(1)}px) translateZ(${(-Math.min(ad, 3) * 240).toFixed(1)}px) rotateY(${rot.toFixed(2)}deg)`;
+    // phones: the same arc drawn flat (2D scale), far lighter for the GPU than
+    // a 3D ring of large photos; desktop keeps the full 3D turn
+    s.style.transform = lite
+      ? `translateX(${((centers[i] - x0) * 0.82).toFixed(1)}px) scale(${(1 - Math.min(ad, 3) * 0.16).toFixed(3)})`
+      : `translateX(${(centers[i] - x0).toFixed(1)}px) translateZ(${(-Math.min(ad, 3) * 240).toFixed(1)}px) rotateY(${rot.toFixed(2)}deg)`;
     s.style.zIndex = String(10 - Math.round(ad));
     // side photos dim through an overlay's opacity (cheap), not a CSS filter
-    s.style.setProperty('--dim', (Math.min(ad, 3) * 0.13).toFixed(3));
+    const dim = (Math.round(Math.min(ad, 3) * 0.13 * 50) / 50).toFixed(2);
+    if (s._dim !== dim) {
+      s._dim = dim;
+      s.style.setProperty('--dim', dim);
+    }
     s.style.pointerEvents = ad < 0.5 ? 'auto' : 'none';
     s.tabIndex = ad < 0.5 ? 0 : -1;
-    if (ad < 1.3) s.classList.add('seen');
+    if (ad < 2.6) s.classList.add('seen');
   });
   $('#wbar').style.transform = `scaleX(${cl(-r.top / span)})`;
 
@@ -131,9 +200,11 @@ export function updateGallery(vh) {
     if (pr) {
       $('#wName').textContent = pr.name;
       $('#wType').textContent = pr.type;
+      $('#wInd').textContent = pr.industry || '';
     } else {
       $('#wName').textContent = 'Your project';
       $('#wType').textContent = 'Coming soon';
+      $('#wInd').textContent = '';
     }
   }
   // one line per project; after the last photo, the closing line

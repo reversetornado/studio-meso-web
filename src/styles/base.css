@@ -159,14 +159,14 @@ h2 {
 .band {
   position: relative;
   overflow-x: clip;
-  padding: clamp(90px, 13vw, 200px) var(--edge);
+  padding: clamp(40px, 4.5vw, 72px) var(--edge);
 }
 .wrap {
   margin: 0 auto;
 }
 .panel {
   border-radius: var(--radius-lg);
-  padding: clamp(26px, 5.5vw, 76px);
+  padding: clamp(26px, 4.4vw, 64px);
 }
 /* crop marks at the panel corners, as on a drawing sheet */
 .panel::after {
@@ -320,4 +320,43 @@ main {
     opacity: 0;
     transform: translateY(-18px);
   }
+}
+
+/* touch devices: full-screen layers keep one height while the address bar moves */
+@media (pointer: coarse) {
+  #gl,
+  #wmap,
+  .px {
+    height: 100vh;
+    height: 100lvh;
+    bottom: auto;
+  }
+}
+
+/* Phones and small devices (html.lite): keep GPU memory low so the tab is never
+   discarded mid-visit (that showed as a white screen and a reload). */
+.lite .sky i {
+  display: none; /* huge blurred blobs: the costliest layers on the page */
+}
+.lite .sky {
+  background:
+    radial-gradient(70% 45% at 10% 5%, color-mix(in srgb, var(--b2) 18%, transparent), transparent 70%),
+    radial-gradient(60% 40% at 95% 35%, color-mix(in srgb, var(--b1) 8%, transparent), transparent 70%),
+    radial-gradient(70% 45% at 20% 95%, color-mix(in srgb, var(--b3) 16%, transparent), transparent 70%), var(--bg);
+}
+.lite .slide,
+.lite .mem {
+  will-change: auto;
+}
+.lite *,
+.lite *::before,
+.lite *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.lite .sky::after {
+  display: none; /* full-screen blend layer */
+}
+picture {
+  display: contents; /* phone photo sources: the <img> keeps its own layout */
 }

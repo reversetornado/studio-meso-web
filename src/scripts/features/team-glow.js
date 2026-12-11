@@ -49,6 +49,9 @@ class Glow {
     this.P = [];
     this.pts = null;
     this.visible = false;
+    this.n = 0;
+    // the founder's portrait lives in a page overlay: only run it while that page is open
+    this.page = fig.closest('.page');
     this.pulse = Math.random() * 3;
     const ready = () => (this.pts = trace(this.img));
     if (this.img.complete && this.img.naturalWidth) ready();
@@ -56,7 +59,7 @@ class Glow {
   }
   size() {
     const r = this.fig.getBoundingClientRect();
-    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(devicePixelRatio || 1, lite ? 1 : 1.5);
     this.W = r.width + PAD * 2;
     this.H = r.height + PAD * 2;
     this.cv.width = this.W * dpr;
@@ -66,10 +69,15 @@ class Glow {
   emit(n) {
     const p = this.pts;
     if (!p?.length) return;
-    const f = this.fig.getBoundingClientRect(),
-      r = this.img.getBoundingClientRect();
-    const ox = r.left - f.left + PAD,
-      oy = r.top - f.top + PAD;
+    // where the photo sits inside its frame, measured now and then rather
+    // than every frame (each measurement forced a page layout)
+    if (!this.geo || ++this.n % 90 === 0) {
+      const f = this.fig.getBoundingClientRect(),
+        r = this.img.getBoundingClientRect();
+      this.geo = { ox: r.left - f.left + PAD, oy: r.top - f.top + PAD, width: r.width, height: r.height };
+    }
+    const { ox, oy } = this.geo,
+      r = this.geo;
     for (let k = 0; k < n; k++) {
       const [u, v, nx, ny] = p[(Math.random() * p.length) | 0];
       const sp = 18 + Math.random() * 30;
@@ -123,15 +131,25 @@ export function initTeamGlow() {
     }),
   );
   glows.forEach((g) => io.observe(g.fig));
-  addEventListener('resize', () => glows.forEach((g) => (g.W = 0)));
+  let lw = innerWidth;
+  addEventListener('resize', () => {
+    if (innerWidth === lw) return; // the phone browser bar moving is not a resize of ours
+    lw = innerWidth;
+    glows.forEach((g) => ((g.W = 0), (g.geo = null)));
+  });
   let last = performance.now();
-  const css = getComputedStyle(document.documentElement);
+  // the accent colour is read once and again only when the theme changes:
+  // reading it every frame forced a style recalculation each frame
+  const readCol = () => getComputedStyle(document.documentElement).getPropertyValue('--or').trim() || '#f1582d';
+  let col = readCol();
+  new MutationObserver(() => (col = readCol())).observe(document.documentElement, {
+    attributeFilter: ['data-theme', 'class'],
+  });
   const loop = (now) => {
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    const col = css.getPropertyValue('--or').trim() || '#f1582d';
-    for (const g of glows) if (g.visible) g.step(dt, col);
+    for (const g of glows) if (g.visible && (!g.page || g.page.classList.contains('show'))) g.step(dt, col);
   };
   requestAnimationFrame(loop);
 }

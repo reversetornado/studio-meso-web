@@ -47,6 +47,7 @@ function openDetail(id) {
   $('#dImg').alt = `${p.name}, ${p.type}`;
   $('#dName').textContent = p.name;
   $('#dType').textContent = p.type;
+  $('#dInd').textContent = p.industry ? `Industry: ${p.industry}` : '';
   $('#dWhere').textContent = [p.event, [p.city, p.country].filter(Boolean).join(', '), p.year]
     .filter(Boolean)
     .join(' · ');
