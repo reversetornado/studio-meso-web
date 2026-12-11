@@ -15,9 +15,20 @@
     opacity 0.6s,
     transform 0.7s var(--ease),
     visibility 0.6s;
-  background: color-mix(in srgb, var(--bg) 60%, transparent);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
   -webkit-backdrop-filter: blur(30px) saturate(150%);
   backdrop-filter: blur(30px) saturate(150%);
+}
+/* phones and small devices get no live blur (base.css .lite), so a
+   see-through page left the section behind it showing through the form:
+   give them a solid sheet instead */
+.lite .page {
+  background: var(--bg);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .page {
+    background: var(--bg);
+  }
 }
 .page.show {
   opacity: 1;
@@ -414,6 +425,13 @@ body.page-open .page-dock {
 body.page-open .fab,
 body.page-open .fab-time {
   z-index: 42;
+}
+/* on a phone the page's Close button sits where the studio-hours pill is */
+@media (max-width: 700px) {
+  body.page-open .fab-time {
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 @media (max-width: 700px) {
   .tabs {

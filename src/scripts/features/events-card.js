@@ -82,6 +82,7 @@ export const card = (ev, sectors = {}, t = today()) => {
   const sec = (ev.sectors || []).filter((s) => sectors[s]);
   const where = [ev.city, ev.country !== ev.city ? ev.country : ''].filter(Boolean).join(', ');
   return `<article class="ev ev-${st.k}" data-ev="${esc(ev.id)}" data-sec="${esc(sec.join(' '))}" data-start="${esc(ev.start || '')}" data-end="${esc(ev.end || ev.start || '')}" data-lead="${+ev.leadWeeks || 8}">
+  ${ev.image ? `<figure class="ev-img"><img src="${esc(ev.image)}" alt="${esc(ev.imageNote ? `Studio MESO work: ${ev.imageNote}` : '')}" loading="lazy" decoding="async" width="640" height="400">${ev.imageNote ? `<figcaption>Our work · ${esc(ev.imageNote)}</figcaption>` : ''}</figure>` : ''}
   <div class="ev-top"><span class="ev-st"><i aria-hidden="true"></i><span>${esc(st.label)}</span></span>${ev.verified ? '' : '<span class="ev-tbc" title="Dates come from trade calendars; confirm with the organiser">Dates to confirm</span>'}</div>
   <p class="ev-when">${esc(range(ev.start, ev.end))}</p>
   <p class="ev-sec">${esc(

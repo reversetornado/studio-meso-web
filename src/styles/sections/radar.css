@@ -82,6 +82,49 @@
     transform 0.5s var(--ease),
     box-shadow 0.5s var(--ease);
 }
+.ev-img {
+  position: relative;
+  margin: -20px -20px 4px;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--radius-lg, 24px) var(--radius-lg, 24px) 0 0;
+  background: color-mix(in srgb, var(--ink2) 8%, transparent);
+}
+.ev-img img,
+.ev-img picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ev-img img {
+  object-fit: cover;
+  transition: transform 1.2s var(--ease);
+}
+@media (hover: hover) {
+  .ev:hover .ev-img img {
+    transform: scale(1.04);
+  }
+}
+/* soft fade into the card, so the photo and the text read as one piece */
+.ev-img::after {
+  content: '';
+  position: absolute;
+  inset: 55% 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.55));
+  pointer-events: none;
+}
+.ev-img figcaption {
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  font: 500 11.5px/1.3 var(--sans);
+  color: rgb(255 255 255 / 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .ev[hidden] {
   display: none;
 }

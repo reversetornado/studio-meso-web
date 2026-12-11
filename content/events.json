@@ -1,5 +1,5 @@
 {
-  "_readme": "Events on the radar: the fairs, expos and weeks our clients live by. The website shows this list as the 'On the radar' carousel (between Insights and Clients). Past events hide themselves; 'Live now', 'In 12 days' and the 'brief us by' date are worked out in the visitor's browser from start/end, so the section stays current without a rebuild. To refresh: edit this file (or have the BD sheet/backend write it), bump 'updated', and either rebuild, or upload just dist/data/events.json to the host: the page fetches it and redraws the cards when 'updated' differs. Fields: id (unique, lowercase-dashes), name, city, country, venue, start/end (YYYY-MM-DD; leave start empty if dates are not announced), sectors (keys from 'sectors'), note (one line, to the client, in our voice: we know what this week means for you), meso (optional: who we have built for there), for (optional: who should care, used by the BD team), url (official site), source (where the dates were checked), verified (true only when the dates were read on the organiser's site or trusted trade press), leadWeeks (optional, default 8: how many weeks before opening a stand brief should reach us), bd (optional, internal: matching BD vertical in POTAMIA; never shown).",
+  "_readme": "Events on the radar: the fairs, expos and weeks our clients live by. The website shows this list as the 'On the radar' carousel (between Insights and Clients). Past events hide themselves; 'Live now', 'In 12 days' and the 'brief us by' date are worked out in the visitor's browser from start/end, so the section stays current without a rebuild. To refresh: edit this file (or have the BD sheet/backend write it), bump 'updated', and either rebuild, or upload just dist/data/events.json to the host: the page fetches it and redraws the cards when 'updated' differs. Fields: image (a photo of our own work under public/img/, shown on the card), imageNote (what the photo is, shown as Our work: ...), id (unique, lowercase-dashes), name, city, country, venue, start/end (YYYY-MM-DD; leave start empty if dates are not announced), sectors (keys from 'sectors'), note (one line, to the client, in our voice: we know what this week means for you), meso (optional: who we have built for there), for (optional: who should care, used by the BD team), url (official site), source (where the dates were checked), verified (true only when the dates were read on the organiser's site or trusted trade press), leadWeeks (optional, default 8: how many weeks before opening a stand brief should reach us), bd (optional, internal: matching BD vertical in POTAMIA; never shown).",
   "updated": "2026-12-11",
   "sectors": {
     "fragrance": "Fragrance & beauty",
@@ -19,6 +19,8 @@
       "city": "Dubai",
       "country": "UAE",
       "venue": "Citywide, malls and souks",
+      "image": "img/projects/lullabuy.webp",
+      "imageNote": "Lullabuy store launch, Gwalior",
       "start": "2026-12-04",
       "end": "2027-01-17",
       "sectors": [
@@ -39,6 +41,8 @@
       "city": "Mumbai",
       "country": "India",
       "venue": "Jio World Convention Centre and Bombay Exhibition Centre",
+      "image": "img/projects/aarav.webp",
+      "imageNote": "Aarav stand",
       "start": "2027-01-07",
       "end": "2027-01-11",
       "sectors": [
@@ -60,6 +64,8 @@
       "city": "Indore",
       "country": "India",
       "venue": "Labhganga Exhibition Center",
+      "image": "img/projects/abhinav-1.webp",
+      "imageNote": "Abhinav Perfumers at Sugandh",
       "start": "2027-01-09",
       "end": "2027-01-10",
       "sectors": [
@@ -77,6 +83,8 @@
       "city": "New York",
       "country": "USA",
       "venue": "Javits Center",
+      "image": "img/projects/havells.webp",
+      "imageNote": "Havells retail",
       "start": "2027-01-10",
       "end": "2027-01-12",
       "sectors": [
@@ -94,6 +102,8 @@
       "city": "Paris",
       "country": "France",
       "venue": "Paris Nord Villepinte",
+      "image": "img/projects/akanksha-frankfurt-3.webp",
+      "imageNote": "Akanksha International homeware",
       "start": "2027-01-14",
       "end": "2027-01-18",
       "sectors": [
@@ -112,6 +122,8 @@
       "city": "New Delhi",
       "country": "India",
       "venue": "Bharat Mandapam",
+      "image": "img/projects/booth.webp",
+      "imageNote": "Exhibition stand",
       "start": "2027-01-16",
       "end": "2027-01-24",
       "sectors": [
@@ -129,6 +141,8 @@
       "city": "Dubai",
       "country": "UAE",
       "venue": "Dubai Exhibition Centre, Expo City, and Dubai World Trade Centre",
+      "image": "img/projects/parsons-1.webp",
+      "imageNote": "Parsons Experience Centre",
       "start": "2027-01-25",
       "end": "2027-01-28",
       "sectors": [
@@ -151,6 +165,8 @@
       "city": "Kolkata",
       "country": "India",
       "venue": "First edition in eastern India",
+      "image": "img/projects/aacipl-dubai-1.webp",
+      "imageNote": "AACIPL pavilion, Dubai",
       "start": "2027-01-28",
       "end": "2027-01-31",
       "sectors": [
@@ -172,6 +188,8 @@
       "city": "Frankfurt",
       "country": "Germany",
       "venue": "Messe Frankfurt",
+      "image": "img/projects/akanksha-frankfurt-1.webp",
+      "imageNote": "Akanksha International at Ambiente",
       "start": "2027-01-29",
       "end": "2027-02-02",
       "sectors": [
@@ -191,6 +209,8 @@
       "city": "Paris",
       "country": "France",
       "venue": "Paris Expo Porte de Versailles",
+      "image": "img/projects/aac-istanbul-1.webp",
+      "imageNote": "AAC at Beautyworld Istanbul",
       "start": "2027-02-03",
       "end": "2027-02-04",
       "sectors": [
@@ -213,6 +233,8 @@
       "city": "New Delhi",
       "country": "India",
       "venue": "Bharat Mandapam and Yashobhoomi",
+      "image": "img/projects/elofic-2.webp",
+      "imageNote": "Elofic stand",
       "start": "2027-02-04",
       "end": "2027-02-09",
       "sectors": [
@@ -230,6 +252,8 @@
       "city": "New Delhi",
       "country": "India",
       "venue": "NSIC Exhibition Grounds, Okhla",
+      "image": "img/projects/earth-n-heaven-3.webp",
+      "imageNote": "Earth-n-Heaven at Design Democracy",
       "start": "2027-02-04",
       "end": "2027-02-07",
       "sectors": [
@@ -249,6 +273,8 @@
       "city": "New Delhi",
       "country": "India",
       "venue": "NSIC Grounds, Okhla (venue to confirm)",
+      "image": "img/projects/kauri-1.webp",
+      "imageNote": "KAURI",
       "start": "2027-02-18",
       "end": "2027-02-21",
       "sectors": [
@@ -267,6 +293,8 @@
       "city": "New Delhi",
       "country": "India",
       "venue": "Bharat Mandapam",
+      "image": "img/projects/madhulika.webp",
+      "imageNote": "Madhulika",
       "start": "2027-03-02",
       "end": "2027-03-06",
       "sectors": [
@@ -284,6 +312,8 @@
       "city": "Hong Kong",
       "country": "China",
       "venue": "HKCEC (gems and pearls at AsiaWorld-Expo, 2 to 6 Mar)",
+      "image": "img/projects/akanksha-unified-1.webp",
+      "imageNote": "Akanksha International",
       "start": "2027-03-04",
       "end": "2027-03-08",
       "sectors": [
@@ -306,6 +336,8 @@
       "city": "Dubai",
       "country": "UAE",
       "venue": "Dubai World Trade Centre and Expo City Dubai",
+      "image": "img/projects/kurkure-tram-1.webp",
+      "imageNote": "Kurkure tram, Kolkata",
       "start": "2027-03-15",
       "end": "2027-03-19",
       "sectors": [
@@ -324,6 +356,8 @@
       "city": "Greater Noida",
       "country": "India",
       "venue": "India Expo Centre & Mart",
+      "image": "img/projects/evergreen-2.webp",
+      "imageNote": "Evergreen Industries",
       "start": "2027-03-15",
       "end": "2027-03-19",
       "sectors": [
@@ -341,6 +375,8 @@
       "city": "Bologna",
       "country": "Italy",
       "venue": "BolognaFiere",
+      "image": "img/projects/imperial2.webp",
+      "imageNote": "Imperial Fragrances",
       "start": "2027-03-18",
       "end": "2027-03-21",
       "sectors": [
@@ -359,6 +395,8 @@
       "city": "Yokohama",
       "country": "Japan",
       "venue": "International Horticultural Expo, former Kamiseya site",
+      "image": "img/projects/museum.webp",
+      "imageNote": "Experiential gallery",
       "start": "2027-03-19",
       "end": "2027-09-26",
       "sectors": [
@@ -377,6 +415,8 @@
       "city": "Milan",
       "country": "Italy",
       "venue": "Fiera Milano, Rho, and Milan Design Week citywide",
+      "image": "img/projects/dining.webp",
+      "imageNote": "Residence interior",
       "start": "2027-04-13",
       "end": "2027-04-18",
       "sectors": [
@@ -395,6 +435,8 @@
       "city": "Houston",
       "country": "USA",
       "venue": "American Alliance of Museums",
+      "image": "img/projects/parsons-2.webp",
+      "imageNote": "Parsons Experience Centre",
       "start": "2027-05-05",
       "end": "2027-05-08",
       "sectors": [
@@ -413,6 +455,8 @@
       "city": "Dubai",
       "country": "UAE",
       "venue": "Dubai World Trade Centre",
+      "image": "img/projects/office.webp",
+      "imageNote": "Open-plan workspace",
       "start": "2027-06-01",
       "end": "2027-06-03",
       "sectors": [
@@ -431,6 +475,8 @@
       "city": "Paris",
       "country": "France",
       "venue": "Espace Champerret",
+      "image": "img/projects/aace-paris-1.webp",
+      "imageNote": "AACE at SIMPPAR, Paris",
       "start": "2027-06-01",
       "end": "2027-06-03",
       "sectors": [
@@ -449,6 +495,8 @@
       "city": "Las Vegas",
       "country": "USA",
       "venue": "The Venetian Expo",
+      "image": "img/projects/imperial.webp",
+      "imageNote": "Imperial Fragrances",
       "start": "2027-06-04",
       "end": "2027-06-07",
       "sectors": [
@@ -471,6 +519,8 @@
       "city": "Lisbon",
       "country": "Portugal",
       "venue": "FIL, Parque das Nações",
+      "image": "img/projects/ahsoyum.webp",
+      "imageNote": "Ah So Yum",
       "start": "2027-06-17",
       "end": "2027-06-19",
       "sectors": [
@@ -489,6 +539,8 @@
       "city": "Riyadh",
       "country": "Saudi Arabia",
       "venue": "Riyadh Front Exhibition & Conference Center",
+      "image": "img/projects/pentachem-dubai-1.webp",
+      "imageNote": "Penta Chem, Dubai",
       "start": "2027-06-21",
       "end": "2027-06-23",
       "sectors": [
@@ -506,6 +558,8 @@
       "city": "Dubai",
       "country": "UAE",
       "venue": "Dubai Exhibition Centre, Expo City Dubai (new venue)",
+      "image": "img/projects/imperial-dubai-1.webp",
+      "imageNote": "Imperial Fragrances at Beautyworld Dubai",
       "start": "2027-10-19",
       "end": "2027-10-21",
       "sectors": [
@@ -524,6 +578,8 @@
       "city": "Greater Noida",
       "country": "India",
       "venue": "India Expo Centre & Mart",
+      "image": "img/projects/earth-n-heaven-1.webp",
+      "imageNote": "Earth-n-Heaven",
       "start": "2027-10-15",
       "end": "2027-10-19",
       "sectors": [
@@ -541,6 +597,8 @@
       "city": "Mumbai",
       "country": "India",
       "venue": "Venue to be announced",
+      "image": "img/projects/imperial-sugandh-1.webp",
+      "imageNote": "Imperial Fragrances at Sugandh",
       "start": "",
       "end": "",
       "sectors": [
@@ -558,6 +616,8 @@
       "city": "India",
       "country": "India",
       "venue": "Next edition to be announced",
+      "image": "img/projects/abhinav-3.webp",
+      "imageNote": "Abhinav Perfumers",
       "start": "",
       "end": "",
       "sectors": [

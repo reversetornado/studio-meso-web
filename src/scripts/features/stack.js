@@ -820,7 +820,7 @@ export function initStack() {
       // places where quick tapping already means something
       if (
         e.target.closest?.(
-          'input, textarea, select, [contenteditable], .play-stage, .pad, .pet-wrap, .mascot, .brief, .sheet, .page.open, .chat',
+          'input, textarea, select, [contenteditable], .play-stage, .pad, .pet-wrap, .mascot, .brief, .sheet, .page.open, .page.show, .chat, .ev-chips, .ev-row, .ins-row, .ins-nav',
         )
       )
         return (taps = []);

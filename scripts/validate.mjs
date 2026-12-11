@@ -156,6 +156,7 @@ export function validate(c, root) {
         (e.sectors || []).length && e.sectors.every((s) => R.sectors?.[s]),
         `${w}: sectors must be keys of "sectors"`,
       );
+      if (e.image) file(e.image, `${w}.image`);
       if (e.url) url(e.url, `${w}.url`);
       if (e.source) url(e.source, `${w}.source`);
     });
