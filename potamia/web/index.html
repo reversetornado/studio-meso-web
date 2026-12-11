@@ -14,24 +14,16 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<div class="app">
-  <aside class="side">
+<div class="app2">
+  <header class="masthead">
     <div class="brand"><img src="icons/glyph.png" alt=""><div><b>POTAMIA</b><small>Studio MESO</small></div></div>
-    <nav id="nav"></nav>
-    <div class="side-foot" id="sidefoot"></div>
-  </aside>
-  <main>
-    <header class="top">
-      <div><h1 id="title">Overview</h1><p id="subtitle" class="muted"></p></div>
-      <div class="top-r">
-        <span id="mode" class="pill"></span>
-        <button id="theme" class="icon-btn" aria-label="Switch light or dark">◐</button>
-      </div>
-    </header>
+    <div class="top-r"><span id="mode" class="pill"></span><button id="theme" class="icon-btn" aria-label="Switch light or dark">◐</button></div>
+  </header>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+  <main id="main">
     <div id="banner"></div>
     <section id="view" aria-live="polite"></section>
   </main>
-  <nav class="bottom" id="bottomnav"></nav>
 </div>
 <div id="tip" role="tooltip" hidden></div>
 <script src="data/demo.js"></script>

@@ -13,10 +13,8 @@ const ST_ICON = {ok: "✓", warn: "!", bad: "✕"}, ST_WORD = {ok: "Healthy", wa
 const status = s => `<span class="st ${s}">${ST_ICON[s]} ${ST_WORD[s]}</span>`;
 const STAGE_LBL = {brief: "Brief", concept: "Concept", client_review: "Client review", revisions: "Revisions", approved: "Approved",
   technical: "Technical drawings", production: "Production", site: "Site", handover: "Handover"};
-const PAGES = [
-  ["overview", "Overview", "◎"], ["today", "My day", "☀"], ["bd", "Business dev", "↗"], ["design", "Design", "◧"],
-  ["events", "Events", "◷"], ["people", "People & tasks", "☺"], ["automations", "Automations", "⚙"], ["crm", "CRM 101", "?"]];
 
+const V = {};
 let P = null, MODE = "demo", TOKEN = localStorage.getItem("potamia_token");
 const state = {person: "Abhijeet Kumar", taskArea: "all", taskPerson: "all"};
 
@@ -133,204 +131,204 @@ function recList(recs, limit) {
     <span class="tag">${esc(r.area)} · ${esc(r.owner || "")}</span></div>`).join("")}</div>`;
 }
 
-/* ---------- pages ---------- */
-const V = {};
-V.overview = () => {
-  const g = P.goal, m = P.meta, bd = P.bd, d = P.design;
-  const got = g.invoiced_ytd / m.target;
+/* ---------- v2: tabs, each screen leads to the next ---------- */
+const TABS = [["home", "Today"], ["sales", "Sales"], ["design", "Design"], ["events", "Events"], ["team", "Team"], ["how", "How it works"]];
+const route = () => { const [tab, sub] = (location.hash.slice(1) || "home").split("/"); return {tab: TABS.some(t => t[0] === tab) ? tab : "home", sub}; };
+const go = (tab, sub) => `#${tab}${sub ? "/" + sub : ""}`;
+const nextTab = tab => { const i = TABS.findIndex(t => t[0] === tab); return TABS[i + 1]; };
+const nextBar = (tab, back, fwd) => {
+  const nt = nextTab(tab);
+  return `<div class="nextbar">${back ? `<a class="btn ghost" href="${back[0]}">← ${esc(back[1])}</a>` : "<span></span>"}
+    ${fwd ? `<a class="btn" href="${fwd[0]}">${esc(fwd[1])} →</a>` : nt ? `<a class="btn" href="${go(nt[0])}">Next: ${esc(nt[1])} →</a>` : ""}</div>`;
+};
+const stepper = (tab, steps, cur) => `<div class="stepper">${steps.map((s, i) => `<a href="${go(tab, s.key)}" class="${s.key === cur ? "on" : ""}">
+  <span class="s">Step ${i + 1}</span><span class="c">${esc(s.count)}</span><span class="t">${esc(s.label)}</span></a>`).join("")}</div>`;
+const stepNav = (tab, steps, cur) => {
+  const i = steps.findIndex(s => s.key === cur), p = steps[i - 1], n = steps[i + 1];
+  return nextBar(tab, p ? [go(tab, p.key), p.label] : null, n ? [go(tab, n.key), "Next: " + n.label] : null);
+};
+const hint = (icon, html) => `<div class="hint"><span class="i">${icon}</span><div>${html}</div></div>`;
+const first = n => (n || "").split(" ")[0];
+const late = d => d && d < P.meta.as_of;
+const F = k => (P.bd.funnel.find(f => f.step === k) || {count: 0}).count;
+
+/* ----- 1. Today ----- */
+V.home = () => {
+  const g = P.goal, m = P.meta, d = P.design, bd = P.bd;
+  const path = (g.months.find(x => x.month === m.as_of.slice(0, 7)) || {}).target_path || 0;
   const behind = g.projected_fy < m.target;
-  const funnelTop = bd.funnel.filter(f => ["poc_found", "campaign_sent", "interested", "meeting"].includes(f.step));
+  const lateProj = d.projects.filter(p => p.health === "red").length, waiting = d.approvals_waiting.filter(a => a.days_waiting >= 5).length;
+  const salesState = g.coverage >= m.coverage_goal ? "ok" : bd.followups_due ? "bad" : "warn";
+  const designState = lateProj ? "bad" : waiting ? "warn" : "ok";
+  const W = {ok: "Good", warn: "Watch", bad: "Needs help"};
   return `
-  <div class="grid" style="gap:14px">
-    <div class="card hero">${ring(got, "Share of target invoiced")}
-      <div><p class="muted" style="margin:0">The goal · ${esc(m.fy_label)} (${fmtDate(m.fy_start)} ${m.fy_start.slice(0, 4)} to ${fmtDate(m.fy_end)} ${m.fy_end.slice(0, 4)})</p>
-        <div class="big">${inr(m.target)} <span class="muted" style="font-size:18px">invoiced · 2x of ${inr(m.baseline)}</span></div>
-        <p style="margin:8px 0 12px">${behind ? `<span class="st bad">✕ Behind</span> At the current pace we land at <b>${inr(g.projected_fy)}</b>. We need <b>${inr(g.run_rate_needed)}</b> a month for ${g.months_left} months; recent pace is ${inr(g.run_rate_actual)}.`
-        : `<span class="st ok">✓ On track</span> Projected ${inr(g.projected_fy)}.`}</p>
-        <div class="kpis">${kpi(inr(g.invoiced_ytd), "Invoiced so far")}${kpi(inr(g.gap), "Still to invoice", behind ? "bad" : "")}
-          ${kpi(inr(g.pipeline_weighted), "Weighted pipeline")}${kpi(g.coverage.toFixed(1) + "x", `Pipeline cover (goal ${m.coverage_goal}x)`, g.coverage < m.coverage_goal ? "bad" : "ok")}
-          ${kpi(inr(g.receivable), "To collect")}</div></div></div>
-    <div class="health">${P.health.map(h => `<div class="hcard" data-tip="${esc(h.why)}"><div class="lab"><span>${esc(h.label)}</span>${status(h.status)}</div>
-      <div class="score">${h.score}</div>${meter(h.score, `var(--${h.status === "ok" ? "ok" : h.status === "warn" ? "warn" : "bad"})`)}</div>`).join("")}</div>
-    <div class="grid g2">
-      ${card("Revenue against the 2x path", "Cumulative invoiced (orange), straight-line path to target (grey, dashed), and where the current pace ends", goalChart(g, m))}
-      ${card("Monthly invoicing", "Each month's invoiced revenue against what we now need every month (red line)", monthlyChart(g))}
-    </div>
-    <div class="grid g3">
-      ${card("Today's moves for the goal", `${P.recommendations.length} suggestions, ranked by impact on the 2x goal`, recList(P.recommendations, 4) + `<p style="margin:10px 0 0"><a href="#today">See all, and your own day →</a></p>`, "span2")}
-      ${card("Next events", "Fairs we target, and where we have built before",
-        P.events.upcoming.slice(0, 4).map(e => `<div class="ev" style="grid-template-columns:56px 1fr"><div class="when"><b>${e.days_away}</b><small>days</small></div>
-        <div><b style="font-weight:500">${esc(e.name)}</b><br><small class="muted">${fmtDate(e.starts_on)} · ${esc(e.venue || "")}${e.history ? ` · built for ${esc(e.history)}` : ""}</small></div></div>`).join("") +
-        `<p style="margin:10px 0 0"><a href="#events">All events →</a></p>`)}
-    </div>
-    <div class="grid g2">
-      ${card("BD at a glance", `${num(bd.companies)} companies across ${bd.verticals.length} verticals`,
-        bars(funnelTop.map(f => ({label: f.label, value: f.count})), {max: bd.companies}) +
-        `<div class="kpis" style="margin-top:12px">${kpi(bd.followups_due, "Follow-ups due", bd.followups_due ? "bad" : "")}${kpi(bd.open_deals.length, "Open deals")}${kpi(inr(g.pipeline_total), "Pipeline value")}</div>`)}
-      ${card("Design at a glance", `${d.projects.length} live projects`,
-        bars(d.stages.filter(x => x.count).map(x => ({label: STAGE_LBL[x.stage], value: x.count})), {color: "var(--s2)"}) +
-        `<div class="kpis" style="margin-top:12px">${kpi(d.projects.filter(p => p.health === "red").length, "At risk", d.projects.some(p => p.health === "red") ? "bad" : "")}${kpi(d.approvals_waiting.length, "Awaiting client")}${kpi(d.avg_revisions, "Avg revisions")}</div>`)}
-    </div>
-  </div>`;
-};
-
-V.today = () => {
-  const names = P.people.map(p => p.name);
-  const me = P.people.find(p => p.name === state.person) || P.people[0];
-  const mine = P.tasks.filter(t => t.assignee === me.name && t.status !== "done");
-  const lead = ["leadership"].includes(me.team);
-  return `<div class="filters"><select id="who">${names.map(n => `<option ${n === me.name ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
-    <span class="muted" style="align-self:center">${esc(me.title)}</span></div>
-  <div class="grid g2">
-    ${card(`${esc(me.name.split(" ")[0])}'s day`, `${mine.length} open · ${me.overdue} overdue · ${me.done_week} done this week`,
-      taskTable(mine, false) || `<p class="muted">Nothing open.</p>`)}
-    ${card(lead ? "Suggestions for the goal" : "Team suggestions today", "Rules run every morning on live data. Each one says why, and what to do.", recList(P.recommendations, 10))}
+  <div class="big-card">
+    <p class="lead">This year we have billed <b>${inr(g.invoiced_ytd)}</b> of our <b>${inr(m.target)}</b> goal.</p>
+    <p class="say">${behind ? `By today we should be near ${inr(path)}. To reach ${inr(m.target)} by March we need to bill about <b>${inr(g.run_rate_needed)} a month</b>. Lately we bill ${inr(g.run_rate_actual)} a month.` : `We are on track.`}</p>
+    <div class="progress"><i style="width:${Math.min(100, 100 * g.invoiced_ytd / m.target)}%"></i><span class="mark" style="left:${Math.min(100, 100 * path / m.target)}%" data-tip="Where we should be today: ${inr(path)}"></span></div>
+    <div class="progress-l"><span>₹0</span><span>▍ where we should be today</span><span>${inr(m.target)} by 31 Mar</span></div>
+    <details class="more"><summary>See it month by month ▾</summary><div class="grid g2" style="margin-top:12px">
+      <div><h3>Total billed vs the goal line</h3>${goalChart(g, m)}</div><div><h3>Billed each month vs what we need</h3>${monthlyChart(g)}</div></div></details>
   </div>
-  ${me.team === "bd" || lead ? `<div style="margin-top:14px">${card("Calling day", `SOP: calling rounds on ${P.meta.call_days.join(" and ")}. Indian participants first, named POCs before generic numbers.`,
-    `<div class="kpis">${kpi(P.bd.call_list_today, "Companies on the call list")}${kpi(P.bd.followups_due, "Follow-ups due (step 7 and 9)", "bad")}${kpi(P.bd.interested.length, "Interested, being worked")}</div>`)}</div>` : ""}`;
-};
-
-function taskTable(ts, showWho = true) {
-  if (!ts.length) return "";
-  return `<div class="tablewrap"><table><thead><tr><th>Task</th>${showWho ? "<th>Who</th>" : ""}<th>Area</th><th>Due</th><th>Status</th></tr></thead><tbody>${
-    ts.map(t => `<tr><td>${esc(t.title)}${t.blocked_reason ? `<br><small class="muted">Blocked: ${esc(t.blocked_reason)}</small>` : ""}</td>
-    ${showWho ? `<td>${esc(t.assignee || "–")}</td>` : ""}<td><span class="tag">${esc(t.area)}</span></td>
-    <td>${t.overdue ? `<span class="st bad">✕ ${fmtDate(t.due)}</span>` : fmtDate(t.due)}</td>
-    <td>${t.status === "blocked" ? `<span class="st warn">! blocked</span>` : esc(t.status.replace("_", " "))}</td></tr>`).join("")}</tbody></table></div>`;
-}
-
-V.bd = () => {
-  const bd = P.bd, f = bd.funnel;
-  const SOPNOTE = {campaign_sent: "approval: Kajal", called_r1: "Mon/Thu", followup_call: "extremely crucial", profile_shared: "approval: Kajal", called_after_profile: "within 1-2 days", meeting: "within 1 week"};
-  const funnel = `<div class="bars funnel">${f.map((s, i) => `<div class="bar" data-tip="${esc(s.label)}: ${num(s.count)}${i ? `\n${pct(s.count, f[i - 1].count)}% of the step before` : ""}">
-    <span class="step">${i + 1}</span><span class="lbl">${esc(s.label)}${SOPNOTE[s.step] ? ` <small class="muted">· ${SOPNOTE[s.step]}</small>` : ""}</span>
-    <span class="trk"><i style="width:${100 * s.count / Math.max(1, f[0].count)}%;background:var(--s1)"></i></span>
-    <span class="val">${num(s.count)}<small>${i ? pct(s.count, f[i - 1].count) + "% of prev" : "start"}</small></span></div>`).join("")}</div>`;
-  const vmax = Math.max(...bd.verticals.map(v => v.companies));
-  const vert = `<div class="legend"><span><i style="background:var(--s1)"></i>Interested</span><span><i style="background:var(--s2)"></i>Approached</span><span><i style="background:var(--neutral)"></i>Declined</span><span><i style="background:var(--track);border:1px solid var(--line)"></i>Not contacted</span></div>` +
-    bars(bd.verticals.map(v => ({label: v.name, total: v.companies, display: num(v.companies),
-      tip: `${v.name} (owner: ${v.owner || "unassigned"})\n${v.companies} companies, ${v.with_poc} with a named POC\nApproached ${v.approached} · interested ${v.interested} · declined ${v.declined}\nNot contacted ${v.not_contacted}`,
-      segs: [{v: v.interested, c: "var(--s1)"}, {v: Math.max(0, v.approached - v.interested - v.declined), c: "var(--s2)"}, {v: v.declined, c: "var(--neutral)"}]})), {max: vmax});
-  const deals = bars(bd.deals.map(d => ({label: `${d.label} (${d.count})`, value: d.value, display: inr(d.value),
-    tip: `${d.label}: ${d.count} deals\nValue ${inr(d.value)}\nWeighted ${inr(d.weighted)}`})), {color: "var(--s2)"});
-  return `<div class="kpis" style="margin-bottom:14px">${kpi(num(bd.companies), "Companies in the tracker")}${kpi(pct(f[1].count, f[0].count) + "%", "Have a named POC")}
-    ${kpi(num(f[2].count), "Mail campaign sent")}${kpi(num(f[4].count), "Interested")}${kpi(num(f[9].count), "Meetings")}${kpi(inr(P.goal.pipeline_weighted), "Weighted pipeline")}</div>
-  <div class="grid g2">
-    ${card("Outreach and conversion SOP", "Every company sits at one of the 11 steps. Bars show how many reached each step.", funnel)}
-    ${card("Verticals", "The major split of the tracker. Hover a bar for owner and POC coverage.", vert)}
-    ${card("Weekly activity", "Calls, mails, WhatsApp and meetings logged per week", activityChart(bd.activity_weeks))}
-    ${card("Deals by stage", "Once a lead wants a proposal it becomes a deal with a value", deals)}
+  <div class="tiles">
+    <a class="tile" href="#sales"><div class="k">Money</div><div class="w"><span class="light ${behind ? "bad" : "ok"}"></span>${behind ? "Behind" : "On track"}</div>
+      <p>${inr(g.receivable)} is billed but not yet paid to us.</p><span class="go">See the deals →</span></a>
+    <a class="tile" href="#sales"><div class="k">Sales</div><div class="w"><span class="light ${salesState}"></span>${W[salesState]}</div>
+      <p>${F("interested")} companies are interested. ${bd.followups_due} are waiting for our call back.</p><span class="go">Open Sales →</span></a>
+    <a class="tile" href="#design"><div class="k">Design</div><div class="w"><span class="light ${designState}"></span>${W[designState]}</div>
+      <p>${d.projects.length} projects running. ${lateProj} late, ${d.approvals_waiting.length} waiting on the client.</p><span class="go">Open Design →</span></a>
   </div>
-  <div class="grid g2" style="margin-top:14px">
-    ${card("Interested leads", "Being worked now, with the next action and its date", `<div class="tablewrap"><table><thead><tr><th>Company</th><th>Vertical</th><th>SOP step</th><th>Next</th></tr></thead><tbody>${
-      bd.interested.map(i => `<tr><td>${esc(i.company)}</td><td>${esc(i.vertical)}</td><td><span class="tag">${esc((f.find(s => s.step === i.step) || {}).label || i.step)}</span></td>
-      <td style="min-width:120px">${esc(i.next_action || "–")}<br>${i.next_on && i.next_on < P.meta.as_of ? `<span class="st bad">✕ ${fmtDate(i.next_on)}</span>` : `<small class="muted">${fmtDate(i.next_on)}</small>`}</td></tr>`).join("")}</tbody></table></div>`)}
-    ${card("Open deals", "Value, stage and expected close", `<div class="tablewrap"><table><thead><tr><th>Deal</th><th>Stage</th><th class="r">Value</th><th>Close</th></tr></thead><tbody>${
-      bd.open_deals.map(d => `<tr><td>${esc(d.title)}<br><small class="muted">${esc(d.owner || "")}</small></td><td>${esc(d.stage)}</td><td class="r">${inr(d.value)}</td><td>${fmtDate(d.close)}</td></tr>`).join("")}</tbody></table></div>`)}
-  </div>`;
+  <div class="big-card"><h2 style="margin-bottom:12px">What to do today</h2>
+    <div class="todo">${P.recommendations.slice(0, 3).map((r, i) => `<div class="it"><span class="n">${i + 1}</span>
+      <div><b>${esc(r.title)}</b><p>${esc(r.action)}</p><p><small>Why: ${esc(r.why)} · <b style="font-size:12px">${esc(r.owner)}</b></small></p></div></div>`).join("")}</div>
+    ${P.recommendations.length > 3 ? `<details class="more"><summary>${P.recommendations.length - 3} more ▾</summary><div class="todo" style="margin-top:10px">${P.recommendations.slice(3).map((r, i) => `<div class="it"><span class="n">${i + 4}</span><div><b>${esc(r.title)}</b><p>${esc(r.action)}</p></div></div>`).join("")}</div></details>` : ""}
+  </div>
+  ${nextBar("home")}`;
 };
 
-V.design = () => {
+/* ----- 2. Sales: the SOP in 5 plain steps ----- */
+const SALES = () => [
+  {key: "find", label: "Find companies", count: num(F("listed"))},
+  {key: "reach", label: "Reach out", count: num(F("campaign_sent"))},
+  {key: "interested", label: "Interested", count: num(F("interested"))},
+  {key: "meet", label: "Meetings", count: num(F("meeting"))},
+  {key: "deals", label: "Deals", count: num(P.bd.open_deals.length)}];
+V.sales = sub => {
+  const steps = SALES(), cur = steps.some(s => s.key === sub) ? sub : "find", bd = P.bd;
+  let body = "";
+  if (cur === "find") {
+    body = hint("🔎", `<b>Step 1: build the list.</b> We take exhibitor lists from fairs and websites, then find a real person to talk to (name, mobile, email), not info@ addresses.<br>
+      ${num(F("listed"))} companies so far in ${bd.verticals.length} industries. We have a real contact person for ${num(F("poc_found"))}.`) +
+      `<div class="section-t">By industry (owners shown are placeholders)</div><div class="cards">${bd.verticals.sort((a, b) => b.not_contacted - a.not_contacted).map(v => `<div class="ccard">
+        <b>${esc(v.name)}</b><span class="m">Owner: ${esc(v.owner || "not set")}</span>
+        <div class="row"><span>${num(v.companies)} companies</span><span>${num(v.with_poc)} with a contact</span></div>
+        ${meter(pct(v.approached, v.companies), "var(--s2)")}<div class="row"><span class="m">${pct(v.approached, v.companies)}% contacted</span><span class="m">${num(v.not_contacted)} not yet</span></div></div>`).join("")}</div>`;
+  } else if (cur === "reach") {
+    body = hint("✉️", `<b>Step 2: reach out.</b> Kajal approves the mail and the call script. Mails go out in batches, then we call: <b>Mondays and Thursdays</b>, Indian companies first.
+      We present MESO as a one-stop design studio, not just a stall maker.`) +
+      `<div class="tiles">${[["Got our mail", F("campaign_sent")], ["Got a first call", F("called_r1")], ["On today's call list", bd.call_list_today]].map(([k, v]) => `<div class="tile"><div class="k">${k}</div><div class="w">${num(v)}</div></div>`).join("")}</div>
+      <div class="big-card"><h2>Calls and mails each week</h2>${activityChart(bd.activity_weeks)}</div>`;
+  } else if (cur === "interested") {
+    const list = bd.interested.filter(i => !["meeting", "followed_up"].includes(i.step));
+    body = hint("🙋", `<b>Step 3: they're interested.</b> Send a personal mail, call again (this call matters most), share our profile on WhatsApp or mail, then call within 1 to 2 days.`) +
+      `<div class="section-t">${list.length} companies · ${list.filter(i => late(i.next_on)).length} call backs are late</div>
+      <div class="cards">${list.sort((a, b) => (a.next_on || "").localeCompare(b.next_on || "")).map(i => `<div class="ccard ${late(i.next_on) ? "alert" : ""}"><b>${esc(i.company)}</b><span class="m">${esc(i.vertical)} · ${esc(first(i.owner))}</span>
+        <div class="row"><span>${esc(i.next_action || "Call back")}</span>${late(i.next_on) ? `<span class="st bad">late, ${fmtDate(i.next_on)}</span>` : `<span class="m">${fmtDate(i.next_on)}</span>`}</div></div>`).join("")}</div>`;
+  } else if (cur === "meet") {
+    const list = bd.interested.filter(i => ["meeting", "followed_up"].includes(i.step));
+    body = hint("🤝", `<b>Step 4: meet them.</b> Fix the meeting within a week of sharing the profile, then follow up on what was discussed.`) +
+      `<div class="cards">${list.map(i => `<div class="ccard ${late(i.next_on) ? "alert" : ""}"><b>${esc(i.company)}</b><span class="m">${esc(i.vertical)} · ${esc(first(i.owner))}</span>
+        <div class="row"><span>${esc(i.next_action || "Follow up")}</span>${late(i.next_on) ? `<span class="st bad">late, ${fmtDate(i.next_on)}</span>` : `<span class="m">${fmtDate(i.next_on)}</span>`}</div></div>`).join("") || "<p class='muted'>No meetings yet.</p>"}</div>`;
+  } else {
+    const open = bd.deals.filter(d => !["won", "lost"].includes(d.stage));
+    body = hint("💰", `<b>Step 5: the deal.</b> When a company asks for a proposal, it becomes a deal with a value. Open deals add up to <b>${inr(open.reduce((a, d) => a + d.value, 0))}</b>.
+      Not all of them close: at normal rates about <b>${inr(P.goal.pipeline_weighted)}</b> of it will turn into work. We still need ${inr(P.goal.gap)} this year, so we need more deals.`) +
+      `<div class="section-t">Where the deals are</div><div class="cards">${bd.deals.map(d => `<div class="ccard"><b>${esc(d.label)}</b><span class="m">${d.count} deal${d.count === 1 ? "" : "s"}</span><div class="row"><span style="font-size:20px">${inr(d.value)}</span></div></div>`).join("")}</div>
+      <div class="section-t">Open deals</div><div class="cards">${bd.open_deals.map(d => `<div class="ccard"><b>${esc(d.company)}</b><span class="m">${esc(d.title.split(" - ").pop())} · ${esc(first(d.owner))}</span>
+        <div class="row"><span>${inr(d.value)}</span><span class="tag">${esc(d.stage)}</span><span class="m">close by ${fmtDate(d.close)}</span></div></div>`).join("")}</div>`;
+  }
+  return stepper("sales", steps, cur) + body + (cur === "deals" ? nextBar("sales", [go("sales", "meet"), "Meetings"]) : stepNav("sales", steps, cur));
+};
+
+/* ----- 3. Design: a project's journey ----- */
+const DGROUPS = [
+  {key: "start", label: "Starting", stages: ["brief", "concept"], say: "Understanding the brief and making the first concept."},
+  {key: "client", label: "With the client", stages: ["client_review", "revisions"], say: "The client is looking at our design, or we are making their changes."},
+  {key: "approved", label: "Approved", stages: ["approved", "technical"], say: "Client said yes. Now the drawings for making it."},
+  {key: "build", label: "Being built", stages: ["production", "site"], say: "Fabrication and work on site."},
+  {key: "done", label: "Handed over", stages: ["handover"], say: "Finished and handed to the client."}];
+V.design = sub => {
   const d = P.design;
-  const board = `<div class="board">${d.stages.map(s => `<div class="col"><h3>${STAGE_LBL[s.stage]} <span>${s.count}</span></h3>${
-    d.projects.filter(p => p.stage === s.stage).map(p => `<div class="chip" data-tip="${esc(p.name)}\nLead: ${esc(p.lead)}\nDue ${fmtDate(p.due)} · ${p.revisions} revisions · ${inr(p.value)}">
-      <b><span class="dot ${p.health}"></span>${esc(p.name)}</b><small>${esc(p.lead)} · due ${fmtDate(p.due)}</small></div>`).join("")}</div>`).join("")}</div>`;
-  const cats = Object.entries(d.by_category).sort((a, b) => b[1] - a[1]);
-  return `<div class="kpis" style="margin-bottom:14px">${kpi(d.projects.length, "Live projects")}${kpi(d.projects.filter(p => p.health === "red").length, "At risk", "bad")}
-    ${kpi(d.approvals_waiting.length, "Waiting on client")}${kpi(d.approved_30d, "Approved in 30 days")}${kpi(d.avg_revisions, "Avg revisions per project")}
-    ${kpi(inr(d.projects.reduce((a, p) => a + p.value, 0)), "Value in production")}</div>
-  ${card("Project board", "Every live project by stage. Dot = health (green ok, amber watch, red late). Design SOP stages will be updated when you share it.", board)}
-  <div class="grid g3" style="margin-top:14px">
-    ${card("Projects", "Progress through the stages and due date", `<div class="tablewrap"><table><thead><tr><th>Project</th><th>Stage</th><th style="width:28%">Progress</th><th>Due</th></tr></thead><tbody>${
-      d.projects.map(p => `<tr><td><span class="dot ${p.health}"></span>${esc(p.name)}<br><small class="muted">${esc(p.category)} · ${esc(p.lead)}</small></td>
-      <td>${STAGE_LBL[p.stage]}</td><td>${meter(p.progress, p.health === "red" ? "var(--bad)" : "var(--s2)")}<small class="muted">${p.progress}%</small></td>
-      <td>${p.due < P.meta.as_of ? `<span class="st bad">✕ ${fmtDate(p.due)}</span>` : fmtDate(p.due)}</td></tr>`).join("")}</tbody></table></div>`, "span2")}
-    <div class="grid">
-      ${card("Waiting on client approval", "Sent, no decision yet", d.approvals_waiting.map(a => `<div class="ev" style="grid-template-columns:56px 1fr"><div class="when"><b>${a.days_waiting}</b><small>days</small></div>
-        <div>${esc(a.project)}<br><small class="muted">${esc(a.deliverable)} · ${esc(a.owner)}</small></div></div>`).join("") || `<p class="muted">None.</p>`)}
-      ${card("Mix by category", "Live projects", bars(cats.map(([k, v]) => ({label: k, value: v})), {color: "var(--s2)"}))}
-    </div>
-  </div>`;
+  const steps = [{key: "attention", label: "Needs attention", count: d.projects.filter(p => p.health !== "green").length + d.approvals_waiting.filter(a => a.days_waiting >= 5).length},
+    ...DGROUPS.map(g => ({...g, count: d.projects.filter(p => g.stages.includes(p.stage)).length}))];
+  const cur = steps.some(s => s.key === sub) ? sub : "attention";
+  const pcard = p => `<div class="ccard ${p.health === "red" ? "alert" : ""}"><b><span class="dot ${p.health}"></span>${esc(p.name)}</b><span class="m">${esc(p.category)} · ${esc(first(p.lead))} · ${STAGE_LBL[p.stage]}</span>
+    ${meter(p.progress, p.health === "red" ? "var(--bad)" : "var(--s2)")}
+    <div class="row"><span class="m">${p.progress}% done</span>${late(p.due) ? `<span class="st bad">late, was due ${fmtDate(p.due)}</span>` : `<span class="m">due ${fmtDate(p.due)}</span>`}</div></div>`;
+  let body;
+  if (cur === "attention") {
+    const lateP = d.projects.filter(p => p.health !== "green"), wait = d.approvals_waiting;
+    body = hint("⚠️", `<b>Start here.</b> ${d.projects.length} projects are running. These need someone today.`) +
+      `<div class="section-t">Late or slipping</div><div class="cards">${lateP.map(pcard).join("") || "<p class='muted'>Nothing late.</p>"}</div>
+      <div class="section-t">Waiting for the client to say yes</div><div class="cards">${wait.map(a => `<div class="ccard ${a.days_waiting >= 5 ? "alert" : ""}"><b>${esc(a.project)}</b><span class="m">${esc(a.deliverable)} · ${esc(first(a.owner))}</span>
+        <div class="row"><span>Sent ${a.days_waiting} days ago</span>${a.days_waiting >= 5 ? `<span class="st bad">call them</span>` : ""}</div></div>`).join("")}</div>`;
+  } else {
+    const g = DGROUPS.find(x => x.key === cur), list = d.projects.filter(p => g.stages.includes(p.stage));
+    body = hint("📐", `<b>${esc(g.label)}.</b> ${esc(g.say)}`) + `<div class="cards">${list.map(pcard).join("") || "<p class='muted'>No projects here right now.</p>"}</div>`;
+  }
+  return hint("ℹ️", "Design steps are a first guess. They will follow the design SOP once it's shared.") + stepper("design", steps, cur) + body +
+    (cur === "done" ? nextBar("design", [go("design", "build"), "Being built"]) : stepNav("design", steps, cur));
 };
 
-V.events = () => {
-  const e = P.events;
-  return `<div class="grid g3">
-    ${card("Upcoming", "Dated events we target. Confirmed dates are checked against the organiser's site.", e.upcoming.map(x => `<div class="ev">
-      <div class="when"><b>${x.days_away}</b><small>days</small></div>
-      <div><b style="font-weight:500">${esc(x.name)}</b><br><small class="muted">${fmtDate(x.starts_on)} ${x.starts_on.slice(0, 4)} · ${esc(x.venue || x.city || "")} · ${esc(x.sector || "")}</small>
-      ${x.history ? `<br><small>Built here before for <b>${esc(x.history)}</b></small>` : ""}</div>
-      <div style="text-align:right">${x.date_status === "confirmed" ? `<span class="st ok">✓ date confirmed</span>` : `<span class="st warn">! date to confirm</span>`}<br><small class="muted">${x.leads} exhibitors listed</small></div></div>`).join(""), "span2")}
-    ${card("How the event radar works", "", `<div class="flow"><span>Organiser sites</span><em>→</em><span>Radar every Monday</span><em>→</em><span>Suggested</span><em>→</em><span>BD marks Target</span><em>→</em><span>Exhibitor list (SOP 1)</span><em>→</em><span>POCs (SOP 2)</span><em>→</em><span>Campaign</span></div>
-      <p class="muted" style="margin-top:12px;font-size:13.5px">The radar reads public event listings only, respects each site's robots rules, and never guesses a date: anything it can't confirm is marked "to confirm". Past clients at a fair get a re-book note first.</p>
-      <div class="kpis">${kpi(e.repeat_events_next_quarter, "Fairs with past clients in the next 100 days")}</div>`)}
-  </div>
-  <div style="margin-top:14px">${card("Targets without dates yet", "From the exhibition target list and the fairs MESO has built at. Feed dates or let the radar find them.",
-    `<div class="tablewrap"><table><thead><tr><th>Event</th><th>Sector</th><th>Where</th><th>MESO history</th></tr></thead><tbody>${
-      e.undated.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.sector || "")}</td><td>${esc(x.venue || "–")}</td><td>${esc(x.history || "–")}</td></tr>`).join("")}</tbody></table></div>`)}</div>`;
+/* ----- 4. Events ----- */
+V.events = sub => {
+  const e = P.events, steps = [{key: "soon", label: "Coming up", count: e.upcoming.length}, {key: "dates", label: "Dates to find", count: e.undated.length}, {key: "radar", label: "How we find them", count: "Auto"}];
+  const cur = steps.some(s => s.key === sub) ? sub : "soon";
+  let body;
+  if (cur === "soon") body = hint("📅", "Fairs we want to work at. Each one is a list of companies that need a stand, so it feeds Sales step 1.") +
+    `<div class="cards">${e.upcoming.map(x => `<div class="ccard"><div class="row" style="margin:0 0 8px"><span style="font-size:28px;font-weight:500">${x.days_away}<small class="m"> days</small></span>
+      ${x.date_status === "confirmed" ? `<span class="st ok">✓ date checked</span>` : `<span class="st warn">date not checked</span>`}</div>
+      <b>${esc(x.name)}</b><span class="m">${fmtDate(x.starts_on)} ${x.starts_on.slice(0, 4)} · ${esc(x.venue || "")}</span>
+      ${x.history ? `<p style="margin:8px 0 0;font-size:13.5px">We built here for <b>${esc(x.history)}</b>. Ask them first.</p>` : ""}
+      <p style="margin:8px 0 0;font-size:13.5px" class="m">To do: exhibitor list → contacts → mail</p></div>`).join("")}</div>`;
+  else if (cur === "dates") body = hint("❓", "We want these, but the 2027 dates are not confirmed yet. The system checks organiser sites every Monday.") +
+    `<div class="cards">${e.undated.map(x => `<div class="ccard"><b>${esc(x.name)}</b><span class="m">${esc(x.sector || "")}${x.venue ? " · " + esc(x.venue) : ""}</span>
+      ${x.history ? `<p style="margin:8px 0 0;font-size:13.5px">We built here for <b>${esc(x.history)}</b></p>` : ""}</div>`).join("")}</div>`;
+  else body = `<div class="big-card"><h2>Every Monday, by itself</h2><div class="todo" style="margin-top:12px">${[
+    ["Look", "It checks fair organiser websites for upcoming events in our industries."],
+    ["Suggest", "New fairs show up here as suggestions, with dates and links. It never guesses a date."],
+    ["Decide", "Sandeep marks each one: go for it, or skip."],
+    ["Start", "For a 'go' fair, the exhibitor list becomes Sales step 1."]].map(([a, b], i) => `<div class="it"><span class="n">${i + 1}</span><div><b>${a}</b><p>${b}</p></div></div>`).join("")}</div></div>`;
+  return stepper("events", steps, cur) + body + (cur === "radar" ? nextBar("events", [go("events", "dates"), "Dates to find"]) : stepNav("events", steps, cur));
 };
 
-V.people = () => {
-  const areas = ["all", "bd", "design", "ops"], names = ["all", ...P.people.map(p => p.name)];
-  const ts = P.tasks.filter(t => t.status !== "done" && (state.taskArea === "all" || t.area === state.taskArea) && (state.taskPerson === "all" || t.assignee === state.taskPerson));
-  return `<div class="people">${P.people.map(p => `<div class="card"><div class="prow"><span class="av">${initials(p.name)}</span>
-    <div><b style="font-weight:500">${esc(p.name)}</b><br><small class="muted">${esc(p.title)}</small></div></div>
-    <div class="lab" style="display:flex;justify-content:space-between;font-size:12.5px" class="muted"><span class="muted">Load</span><span>${p.load}%</span></div>
-    ${meter(p.load, p.load >= 120 ? "var(--bad)" : p.load >= 90 ? "var(--warn)" : "var(--ok)")}
-    <div class="nums"><span><b>${p.open}</b>open</span><span><b style="${p.overdue ? "color:var(--bad)" : ""}">${p.overdue}</b>late</span><span><b>${p.blocked}</b>blocked</span><span><b>${p.done_week}</b>done wk</span></div></div>`).join("")}</div>
-  <div style="margin-top:14px">${card("All open tasks", "Filter by area or person", `<div class="filters"><div class="seg">${areas.map(a => `<button data-area="${a}" class="${state.taskArea === a ? "on" : ""}">${a === "all" ? "All" : a.toUpperCase()}</button>`).join("")}</div>
-    <select id="tp">${names.map(n => `<option ${n === state.taskPerson ? "selected" : ""} value="${esc(n)}">${n === "all" ? "Everyone" : esc(n)}</option>`).join("")}</select></div>` + (taskTable(ts) || `<p class="muted">No open tasks.</p>`))}</div>`;
+/* ----- 5. Team ----- */
+V.team = sub => {
+  const who = sub ? decodeURIComponent(sub) : null, me = P.people.find(p => p.name === who);
+  const chips = `<div class="chips"><a href="#team" class="${me ? "" : "on"}">Everyone</a>${P.people.map(p => `<a href="${go("team", encodeURIComponent(p.name))}" class="${me && me.name === p.name ? "on" : ""}">${esc(first(p.name))}</a>`).join("")}</div>`;
+  if (!me) return chips + `<div class="cards">${P.people.map(p => `<a class="ccard" style="text-decoration:none;color:inherit" href="${go("team", encodeURIComponent(p.name))}">
+    <div class="prow"><span class="av">${initials(p.name)}</span><div><b>${esc(p.name)}</b><span class="m">${esc(p.title)}</span></div></div>
+    <p style="margin:0">${p.open} things to do${p.overdue ? `, <span style="color:var(--bad)">${p.overdue} late</span>` : ""}${p.blocked ? `, ${p.blocked} stuck` : ""}.</p>
+    <p class="m" style="margin:4px 0 0">${p.load >= 120 ? "Too much on the plate" : p.load >= 90 ? "Busy" : "Has room"} · ${p.done_week} done this week</p></a>`).join("")}</div>` + nextBar("team");
+  const ts = P.tasks.filter(t => t.assignee === me.name && t.status !== "done");
+  const group = (title, list) => list.length ? `<div class="section-t">${title}</div><div class="cards">${list.map(t => `<div class="ccard ${t.overdue ? "alert" : ""}"><b>${esc(t.title)}</b>
+    <div class="row"><span class="tag">${esc({bd: "Sales", design: "Design", ops: "Office"}[t.area] || t.area)}</span>${t.status === "blocked" ? `<span class="st warn">stuck: ${esc(t.blocked_reason || "")}</span>` : `<span class="m">${t.overdue ? "was due " : "due "}${fmtDate(t.due)}</span>`}</div></div>`).join("")}</div>` : "";
+  const wk = new Date(P.meta.as_of); wk.setDate(wk.getDate() + 7); const wks = wk.toISOString().slice(0, 10);
+  return chips + `<div class="big-card"><div class="prow"><span class="av">${initials(me.name)}</span><div><h2>${esc(me.name)}</h2><span class="m">${esc(me.title)}</span></div></div></div>` +
+    group("Late", ts.filter(t => t.overdue)) + group("This week", ts.filter(t => !t.overdue && t.due && t.due <= wks)) + group("Later", ts.filter(t => !t.overdue && (!t.due || t.due > wks))) +
+    (ts.length ? "" : "<p class='muted'>Nothing open.</p>") + nextBar("team", ["#team", "Everyone"]);
 };
 
-V.automations = () => `<p class="muted" style="margin-top:0">What runs by itself once the server is up. Anything that reaches a client waits for approval first, as in the SOP.</p>
-  <div class="auto">${P.automations.map(a => `<div class="card"><h3>${esc(a.name)}<span class="tag">${esc(a.when)}</span></h3><p style="margin:0;font-size:14px">${esc(a.does)}</p>
-    <dl class="kv"><dt>Approval</dt><dd>${esc(a.approval)}</dd><dt>Sends via</dt><dd>${esc(a.channel)}</dd></dl></div>`).join("")}</div>
-  <div style="margin-top:14px">${card("How data gets in", "", `<div class="flow"><span>Excel trackers</span><span>PDFs (tenders, certificates)</span><span>Invoice register</span><span>Website enquiries</span><em>→</em><span><b>potamia import</b> or upload</span><em>→</em><span>Database</span><em>→</em><span>This portal, phone app, notifications</span></div>
-    <p class="muted" style="font-size:13.5px;margin-top:10px">From a terminal: <span class="mono">potamia import "BD tracker.xlsx" invoices.xlsx tenders/</span>. Imports can be run again any time; nothing is duplicated.</p>`)}</div>`;
-
-V.crm = () => {
-  const objs = [
-    ["Company", "An organisation we might work for. One row per company, never duplicated. Has a vertical (IVF, Banks...) and an owner."],
-    ["Contact", "A named person at the company: designation, mobile, email. The SOP says find specific POCs, so generic info@ addresses are flagged."],
-    ["Lead status / SOP step", "Where the company is in the 11-step outreach SOP: listed, POC found, mailed, called, interested ... meeting."],
-    ["Activity", "Every call, mail, WhatsApp and meeting, with outcome. This replaces the remarks column, and it's what the weekly chart counts."],
-    ["Deal (opportunity)", "Created when an interested company wants a proposal. Has a value, a stage (qualified, brief, proposal, negotiation, won, lost) and an expected close."],
-    ["Next action", "Every open lead and deal must have one, with a date. This is what stops follow-ups from slipping."],
-    ["Project", "A won deal becomes a project for the design team, so BD and design share one record from first call to handover."],
-  ];
-  return `<div class="grid g2 crm">
-    ${card("What a CRM is, in one line", "", `<p>A shared list of every company we talk to, what happened last, and what happens next, so nothing depends on one person's memory or one Excel file.</p>
-      <p class="muted">Your BD tracker already is a small CRM. POTAMIA turns its rows and remarks into records that update themselves and remind people.</p>`)}
-    ${card("How your SOP maps in", "", `<div class="flow">${P.bd.funnel.map((s, i) => `<span>${i + 1}. ${esc(s.label)}</span>`).join("<em>→</em>")}<em>→</em><span><b>Deal</b> → Won → Project</span></div>`)}
-    ${card("The pieces", "", `<dl class="kv" style="grid-template-columns:150px 1fr;gap:10px 14px">${objs.map(([k, v]) => `<dt><b style="color:var(--ink);font-weight:500">${k}</b></dt><dd>${v}</dd>`).join("")}</dl>`, "span2")}
-    ${card("A normal day in it", "", `<p><b>Morning:</b> each person opens My day: their calls, follow-ups due, approvals.</p><p><b>During the day:</b> log a call in two taps (outcome + next action). Mark interested, share profile.</p><p><b>Mon/Thu:</b> calling rounds from the generated list.</p><p><b>Weekly:</b> Abhijeet and Kajal review Overview: are we on the 2x path, is the pipeline 3x the gap?</p>`)}
-    ${card("Why pipeline cover matters for 2x", "", `<p>Not every deal closes. If roughly a third of weighted pipeline turns into invoices, we need about <b>${P.meta.coverage_goal}x</b> the revenue still missing sitting in deals.</p>
-      <p>Today: ${inr(P.goal.pipeline_weighted)} weighted against ${inr(P.goal.gap)} still to invoice = <b>${P.goal.coverage.toFixed(1)}x</b>.</p>`)}
-  </div>`;
+/* ----- 6. How it works ----- */
+V.how = sub => {
+  const steps = [{key: "auto", label: "Runs by itself", count: P.automations.length}, {key: "crm", label: "What's a CRM?", count: "1 min"}, {key: "data", label: "Adding data", count: "Excel/PDF"}];
+  const cur = steps.some(s => s.key === sub) ? sub : "auto";
+  let body;
+  if (cur === "auto") body = hint("⚙️", "These happen on their own once the portal is live. Anything that goes to a client waits for Kajal's OK first.") +
+    `<div class="cards">${P.automations.map(a => `<div class="ccard"><b>${esc(a.name)}</b><span class="m">${esc(a.when)}</span><p style="margin:8px 0 0;font-size:14px">${esc(a.does)}</p>
+      <div class="row"><span class="m">OK needed: ${esc(a.approval)}</span></div></div>`).join("")}</div>`;
+  else if (cur === "crm") body = `<div class="big-card"><p class="lead">A CRM is one shared list of every company we talk to, what happened last time, and what we do next.</p>
+    <p class="say">Your Excel tracker is already a small one. This portal is the bigger version: it remembers every call, reminds people, and shows the totals on its own.</p>
+    <div class="todo">${[["Company", "Who we're talking to, and which industry it's in."], ["Contact person", "The real person there: name, mobile, email."],
+      ["Step", "Where they are: found, mailed, called, interested, meeting, deal."], ["Next thing to do", "Every company always has one, with a date. That's what stops follow-ups being missed."],
+      ["Deal", "When they ask for a proposal: what it's worth and when it might close."], ["Project", "When we win, the deal becomes a design project. Same record, start to finish."]]
+      .map(([a, b], i) => `<div class="it"><span class="n">${i + 1}</span><div><b>${a}</b><p>${b}</p></div></div>`).join("")}</div></div>`;
+  else body = `<div class="big-card"><h2>Three ways to put data in</h2><div class="todo" style="margin-top:12px">${[
+    ["Upload a file", "Drop in the Excel tracker, the invoice list, or PDFs (tenders, certificates). Uploading the same file twice doesn't create copies."],
+    ["Type it in", "Log a call or a meeting from your phone in a few taps."],
+    ["It comes in by itself", "Website enquiries, event suggestions and reminders arrive on their own."]].map(([a, b], i) => `<div class="it"><span class="n">${i + 1}</span><div><b>${a}</b><p>${b}</p></div></div>`).join("")}</div></div>`;
+  return stepper("how", steps, cur) + body + (cur === "data" ? nextBar("how", [go("how", "crm"), "What's a CRM?"], ["#home", "Back to Today"]) : stepNav("how", steps, cur));
 };
 
 /* ---------- shell ---------- */
-function nav() {
-  const cur = (location.hash || "#overview").slice(1).split("?")[0];
-  const link = ([k, l, ic]) => `<a href="#${k}" class="${k === cur ? "on" : ""}"><span class="ic">${ic}</span>${l}</a>`;
-  $("#nav").innerHTML = PAGES.map(link).join("");
-  $("#bottomnav").innerHTML = PAGES.map(link).join("");
-  return PAGES.find(p => p[0] === cur) ? cur : "overview";
-}
-
 function render() {
-  const page = nav();
-  const [, label] = PAGES.find(p => p[0] === page);
-  $("#title").textContent = label;
-  $("#subtitle").textContent = `As of ${new Date(P.meta.as_of + "T00:00:00").toLocaleDateString("en-IN", {weekday: "long", day: "numeric", month: "long", year: "numeric"})}`;
+  const {tab, sub} = route();
+  $("#tabs").innerHTML = TABS.map(([k, l], i) => `<a href="#${k}" role="tab" class="${k === tab ? "on" : ""}"><span class="no">${i + 1}</span>${l}</a>`).join("");
   $("#mode").className = "pill " + (MODE === "live" ? "live" : "sample");
-  $("#mode").textContent = MODE === "live" ? "● Live" : "Demo · sample numbers";
-  $("#banner").innerHTML = MODE === "live" ? "" : `<div class="banner"><b>Demo.</b> Real: the team, the 752 companies and their SOP status from the BD contact sheet, the 11 verticals, target events and the fairs MESO has built at (2 dates confirmed with organisers). <b>Made up for the demo:</b> invoices, deals, project stages, tasks and call logs. These get replaced when the real files are imported.</div>`;
-  $("#sidefoot").innerHTML = `${esc(P.meta.fy_label)} target ${inr(P.meta.target)}<br>${MODE === "live" ? "Connected to server" : "Demo data"}`;
-  $("#view").innerHTML = V[page]();
-  const who = $("#who"); if (who) who.onchange = e => { state.person = e.target.value; render(); };
-  const tp = $("#tp"); if (tp) tp.onchange = e => { state.taskPerson = e.target.value; render(); };
-  document.querySelectorAll("[data-area]").forEach(b => b.onclick = () => { state.taskArea = b.dataset.area; render(); });
+  $("#mode").textContent = MODE === "live" ? "● Live" : `Demo · ${fmtDate(P.meta.as_of)}`;
+  $("#banner").innerHTML = MODE === "live" || tab !== "home" ? "" : hint("🧪", "<b>This is a demo.</b> The team, the 752 companies and the events are real. Money, deals, projects and tasks are made up until we load the real files.");
+  $("#view").innerHTML = V[tab](sub);
+  window.scrollTo({top: 0});
 }
 
 async function signIn() {
