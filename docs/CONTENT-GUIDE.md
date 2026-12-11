@@ -43,6 +43,27 @@ The order in the file is the order in the library. In the homepage arc, featured
 | `description` | Search snippet, max 170 characters |
 | `sections` | Each has `h` plus any of `p` (paragraph), `list` (bullets) and `stats` (`v` value, `l` label) |
 
+## Events on the radar
+
+`content/events.json` feeds the "On the radar" carousel (between Insights and Clients). It has its own file so the BD team, or the backend, can refresh it without touching `site.json`. The section's heading and copy are `events` in `site.json`.
+
+- Finished events hide themselves, and the "Live now", "Opens in 12 days" and "brief us by" lines are worked out in the visitor's browser, so the section stays current without a rebuild.
+- To update without a rebuild, change the file, bump `updated`, and upload it as `dist/data/events.json`: the page fetches it and redraws the cards when `updated` differs from the one it was built with.
+- Set `verified: true` only when the dates were read on the organiser's site or in trusted trade press; otherwise the card shows "Dates to confirm". Leave `start` empty when dates are not announced (the card says "Dates soon").
+
+| Field | Meaning |
+| ----- | ------- |
+| `id` | Unique, lowercase and dashes |
+| `name`, `city`, `country`, `venue` | What and where |
+| `start`, `end` | `YYYY-MM-DD` |
+| `sectors` | Keys from `sectors` (they become the filter chips) |
+| `note` | One line to the client, in our voice: we know what this week means for you |
+| `meso` | Optional: who we have built for there (shown as "Been there") |
+| `for` | Optional: who should care (shown when there is no `meso`) |
+| `url`, `source` | Organiser page, and where the dates were checked |
+| `leadWeeks` | Optional, default 8: how early a stand brief should reach us |
+| `bd` | Optional, internal: matching BD vertical in POTAMIA, never shown |
+
 ## Team
 
 Each member has `name`, `role` (job title, shown above the name, such as "General Manager"), `focus` (their discipline, shown in the small orange chip under the name, such as "Architecture & Design") and `photo`. Photos are transparent cut-outs, about 500x560 px. Originals with the orange brand blocks are kept in `assets-src/team-with-blocks/`. The lead (`team.lead`) also has `summary`, `bio` paragraphs and `facts` rows for the profile page.

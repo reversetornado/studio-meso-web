@@ -6,18 +6,18 @@
 import { $, $$, cl } from '../core/util.js';
 import { blip } from './audio.js';
 
-/** Studies shelf: arrow buttons and drag-to-scroll (the page wheel keeps scrolling the page). */
-function initShelf() {
-  const row = document.getElementById('insRow');
+/** Side-scrolling shelves (studies, events): arrow buttons and drag-to-scroll
+ *  (the page wheel keeps scrolling the page). */
+export function shelf(row, buttons) {
   if (!row) return;
   // tell the smooth scroller whether this wheel is a sideways swipe (the row
   // hears the event before the page does)
   row.addEventListener('wheel', (e) => (row._sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY)), { passive: true });
-  document.querySelectorAll('[data-ins]').forEach((b) =>
+  buttons.forEach((b) =>
     b.addEventListener('click', () => {
-      const card = row.firstElementChild;
+      const card = [...row.children].find((el) => !el.hidden);
       const step = card ? card.getBoundingClientRect().width + 24 : 320;
-      row.scrollBy({ left: step * +b.dataset.ins, behavior: 'smooth' });
+      row.scrollBy({ left: step * +(b.dataset.ins || b.dataset.dir), behavior: 'smooth' });
     }),
   );
   let x0 = 0,
@@ -25,7 +25,7 @@ function initShelf() {
     moved = false,
     down = false;
   row.addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'mouse') return;
+    if (e.pointerType !== 'mouse' || e.target.closest('a[target]')) return;
     down = true;
     moved = false;
     x0 = e.clientX;
@@ -44,10 +44,11 @@ function initShelf() {
     down = false;
     row.classList.remove('drag');
   });
-  // a drag should not open the study under the cursor
-  row.addEventListener('click', (e) => moved && e.preventDefault(), true);
+  // a drag should not open the card under the cursor
+  row.addEventListener('click', (e) => moved && (e.preventDefault(), e.stopPropagation()), true);
   row.addEventListener('dragstart', (e) => e.preventDefault());
 }
+const initShelf = () => shelf(document.getElementById('insRow'), [...document.querySelectorAll('[data-ins]')]);
 
 /** Client wall: tiles magnify around the cursor like the Apple Watch app
  *  grid, and the one under the cursor pops with a jelly squish. */
