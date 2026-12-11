@@ -36,7 +36,7 @@ async function build() {
   // fresh import each build so `npm run dev` picks up renderer edits
   const S = await import(`../src/render/sections.mjs?t=${Date.now()}`);
   const SEO = await import(`../src/render/seo.mjs?t=${Date.now()}`);
-  const version = Date.now().toString(36);
+  const version = process.env.BUILD_VERSION || Date.now().toString(36);
 
   rmSync(DIST, { recursive: true, force: true });
   mkdirSync(join(DIST, 'css'), { recursive: true });
