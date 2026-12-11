@@ -321,8 +321,8 @@ V.how = sub => {
 };
 
 /* ---------- shell: two tabs, each with Ongoing and People ---------- */
-const TOP = [["bd", "Business Dev"], ["design", "Design"]];
-const route2 = () => { const [tab, view, sub] = (location.hash.slice(1) || "bd").split("/"); return {tab: tab === "design" ? "design" : "bd", view: view === "people" ? "people" : "ongoing", sub: sub ? decodeURIComponent(sub) : undefined}; };
+const TOP = [["goal", "Goal"], ["bd", "Business Dev"], ["design", "Design"]];
+const route2 = () => { const [tab, view, sub] = (location.hash.slice(1) || "bd").split("/"); return {tab: ["bd", "design"].includes(tab) ? tab : "goal", view: view === "people" ? "people" : "ongoing", sub: sub ? decodeURIComponent(sub) : undefined}; };
 const TEAMS = {bd: p => p.team === "leadership" || p.team === "bd" || /Brand|3D/.test(p.title || ""), design: p => p.team === "leadership" || p.team === "design"};
 
 function goalStrip() {
@@ -387,12 +387,91 @@ function people(tab, sub) {
     (ts.length || own ? "" : "<p class='muted'>Nothing open.</p>");
 }
 
+/* ---------- Goal tab: the overall dashboard ---------- */
+const DEAL_TYPE = d => { const s = (d.title || "").split(" - ").pop(); return s.charAt(0).toUpperCase() + s.slice(1); };
+const sumBy = (rows, key, val) => Object.entries(rows.reduce((a, r) => (a[key(r)] = (a[key(r)] || 0) + val(r), a), {})).sort((a, b) => b[1] - a[1]);
+function goalTab() {
+  const g = P.goal, m = P.meta, d = P.design, bd = P.bd, behind = g.projected_fy < m.target;
+  const path = (g.months.find(x => x.month === m.as_of.slice(0, 7)) || {}).target_path || 0;
+  const lined = d.projects.filter(p => p.stage === "brief"), going = d.projects.filter(p => p.stage !== "brief");
+  const soon = bd.open_deals.filter(x => x.stage === "negotiation");
+  const projStreams = sumBy(d.projects, p => p.category, p => p.value);
+  const dealStreams = sumBy(bd.open_deals, DEAL_TYPE, x => x.value);
+  const vertStreams = sumBy(bd.open_deals, x => (bd.interested.find(i => i.company === x.company) || {}).vertical || "Other", x => x.value);
+  const sbars = (rows, c) => bars(rows.map(([k, v]) => ({label: k, value: v, display: inr(v)})), {color: c});
+  return `
+  <div class="big-card">
+    <p class="lead">This year we have billed <b>${inr(g.invoiced_ytd)}</b> of our <b>${inr(m.target)}</b> goal (2x last year's ${inr(m.baseline)}).</p>
+    <p class="say">${behind ? `<span class="st bad">✕ Behind</span> By today we should be near ${inr(path)}. To reach ${inr(m.target)} by 31 March we need about <b>${inr(g.run_rate_needed)} a month</b>. Lately we bill ${inr(g.run_rate_actual)} a month.` : `<span class="st ok">✓ On track</span>`}</p>
+    <div class="progress"><i style="width:${Math.min(100, 100 * g.invoiced_ytd / m.target)}%"></i><span class="mark" style="left:${Math.min(100, 100 * path / m.target)}%" data-tip="Where we should be today: ${inr(path)}"></span></div>
+    <div class="progress-l"><span>₹0</span><span>▍ where we should be today</span><span>${inr(m.target)}</span></div>
+    <div class="kpis" style="margin-top:16px">${kpi(inr(g.invoiced_ytd), "Billed so far")}${kpi(inr(g.gap), "Still to bill", behind ? "bad" : "")}${kpi(inr(g.receivable), "Billed, not yet paid")}${kpi(inr(g.pipeline_total), "Deals on the table")}${kpi(g.months_left, "Months left")}</div>
+  </div>
+  <div class="grid g2">
+    ${card("Total billed vs the goal line", "Orange: what we billed. Grey dashes: the straight path to ₹6 cr. Dotted: where today's pace ends.", goalChart(g, m))}
+    ${card("Billed each month", "Red line: what we now need every month", monthlyChart(g))}
+  </div>
+
+  <div class="section-t">Where we stand</div>
+  <div class="grid g2">
+    <a class="card linkcard" href="#design"><h2>Design</h2><p class="sub">Projects</p>
+      <div class="kpis">${kpi(going.length, "Going on now")}${kpi(lined.length + soon.length, "Lined up")}${kpi(d.projects.filter(p => p.health === "red").length, "Late", "bad")}${kpi(d.approvals_waiting.length, "Waiting on client")}</div>
+      <p class="m" style="margin:10px 0 6px">Lined up = ${lined.length} just briefed + ${soon.length} deals in final talks.</p>
+      ${bars(d.stages.filter(x => x.count).map(x => ({label: STAGE_LBL[x.stage], value: x.count})), {color: "var(--s2)"})}
+      <p class="go">Open Design →</p></a>
+    <a class="card linkcard" href="#bd"><h2>Business Dev</h2><p class="sub">Companies and deals</p>
+      <div class="kpis">${kpi(num(bd.companies), "Companies listed")}${kpi(F("interested"), "Interested")}${kpi(F("meeting"), "Meetings")}${kpi(bd.open_deals.length, "Open deals")}</div>
+      <p class="m" style="margin:10px 0 6px">${bd.followups_due} interested companies are waiting for our call back.</p>
+      ${bars([["Found", F("listed")], ["Contact found", F("poc_found")], ["Mailed", F("campaign_sent")], ["Called", F("called_r1")], ["Interested", F("interested")], ["Meeting", F("meeting")]].map(([k, v]) => ({label: k, value: v})), {max: bd.companies})}
+      <p class="go">Open Business Dev →</p></a>
+  </div>
+
+  <div class="section-t">Revenue streams: where the money comes from</div>
+  <div class="grid g3">
+    ${card("Design work running", "Value of live projects, by type", sbars(projStreams, "var(--s2)"))}
+    ${card("BD deals on the table", "Value of open deals, by what they want", sbars(dealStreams, "var(--s1)"))}
+    ${card("BD deals by industry", "Which industries the deals come from", sbars(vertStreams, "var(--s3)"))}
+  </div>
+
+  <div class="section-t">People: tap anyone to see what they're on</div>
+  <div class="cards">${P.people.map(p => { const lt = P.tasks.filter(t => t.assignee === p.name && t.overdue).length;
+    return `<button class="ccard pcard" data-person="${esc(p.name)}"><div class="prow" style="margin:0"><span class="av">${initials(p.name)}</span><div style="text-align:left"><b>${esc(p.name)}</b><span class="m">${esc(p.title)}</span></div></div>
+      <div class="row"><span>${p.open} open${lt ? ` · <span style="color:var(--bad)">${lt} late</span>` : ""}</span><span class="m">${p.load >= 120 ? "Overloaded" : p.load >= 90 ? "Busy" : "Has room"}</span></div></button>`; }).join("")}</div>
+  <div id="modal" class="modal" hidden></div>`;
+}
+
+const STEP_LBL = s => (P.bd.funnel.find(f => f.step === s) || {}).label || s;
+function personPopup(name) {
+  const p = P.people.find(x => x.name === name); if (!p) return;
+  const ts = P.tasks.filter(t => t.assignee === name && t.status !== "done");
+  const projs = P.design.projects.filter(x => x.lead === name);
+  const leads = P.bd.interested.filter(i => i.owner === name), deals = P.bd.open_deals.filter(x => x.owner === name);
+  const row = (a, b, c, alert) => `<div class="mrow ${alert ? "alert" : ""}"><div><b>${a}</b>${b ? `<span class="m">${b}</span>` : ""}</div><div>${c}</div></div>`;
+  const sec = (t, items) => items.length ? `<div class="section-t">${t}</div>${items.join("")}` : "";
+  $("#modal").innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(name)}">
+    <button class="x" aria-label="Close">✕</button>
+    <div class="prow"><span class="av">${initials(name)}</span><div><h2>${esc(name)}</h2><span class="m">${esc(p.title)}</span></div></div>
+    <div class="kpis">${kpi(p.open, "Open")}${kpi(p.overdue, "Late", p.overdue ? "bad" : "")}${kpi(p.blocked, "Stuck")}${kpi(p.done_week, "Done this week")}</div>
+    ${sec("Projects they lead", projs.map(x => row(`<span class="dot ${x.health}"></span>${esc(x.name)}`, esc(x.category), `<span class="tag">${STAGE_LBL[x.stage]}</span><br><small class="m">${x.progress}% · due ${fmtDate(x.due)}</small>`, x.health === "red")))}
+    ${sec("Tasks", ts.map(t => row(esc(t.title), t.project ? esc(t.project) : esc({bd: "Business Dev", design: "Design", ops: "Office"}[t.area] || ""),
+      `<span class="tag">${t.status === "blocked" ? "Stuck" : t.status === "in_progress" ? "Doing" : t.status === "review" ? "For review" : "To do"}</span><br><small class="${t.overdue ? "" : "m"}" style="${t.overdue ? "color:var(--bad)" : ""}">${t.overdue ? "late, " : ""}${fmtDate(t.due)}</small>`, t.overdue)))}
+    ${sec("Companies they're working", leads.map(i => row(esc(i.company), esc(i.vertical), `<span class="tag">${esc(STEP_LBL(i.step))}</span><br><small class="m">${esc(i.next_action || "")} ${fmtDate(i.next_on)}</small>`, late(i.next_on))))}
+    ${sec("Deals", deals.map(x => row(esc(x.company), DEAL_TYPE(x), `<span class="tag">${esc(x.stage)}</span><br><small class="m">${inr(x.value)}</small>`)))}
+    ${!ts.length && !projs.length && !leads.length ? "<p class='muted'>Nothing open right now.</p>" : ""}</div>`;
+  const md = $("#modal"); md.hidden = false; document.body.style.overflow = "hidden";
+  const close = () => { md.hidden = true; document.body.style.overflow = ""; };
+  md.querySelector(".x").onclick = close; md.onclick = e => { if (e.target === md) close(); };
+  document.onkeydown = e => { if (e.key === "Escape") close(); };
+}
+function bindPeople() { document.querySelectorAll("[data-person]").forEach(b => b.onclick = () => personPopup(b.dataset.person)); }
+
 function render() {
   const {tab, view, sub} = route2();
   $("#tabs").innerHTML = TOP.map(([k, l]) => `<a href="#${k}" role="tab" class="${k === tab ? "on" : ""}">${l}</a>`).join("");
   $("#mode").className = "pill " + (MODE === "live" ? "live" : "sample");
   $("#mode").textContent = MODE === "live" ? "● Live" : `Demo · ${fmtDate(P.meta.as_of)}`;
-  $("#banner").innerHTML = goalStrip() + (MODE === "live" ? "" : `<p class="demo-note">Demo: team, companies and fairs are real. Money, deals, projects and tasks are made up for now.</p>`);
+  $("#banner").innerHTML = MODE === "live" ? "" : `<p class="demo-note">Demo: team, companies and fairs are real. Money, deals, projects and tasks are made up for now.</p>`;
+  if (tab === "goal") { $("#view").innerHTML = goalTab(); bindPeople(); return; }
   const sv = `<div class="subtabs"><a href="#${tab}/ongoing" class="${view === "ongoing" ? "on" : ""}">Ongoing</a><a href="#${tab}/people" class="${view === "people" ? "on" : ""}">People</a></div>`;
   $("#view").innerHTML = sv + (view === "people" ? people(tab, sub) : tab === "bd" ? bdOngoing(sub) : designOngoing(sub));
 }
