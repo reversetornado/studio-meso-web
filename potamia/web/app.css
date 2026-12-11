@@ -163,3 +163,14 @@ details.more summary::-webkit-details-marker{display:none}
   .app2{padding:0 12px 40px} .tiles{grid-template-columns:1fr} .lead{font-size:19px} .stepper a{flex-basis:128px}
   .tabs a{padding:10px 11px;font-size:14.5px} .tabs a .no{display:none}
 }
+/* v3: two tabs */
+.tabs a{font-size:17px;padding:12px 22px}
+details.goal{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px;margin-bottom:6px}
+details.goal summary{display:flex;align-items:center;gap:14px;cursor:pointer;list-style:none;flex-wrap:wrap}
+details.goal summary::-webkit-details-marker{display:none}
+.gl{font-size:15px} .gl b{font-weight:600} .gm{color:var(--or);font-size:13px;margin-left:auto}
+.progress.mini{flex:1 1 160px;height:10px;margin:0;min-width:120px} .progress.mini .mark{top:-4px;bottom:-4px}
+.demo-note{font-size:12.5px;color:var(--ink2);margin:4px 2px 14px}
+.subtabs{display:inline-flex;gap:4px;background:var(--panel2);padding:4px;border-radius:12px;margin-bottom:16px}
+.subtabs a{padding:8px 20px;border-radius:9px;color:var(--ink2);text-decoration:none;font-weight:500}
+.subtabs a.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}

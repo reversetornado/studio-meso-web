@@ -227,7 +227,7 @@ V.sales = sub => {
       <div class="section-t">Open deals</div><div class="cards">${bd.open_deals.map(d => `<div class="ccard"><b>${esc(d.company)}</b><span class="m">${esc(d.title.split(" - ").pop())} · ${esc(first(d.owner))}</span>
         <div class="row"><span>${inr(d.value)}</span><span class="tag">${esc(d.stage)}</span><span class="m">close by ${fmtDate(d.close)}</span></div></div>`).join("")}</div>`;
   }
-  return stepper("sales", steps, cur) + body + (cur === "deals" ? nextBar("sales", [go("sales", "meet"), "Meetings"]) : stepNav("sales", steps, cur));
+  return stepper("bd/ongoing", steps, cur) + body + (cur === "deals" ? nextBar("bd", [go("bd/ongoing", "meet"), "Meetings"], ["#bd/people", "See the BD people"]) : stepNav("bd/ongoing", steps, cur));
 };
 
 /* ----- 3. Design: a project's journey ----- */
@@ -256,8 +256,8 @@ V.design = sub => {
     const g = DGROUPS.find(x => x.key === cur), list = d.projects.filter(p => g.stages.includes(p.stage));
     body = hint("📐", `<b>${esc(g.label)}.</b> ${esc(g.say)}`) + `<div class="cards">${list.map(pcard).join("") || "<p class='muted'>No projects here right now.</p>"}</div>`;
   }
-  return hint("ℹ️", "Design steps are a first guess. They will follow the design SOP once it's shared.") + stepper("design", steps, cur) + body +
-    (cur === "done" ? nextBar("design", [go("design", "build"), "Being built"]) : stepNav("design", steps, cur));
+  return stepper("design/ongoing", steps, cur) + body +
+    (cur === "done" ? nextBar("design", [go("design/ongoing", "build"), "Being built"], ["#design/people", "See the design team"]) : stepNav("design/ongoing", steps, cur));
 };
 
 /* ----- 4. Events ----- */
@@ -320,15 +320,81 @@ V.how = sub => {
   return stepper("how", steps, cur) + body + (cur === "data" ? nextBar("how", [go("how", "crm"), "What's a CRM?"], ["#home", "Back to Today"]) : stepNav("how", steps, cur));
 };
 
-/* ---------- shell ---------- */
+/* ---------- shell: two tabs, each with Ongoing and People ---------- */
+const TOP = [["bd", "Business Dev"], ["design", "Design"]];
+const route2 = () => { const [tab, view, sub] = (location.hash.slice(1) || "bd").split("/"); return {tab: tab === "design" ? "design" : "bd", view: view === "people" ? "people" : "ongoing", sub: sub ? decodeURIComponent(sub) : undefined}; };
+const TEAMS = {bd: p => p.team === "leadership" || p.team === "bd" || /Brand|3D/.test(p.title || ""), design: p => p.team === "leadership" || p.team === "design"};
+
+function goalStrip() {
+  const g = P.goal, m = P.meta, behind = g.projected_fy < m.target;
+  const path = (g.months.find(x => x.month === m.as_of.slice(0, 7)) || {}).target_path || 0;
+  return `<details class="goal"><summary><span class="gl">Goal ${esc(m.fy_label)}: <b>${inr(g.invoiced_ytd)}</b> billed of <b>${inr(m.target)}</b></span>
+    <span class="progress mini"><i style="width:${Math.min(100, 100 * g.invoiced_ytd / m.target)}%"></i><span class="mark" style="left:${Math.min(100, 100 * path / m.target)}%"></span></span>
+    <span class="st ${behind ? "bad" : "ok"}">${behind ? "✕ Behind" : "✓ On track"}</span><span class="gm">details ▾</span></summary>
+    <div class="goal-body"><p class="say" style="margin:10px 0">${behind ? `By today we should be near ${inr(path)}. To reach ${inr(m.target)} by March we need about <b>${inr(g.run_rate_needed)} a month</b>; lately we bill ${inr(g.run_rate_actual)}. ${inr(g.receivable)} is billed but not yet paid.` : "On track."}</p>
+    <div class="grid g2"><div><h3>Total billed vs the goal line</h3>${goalChart(g, m)}</div><div><h3>Billed each month vs what we need</h3>${monthlyChart(g)}</div></div></div></details>`;
+}
+
+function bdOngoing(sub) {
+  const bd = P.bd, recs = P.recommendations.filter(r => ["BD", "Events", "Goal"].includes(r.area)).slice(0, 3);
+  const top = sub ? "" : `<div class="tiles">
+    <div class="tile"><div class="k">Interested now</div><div class="w">${F("interested")}</div><p>${bd.followups_due} are waiting for our call back.</p></div>
+    <div class="tile"><div class="k">Open deals</div><div class="w">${bd.open_deals.length}</div><p>Worth ${inr(P.goal.pipeline_total)}. About ${inr(P.goal.pipeline_weighted)} likely to close.</p></div>
+    <div class="tile"><div class="k">Next fair</div><div class="w" style="font-size:20px">${esc((P.events.upcoming[0] || {}).name || "–")}</div><p>${P.events.upcoming[0] ? `in ${P.events.upcoming[0].days_away} days` : ""}</p></div></div>
+    <div class="big-card"><h2 style="margin-bottom:12px">BD to-do today</h2><div class="todo">${recs.map((r, i) => `<div class="it"><span class="n">${i + 1}</span><div><b>${esc(r.title)}</b><p>${esc(r.action)}</p><p><small>${esc(r.why)} · <b>${esc(r.owner)}</b></small></p></div></div>`).join("")}</div></div>
+    <div class="section-t">Where every company is: tap a step</div>`;
+  const ev = sub ? "" : `<div class="section-t">Fairs coming up</div><div class="cards">${P.events.upcoming.map(x => `<div class="ccard"><div class="row" style="margin:0 0 6px"><span style="font-size:24px;font-weight:500">${x.days_away}<small class="m"> days</small></span>${x.date_status === "confirmed" ? `<span class="st ok">✓ date checked</span>` : `<span class="st warn">date not checked</span>`}</div>
+      <b>${esc(x.name)}</b><span class="m">${fmtDate(x.starts_on)} · ${esc(x.venue || "")}</span>${x.history ? `<p style="margin:6px 0 0;font-size:13.5px">Built here for <b>${esc(x.history)}</b></p>` : ""}</div>`).join("")}</div>`;
+  return top + V.sales(sub) + ev;
+}
+
+function designOngoing(sub) {
+  const d = P.design, recs = P.recommendations.filter(r => r.area === "Design").slice(0, 3);
+  const top = sub ? "" : `<div class="tiles">
+    <div class="tile"><div class="k">Projects running</div><div class="w">${d.projects.length}</div><p>Worth ${inr(d.projects.reduce((a, p) => a + p.value, 0))}.</p></div>
+    <div class="tile"><div class="k">Late</div><div class="w"><span class="light ${d.projects.some(p => p.health === "red") ? "bad" : "ok"}"></span>${d.projects.filter(p => p.health === "red").length}</div><p>${d.projects.filter(p => p.health === "amber").length} more are slipping.</p></div>
+    <div class="tile"><div class="k">Waiting on client</div><div class="w">${d.approvals_waiting.length}</div><p>${d.approvals_waiting.filter(a => a.days_waiting >= 5).length} for more than 5 days.</p></div></div>
+    ${recs.length ? `<div class="big-card"><h2 style="margin-bottom:12px">Design to-do today</h2><div class="todo">${recs.map((r, i) => `<div class="it"><span class="n">${i + 1}</span><div><b>${esc(r.title)}</b><p>${esc(r.action)}</p><p><small>${esc(r.why)} · <b>${esc(r.owner)}</b></small></p></div></div>`).join("")}</div></div>` : ""}
+    <div class="section-t">Where every project is: tap a step</div>`;
+  return top + V.design(sub) + hint("ℹ️", "These design steps are a first guess. They'll follow the design SOP once you share it.");
+}
+
+function people(tab, sub) {
+  const team = P.people.filter(TEAMS[tab]), me = team.find(p => p.name === sub);
+  const base = `${tab}/people`;
+  const chips = `<div class="chips"><a href="#${base}" class="${me ? "" : "on"}">Everyone</a>${team.map(p => `<a href="${go(base, encodeURIComponent(p.name))}" class="${me && me.name === p.name ? "on" : ""}">${esc(first(p.name))}</a>`).join("")}</div>`;
+  const area = tab === "bd" ? "bd" : "design";
+  const mineT = p => P.tasks.filter(t => t.assignee === p.name && t.status !== "done" && (t.area === area || p.team === "leadership" ? t.area === area : true));
+  if (!me) return chips + `<div class="cards">${team.map(p => { const ts = mineT(p), lt = ts.filter(t => t.overdue).length;
+    const extra = tab === "bd" ? `${P.bd.interested.filter(i => i.owner === p.name).length} leads · ${P.bd.open_deals.filter(d => d.owner === p.name).length} deals`
+      : `${P.design.projects.filter(x => x.lead === p.name).length} projects led`;
+    return `<a class="ccard" style="text-decoration:none;color:inherit" href="${go(base, encodeURIComponent(p.name))}">
+    <div class="prow"><span class="av">${initials(p.name)}</span><div><b>${esc(p.name)}</b><span class="m">${esc(p.title)}</span></div></div>
+    <p style="margin:0">${ts.length} things to do${lt ? `, <span style="color:var(--bad)">${lt} late</span>` : ""}</p><p class="m" style="margin:4px 0 0">${extra}</p></a>`; }).join("")}</div>`;
+  const ts = mineT(me);
+  const wk = new Date(P.meta.as_of); wk.setDate(wk.getDate() + 7); const wks = wk.toISOString().slice(0, 10);
+  const tcard = t => `<div class="ccard ${t.overdue ? "alert" : ""}"><b>${esc(t.title)}</b><div class="row">${t.status === "blocked" ? `<span class="st warn">stuck: ${esc(t.blocked_reason || "")}</span>` : `<span class="m">${t.overdue ? "was due " : "due "}${fmtDate(t.due)}</span>`}</div></div>`;
+  const group = (title, list, f = tcard) => list.length ? `<div class="section-t">${title}</div><div class="cards">${list.map(f).join("")}</div>` : "";
+  let own = "";
+  if (tab === "bd") {
+    own = group("Their companies", P.bd.interested.filter(i => i.owner === me.name), i => `<div class="ccard ${late(i.next_on) ? "alert" : ""}"><b>${esc(i.company)}</b><span class="m">${esc(i.vertical)}</span><div class="row"><span>${esc(i.next_action || "")}</span><span class="m">${fmtDate(i.next_on)}</span></div></div>`)
+      + group("Their deals", P.bd.open_deals.filter(d => d.owner === me.name), d => `<div class="ccard"><b>${esc(d.company)}</b><div class="row"><span>${inr(d.value)}</span><span class="tag">${esc(d.stage)}</span></div></div>`);
+  } else {
+    own = group("Projects they lead", P.design.projects.filter(x => x.lead === me.name), p => `<div class="ccard ${p.health === "red" ? "alert" : ""}"><b><span class="dot ${p.health}"></span>${esc(p.name)}</b><span class="m">${STAGE_LBL[p.stage]}</span>${meter(p.progress, "var(--s2)")}<div class="row"><span class="m">${p.progress}% done</span><span class="m">due ${fmtDate(p.due)}</span></div></div>`);
+  }
+  return chips + `<div class="big-card"><div class="prow" style="margin:0"><span class="av">${initials(me.name)}</span><div><h2>${esc(me.name)}</h2><span class="m">${esc(me.title)}</span></div></div></div>` +
+    group("Late", ts.filter(t => t.overdue)) + group("This week", ts.filter(t => !t.overdue && t.due && t.due <= wks)) + group("Later", ts.filter(t => !t.overdue && (!t.due || t.due > wks))) + own +
+    (ts.length || own ? "" : "<p class='muted'>Nothing open.</p>");
+}
+
 function render() {
-  const {tab, sub} = route();
-  $("#tabs").innerHTML = TABS.map(([k, l], i) => `<a href="#${k}" role="tab" class="${k === tab ? "on" : ""}"><span class="no">${i + 1}</span>${l}</a>`).join("");
+  const {tab, view, sub} = route2();
+  $("#tabs").innerHTML = TOP.map(([k, l]) => `<a href="#${k}" role="tab" class="${k === tab ? "on" : ""}">${l}</a>`).join("");
   $("#mode").className = "pill " + (MODE === "live" ? "live" : "sample");
   $("#mode").textContent = MODE === "live" ? "● Live" : `Demo · ${fmtDate(P.meta.as_of)}`;
-  $("#banner").innerHTML = MODE === "live" || tab !== "home" ? "" : hint("🧪", "<b>This is a demo.</b> The team, the 752 companies and the events are real. Money, deals, projects and tasks are made up until we load the real files.");
-  $("#view").innerHTML = V[tab](sub);
-  window.scrollTo({top: 0});
+  $("#banner").innerHTML = goalStrip() + (MODE === "live" ? "" : `<p class="demo-note">Demo: team, companies and fairs are real. Money, deals, projects and tasks are made up for now.</p>`);
+  const sv = `<div class="subtabs"><a href="#${tab}/ongoing" class="${view === "ongoing" ? "on" : ""}">Ongoing</a><a href="#${tab}/people" class="${view === "people" ? "on" : ""}">People</a></div>`;
+  $("#view").innerHTML = sv + (view === "people" ? people(tab, sub) : tab === "bd" ? bdOngoing(sub) : designOngoing(sub));
 }
 
 async function signIn() {
