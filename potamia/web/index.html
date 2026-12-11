@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>POTAMIA · Studio MESO</title>
+<meta name="claude:search" content="POTAMIA portal demo for Studio MESO: 2x revenue goal, BD SOP funnel, design pipeline, events, people, tasks, automations, CRM explainer">
+<meta name="theme-color" content="#16131a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/glyph.png">
+<link rel="apple-touch-icon" href="icons/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><img src="icons/glyph.png" alt=""><div><b>POTAMIA</b><small>Studio MESO</small></div></div>
+    <nav id="nav"></nav>
+    <div class="side-foot" id="sidefoot"></div>
+  </aside>
+  <main>
+    <header class="top">
+      <div><h1 id="title">Overview</h1><p id="subtitle" class="muted"></p></div>
+      <div class="top-r">
+        <span id="mode" class="pill"></span>
+        <button id="theme" class="icon-btn" aria-label="Switch light or dark">◐</button>
+      </div>
+    </header>
+    <div id="banner"></div>
+    <section id="view" aria-live="polite"></section>
+  </main>
+  <nav class="bottom" id="bottomnav"></nav>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+<script src="data/demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
