@@ -3,7 +3,7 @@
  * progress values and drives the overlay copy. Tune pacing here.
  *
  *   #hero  (340vh)   the MESO mark assembles from blocks (A), then bursts (burst)
- *   #build (1050vh)  0.03-0.60  pavilion assembles through the 4 process stages
+ *   #build (1050vh, overlaps the hero's last 80vh)  0-0.60  pavilion assembles through the 4 process stages
  *                    0.58-0.66  the pavilion lights up
  *                    0.76-1     closing keywords
  *                    0.80-0.96  the pavilion's pieces rebuild as the MESO mark
@@ -16,7 +16,7 @@ import { blip } from '../features/audio.js';
 const STAGE_NOTES = [523.25, 587.33, 659.25, 783.99];
 const KW_NOTES = [392, 493.88, 587.33, 783.99];
 
-const PROCESS = [0.03, 0.6]; // pavilion assembly window
+const PROCESS = [0, 0.6]; // pavilion assembly window
 const CLOSE_AT = 0.76;
 const MORPH = [0.8, 0.96]; // pavilion -> MESO mark
 
@@ -85,12 +85,11 @@ export function updateOverlays(T) {
   put('#tag', 'transform', `translateY(${((1 - to) * 20).toFixed(1)}px)`);
 
   // process stages while the pavilion assembles
-  const capO = (cl(bp * 12) * (1 - sm(cl((bp - 0.6) / 0.04)))).toFixed(3);
+  const capO = (cl(tr * 2.5 - 1.5) * (1 - sm(cl((bp - 0.6) / 0.04)))).toFixed(3);
   put('#pcol', 'opacity', capO);
   put('#steps', 'opacity', capO);
   put('#pfill', 'transform', `scaleY(${a.toFixed(4)})`);
   put('#pct', 'top', `${(a * 100).toFixed(2)}%`);
-  put('#btop', 'opacity', (cl(tr * 3) * (1 - cl(bp * 14))).toFixed(3));
   const pc = Math.round(a * 100);
   if (pc !== put.pc) {
     put.pc = pc;

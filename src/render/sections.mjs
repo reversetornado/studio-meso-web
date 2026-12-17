@@ -157,7 +157,6 @@ export const build = (c) => {
   return `
 <section id="build" class="build" aria-label="How we work">
   <div class="stick">
-    <div class="build-top" id="btop">Scroll to assemble</div>
     <div class="pcol glass" id="pcol">
       <p class="lbl">${esc(p.label)}</p>
       <h2>${rich(p.title)}</h2>
