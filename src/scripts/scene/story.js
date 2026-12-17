@@ -74,7 +74,39 @@ const put = (sel, prop, v) => {
   el.style[prop] = v;
 };
 
+/**
+ * The "How we work" card keeps one size: measure every step's text in the
+ * card's real width and give the step area the tallest height, so the card
+ * never grows or shrinks as the steps change.
+ */
+function sizeCard() {
+  const body = $('#cbody');
+  if (!body) return;
+  const stages = siteData.stages || [];
+  const probe = document.createElement('div');
+  probe.style.cssText = `position:absolute;visibility:hidden;left:0;top:0;width:${body.clientWidth}px`;
+  body.appendChild(probe);
+  let h = 0;
+  for (const st of stages) {
+    probe.innerHTML = '<div class="swap" style="animation:none"><b class="pk"></b><h3></h3><p></p></div>';
+    const d = probe.firstChild;
+    d.children[0].textContent = st.kicker || '';
+    d.children[1].textContent = st.title;
+    d.children[2].textContent = st.text;
+    h = Math.max(h, d.offsetHeight);
+  }
+  probe.remove();
+  if (h) body.style.minHeight = h + 'px';
+}
+let sized = false;
+
 export function updateOverlays(T) {
+  if (!sized) {
+    sized = true;
+    sizeCard();
+    addEventListener('resize', () => requestAnimationFrame(sizeCard));
+    document.fonts?.ready.then(sizeCard);
+  }
   const { hs, tr, bp, a, close } = T;
   const stages = siteData.stages;
   if (T.past && put.done) return; // story is behind us and already cleared

@@ -160,9 +160,24 @@ export async function initGlobe() {
   const ray = new THREE.Raycaster(),
     m = new THREE.Vector2();
 
+  // one fixed-size card under the list holds the details, so opening a city
+  // never changes the page height (no jumps while you scroll or tap)
+  const card = $('#plCard');
+  let shown = -1;
+  function fill(i) {
+    if (!card || i < 0 || i === shown) return;
+    shown = i;
+    const src = $$('#places li')[i]?.querySelector('.pl-more > div');
+    if (!src) return;
+    const d = document.createElement('div');
+    d.className = 'pl-in pl-pop';
+    d.innerHTML = src.innerHTML;
+    card.replaceChildren(d);
+  }
   function show(i) {
     active = i;
     $$('#places li').forEach((li, k) => li.classList.toggle('on', k === i));
+    fill(i);
     if (i < 0) {
       tip.hidden = true;
       return;
@@ -225,6 +240,14 @@ export async function initGlobe() {
   $('#places')?.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-i]');
     if (b) flyTo(+b.dataset.i);
+  });
+  // hover a city (mouse only): the globe turns to it and its card pops in
+  $('#places')?.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const b = e.target.closest('button[data-i]');
+    if (!b || +b.dataset.i === active) return;
+    touched = performance.now();
+    flyTo(+b.dataset.i);
   });
 
   const resize = () => {

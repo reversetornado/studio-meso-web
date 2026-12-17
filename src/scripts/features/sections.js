@@ -96,8 +96,43 @@ function initDock() {
   });
 }
 
+/** Team: tap or click someone and a thought bubble rises from their photo. */
+function initThink() {
+  const crew = $('#crew');
+  if (!crew) return;
+  const last = new Map();
+  const pop = (mem) => {
+    const list = (mem.dataset.think || '').split('|').filter(Boolean);
+    if (!list.length) return;
+    let k = Math.floor(Math.random() * list.length);
+    if (list.length > 1 && k === last.get(mem)) k = (k + 1) % list.length;
+    last.set(mem, k);
+    crew.querySelectorAll('.think').forEach((t) => t.remove());
+    const b = document.createElement('div');
+    b.className = 'think';
+    b.setAttribute('role', 'status');
+    b.innerHTML = '<i></i><i></i><p></p>';
+    b.querySelector('p').textContent = list[k];
+    mem.querySelector('.mem-cut').appendChild(b);
+    clearTimeout(pop.t);
+    pop.t = setTimeout(() => b.classList.add('out'), 3400);
+    setTimeout(() => b.remove(), 3900);
+  };
+  crew.addEventListener('click', (e) => {
+    const m = e.target.closest('.mem');
+    if (m) pop(m);
+  });
+  crew.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.mem')) {
+      e.preventDefault();
+      pop(e.target);
+    }
+  });
+}
+
 export function initSections() {
   initShelf();
+  initThink();
   initDock();
   // Apple-style reveal: lists and grids hand their reveal down to their items,
   // so cards and rows arrive one after another; loose headings and copy in the

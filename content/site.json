@@ -307,67 +307,107 @@
         "name": "Abhijeet Kumar",
         "focus": "Architecture & Design",
         "role": "General Manager",
-        "photo": "img/team/abhijeet.webp"
-      },
-      {
-        "id": "shelka",
-        "name": "Shelka Aggarwal",
-        "focus": "Interior Design",
-        "role": "Senior Executive",
-        "photo": "img/team/shelka.webp"
+        "photo": "img/team/abhijeet.webp",
+        "thoughts": [
+          "Does this plan flow, or does it just fit?",
+          "Every corner should earn its place.",
+          "Let's walk it once more, in our heads."
+        ]
       },
       {
         "id": "sandeep",
         "name": "Sandeep Sharma",
         "focus": "Business Development",
         "role": "Manager",
-        "photo": "img/team/sandeep.webp"
+        "photo": "img/team/sandeep.webp",
+        "thoughts": [
+          "Which fair is your team doing next?",
+          "Your brief, on my phone, tonight. Promise.",
+          "Let's get your stand booked early."
+        ]
+      },
+      {
+        "id": "shelka",
+        "name": "Shelka Aggarwal",
+        "focus": "Interior Design",
+        "role": "Senior Executive",
+        "photo": "img/team/shelka.webp",
+        "thoughts": [
+          "What if the light did the talking here?",
+          "Swatches first, then everything else.",
+          "Can this room feel calmer?"
+        ]
       },
       {
         "id": "bridhi",
         "name": "Bridhi Garodia",
         "focus": "Brand Strategy & Graphics",
         "role": "Executive",
-        "photo": "img/team/bridhi.webp"
+        "photo": "img/team/bridhi.webp",
+        "thoughts": [
+          "Would a stranger remember this logo tomorrow?",
+          "One colour more, or one colour less?",
+          "The brand should be felt from the aisle."
+        ]
       },
       {
         "id": "debroop",
         "name": "Debroop Roy Choudhury",
         "focus": "Architecture",
         "role": "Executive",
-        "photo": "img/team/debroop.webp"
+        "photo": "img/team/debroop.webp",
+        "thoughts": [
+          "The structure has to be beautiful too.",
+          "Section first. Then the magic.",
+          "Will it stand? It will stand."
+        ]
       },
       {
         "id": "armaan",
         "name": "Armaan Hasan",
         "focus": "3D Visualisation",
         "role": "Executive",
-        "photo": "img/team/armaan.webp"
+        "photo": "img/team/armaan.webp",
+        "thoughts": [
+          "Give me five minutes, I'll render it.",
+          "Sunset lighting? On it.",
+          "You'll see it before it's built."
+        ]
       },
       {
         "id": "manjima",
         "name": "Manjima Das",
         "focus": "Architecture",
         "role": "Executive",
-        "photo": "img/team/manjima.webp"
+        "photo": "img/team/manjima.webp",
+        "thoughts": [
+          "Measure twice, design once.",
+          "Where does the visitor look first?",
+          "That joint needs one more detail."
+        ]
       },
       {
         "id": "jay",
         "name": "Jay Kumar Hind",
         "focus": "Operations & Accounts",
         "role": "Executive",
-        "photo": "img/team/jay.webp"
+        "photo": "img/team/jay.webp",
+        "thoughts": [
+          "Materials on site by Monday.",
+          "Every rupee goes on the wall, not lost.",
+          "Invoices done. Back to the fun part."
+        ]
       }
     ],
     "outro": {
-      "kicker": "Fair warning",
+      "kicker": "Campaign · fair warning",
       "title": "Reach out to us, or <em>we might slide into your DMs.</em>",
       "text": "We send our campaigns out in big batches, on purpose. Brands we admire get a little something from us again and again, in the inbox and in the DMs, so by the time we say hello properly, you already know it’s MESO. Consider yourself warned (in the nicest way).",
       "cta": "Reach out first",
       "inbox": [
         [
           "Studio MESO",
-          "We designed something for you",
+          "Campaign: we designed something for you",
           "A campaign made just for your brand. Open me."
         ],
         [
@@ -386,7 +426,9 @@
           "You’ve seen our name before. That’s the whole plan."
         ]
       ],
-      "events": "Heading to a national or international trade show? We curate, design and build your booth or pavilion, end to end, so you walk in ready to win the floor."
+      "events": "Heading to a national or international trade show? We curate, design and build your booth or pavilion, end to end, so you walk in ready to win the floor.",
+      "bd": "Our BD team is up day and night. Dubai morning or Delhi midnight, someone at MESO is already on your brief.",
+      "prioritize": "Priority"
     },
     "finale": {
       "kicker": "One last thing",

@@ -234,7 +234,7 @@ const siteCrew = () => `
     </div>`;
 
 const member = (m, i) => `
-<figure class="mem" data-rv style="--d:${((i % 4) * 0.12).toFixed(2)}s;--bob:-${(i * 1.3).toFixed(1)}s;--px:${[0.12, -0.08, 0.16, -0.05][i % 4]};--bx:${['8%', '70%', '14%', '62%'][i % 4]};--by:${['10%', '22%', '30%', '6%'][(i + 1) % 4]}">
+<figure class="mem" data-rv tabindex="0" data-think="${esc((m.thoughts || []).join('|'))}" aria-label="${esc(m.name)}: tap to hear what they are thinking" style="--d:${((i % 4) * 0.12).toFixed(2)}s;--bob:-${(i * 1.3).toFixed(1)}s;--px:${[0.12, -0.08, 0.16, -0.05][i % 4]};--bx:${['8%', '70%', '14%', '62%'][i % 4]};--by:${['10%', '22%', '30%', '6%'][(i + 1) % 4]}">
   <div class="mem-cut">${markBg(i + 1)}<img src="${esc(m.photo)}" alt="${esc(m.name)}, ${esc(m.role)}" loading="lazy" width="400" height="460"></div>
   <figcaption>
     <span class="mem-focus">${esc(m.role)}</span>
@@ -344,6 +344,7 @@ export const map3d = (c) => {
           .slice(0, 3);
         return `<li><button type="button" data-i="${i}"><span class="mono">${String(i + 1).padStart(2, '0')}</span><b>${esc(p.city)}</b><i>${esc(p.country)}</i></button><div class="pl-more"><div><p class="pl-km">${p === home ? '<b>Home base.</b> Where every idea starts.' : `<b>${km.toLocaleString('en-IN')} km</b> from our studio, and we still showed up.`}</p><p>${esc(p.note)}</p>${imgs.length ? `<span class="pl-th">${map(imgs, (x) => `<img src="${esc(x.image)}" alt="${esc(x.name)}" loading="lazy">`)}</span>` : ''}</div></div></li>`;
       })}</ul>
+      <div class="pl-card" id="plCard" aria-live="polite"><div class="pl-in"><p class="pl-km"><b>${L.places.length} cities.</b> One studio in Delhi.</p><p>Tap or hover a city to see what we built there.</p></div></div>
       <p class="mono map-meta">${L.places.length} cities · ${countries} ${countries === 1 ? 'country' : 'countries'}</p>
     </div>
     <div class="globe-wrap" data-rv><canvas id="globe" aria-label="Interactive globe of project locations" role="img"></canvas><div class="globe-tip glass" id="gtip" hidden></div><p class="globe-hint mono">Drag to turn · tap a block</p></div>
@@ -712,7 +713,7 @@ const outreach = (c) => {
   const ext = 'target="_blank" rel="noopener"';
   const rows = (o.inbox || []).map(
     ([from, subj, prev], i) =>
-      `<li class="ox-row" style="--i:${i}"><span class="ox-av"><img src="img/brand/glyph.png" alt="" width="28" height="28" loading="lazy"></span><span class="ox-m"><b>${esc(from)}</b><span class="ox-s">${esc(subj)}</span><span class="ox-p">${esc(prev)}</span></span><span class="ox-dot" aria-hidden="true"></span></li>`,
+      `<li class="ox-row" style="--i:${i}"><span class="ox-av"><img src="img/brand/glyph.png" alt="" width="28" height="28" loading="lazy"></span><span class="ox-m"><b>${esc(from)}</b><span class="ox-s">${i === 0 && o.prioritize ? `<em class="ox-pri">${esc(o.prioritize)}</em>` : ''}${esc(subj)}</span><span class="ox-p">${esc(prev)}</span></span><span class="ox-dot" aria-hidden="true"></span></li>`,
   );
   return `
     <div class="outreach" id="outreach" data-rv>
@@ -720,6 +721,7 @@ const outreach = (c) => {
         <p class="ox-k">${esc(o.kicker)}</p>
         <h3>${rich(o.title)}</h3>
         <p class="ox-body">${esc(o.text)}</p>
+        ${o.bd ? `<p class="ox-bd"><span class="ox-bd-ic" aria-hidden="true"><i></i></span><span>${esc(o.bd)}</span></p>` : ''}
         ${o.events ? `<p class="ox-events">${pix('frame', 'pix ox-ev-ic')}<span>${esc(o.events)}</span></p>` : ''}
         <div class="btn-row">${btn(`mailto:${c.contact.email}`, `${icon('mail')} ${esc(o.cta)}`, 'btn-primary', 'data-ev="email"')}${ig ? btn(ig.url, `${icon('instagram')} DM us`, '', ext) : ''}${li ? btn(li.url, `${icon('linkedin')} LinkedIn`, '', ext) : ''}</div>
       </div>
@@ -869,9 +871,33 @@ export const contact = (c) => {
       <div><h4>Follow</h4>${socials(c)}</div>
       <div class="legal"><span>© ${c.site.copyrightYear} ${esc(c.site.legalName)}. All rights reserved.</span><span>Made with care (and a lot of chai) in Noida.</span></div>
     </footer>
-    <p class="big" aria-hidden="true">MESO.</p>
+    ${bigMeso()}
   </div>
 </section>`;
+};
+
+/** The footer's last word: MESO. in blocks, fading out, with a slow wave of light running through it. */
+const MESO_PX = {
+  M: ['#...#', '##.##', '#.#.#', '#...#', '#...#', '#...#', '#...#'],
+  E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'],
+  S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
+  O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  '.': ['.', '.', '.', '.', '.', '.', '#'],
+};
+const bigMeso = () => {
+  let x = 0,
+    r = '';
+  for (const ch of 'MESO.') {
+    const g = MESO_PX[ch];
+    g.forEach((row, y) =>
+      [...row].forEach((v, dx) => {
+        if (v === '#')
+          r += `<rect x="${x + dx}" y="${y}" width=".86" height=".86" rx=".12"${ch === '.' ? ' class="dot"' : ''} style="--c:${x + dx};--r:${y}"/>`;
+      }),
+    );
+    x += g[0].length + 1;
+  }
+  return `<div class="big" aria-hidden="true"><svg viewBox="-.2 -.2 ${x - 0.6} 7.4">${r}</svg></div>`;
 };
 
 /** One-line postal address. */
