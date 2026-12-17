@@ -265,3 +265,73 @@
     transition: none;
   }
 }
+
+/* ---------- the details bubble pops out at the city's name ---------- */
+.map-t {
+  position: relative;
+}
+.pl-card {
+  position: absolute;
+  z-index: 3;
+  left: 44px;
+  top: 0;
+  width: min(340px, calc(100% - 44px));
+  height: auto;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg) 96%, var(--or));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--or) 45%, transparent),
+    0 16px 40px rgb(0 0 0 / 0.45);
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.4);
+  transform-origin: 24px 0;
+  transition:
+    opacity 0.25s,
+    transform 0.5s cubic-bezier(0.34, 1.56, 0.5, 1);
+}
+.pl-card.up {
+  transform-origin: 24px 100%;
+}
+.pl-card.show {
+  opacity: 1;
+  transform: none;
+}
+/* the little tail pointing at the name */
+.pl-card::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  rotate: 45deg;
+  background: inherit;
+  box-shadow: inset 1px 1px 0 color-mix(in srgb, var(--or) 45%, transparent);
+}
+.pl-card.up::before {
+  top: auto;
+  bottom: -6px;
+  box-shadow: inset -1px -1px 0 color-mix(in srgb, var(--or) 45%, transparent);
+}
+.pl-card .pl-in p {
+  -webkit-line-clamp: 3;
+}
+.pl-card .pl-th img {
+  animation: plPop 0.6s cubic-bezier(0.34, 1.7, 0.5, 1) both;
+}
+.pl-card .pl-th img:nth-child(2) {
+  animation-delay: 0.07s;
+}
+.pl-card .pl-th img:nth-child(3) {
+  animation-delay: 0.14s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-card {
+    transition: opacity 0.2s;
+    transform: none;
+  }
+}

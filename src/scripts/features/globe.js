@@ -160,19 +160,35 @@ export async function initGlobe() {
   const ray = new THREE.Raycaster(),
     m = new THREE.Vector2();
 
-  // one fixed-size card under the list holds the details, so opening a city
-  // never changes the page height (no jumps while you scroll or tap)
+  // a city's details pop out as a bubble right at its name; the bubble floats
+  // over the list, so opening a city never changes the page height
   const card = $('#plCard');
   let shown = -1;
   function fill(i) {
-    if (!card || i < 0 || i === shown) return;
+    if (!card) return;
+    if (i < 0) {
+      card.classList.toggle('show', false);
+      shown = -1;
+      return;
+    }
+    if (i === shown) return;
     shown = i;
-    const src = $$('#places li')[i]?.querySelector('.pl-more > div');
+    const li = $$('#places li')[i];
+    const src = li?.querySelector('.pl-more > div');
     if (!src) return;
     const d = document.createElement('div');
-    d.className = 'pl-in pl-pop';
+    d.className = 'pl-in';
     d.innerHTML = src.innerHTML;
     card.replaceChildren(d);
+    card.classList.toggle('show', false);
+    card.classList.toggle('up', false);
+    const host = card.offsetParent;
+    const top = li.offsetTop + li.offsetHeight + 4;
+    const up = host && top + card.offsetHeight > host.clientHeight + 40;
+    card.style.top = (up ? li.offsetTop - card.offsetHeight - 4 : top) + 'px';
+    card.classList.toggle('up', !!up);
+    void card.offsetWidth; // restart the pop
+    card.classList.toggle('show', true);
   }
   function show(i) {
     active = i;

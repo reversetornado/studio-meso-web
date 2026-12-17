@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three';
 import { sm, cl, eio, isMobile } from '../core/util.js';
+import { state } from '../core/state.js';
 import { GLYPH, GLYPH_ASPECT } from './models/parts.js';
 import { createMaterials, createModel } from './kit.js';
 import { pavilion } from './models/pavilion.js';
@@ -145,10 +146,9 @@ export function createWorld(scene, { clack, use = ['exhibitions'] }) {
   let box = null;
   addEventListener('resize', () => (box = null));
   const measure = () => {
-    const a = document.querySelector('.close-l')?.getBoundingClientRect(),
-      b = document.querySelector('#kw')?.getBoundingClientRect();
-    if (!a?.width || !b?.width) return null;
-    return { l: a.right, r: b.left, W: innerWidth };
+    const a = document.querySelector('.close-l')?.getBoundingClientRect();
+    if (!a?.width) return null;
+    return { l: a.right, r: innerWidth - 40, W: innerWidth };
   };
   const MARK_W = cols * CELL,
     _p0 = new THREE.Vector3(),
@@ -201,6 +201,42 @@ export function createWorld(scene, { clack, use = ['exhibitions'] }) {
   }
 
   /**
+   * The outcome words pop out of the finished pavilion: five points on its
+   * built shape (measured once, when it is complete), projected to screen
+   * pixels every frame and shared through state.kw for story.js.
+   */
+  let kwBox = null;
+  const _kv = new THREE.Vector3();
+  function kwAnchors(T, camera) {
+    if (!ex || !camera) return;
+    if (!kwBox && T.a >= 0.999 && !T.morph) {
+      kwBox = new THREE.Box3().setFromObject(ex.root);
+      if (kwBox.isEmpty()) kwBox = null;
+    }
+    if (!kwBox || T.close <= 0) {
+      state.kw = null;
+      return;
+    }
+    const { min: a, max: b } = kwBox,
+      cx = (a.x + b.x) / 2,
+      cz = (a.z + b.z) / 2,
+      my = a.y + (b.y - a.y) * 0.55;
+    const pts = [
+      [a.x, a.y + (b.y - a.y) * 0.8, b.z], // front left, high
+      [cx, a.y + (b.y - a.y) * 0.25, b.z], // front, low
+      [a.x, b.y, a.z], // roof, back left
+      [b.x, my, cz], // right side
+      [b.x, b.y, a.z], // roof, back right
+    ];
+    const W = innerWidth,
+      H = innerHeight;
+    state.kw = pts.map(([x, y, z]) => {
+      _kv.set(x, y, z).project(camera);
+      return { x: (_kv.x + 1) * 0.5 * W, y: (1 - _kv.y) * 0.5 * H };
+    });
+  }
+
+  /**
    * T: timeline from story.js. T.models[id] = { p, out } per model.
    */
   function update(T, { light, sun, camera }) {
@@ -214,6 +250,7 @@ export function createWorld(scene, { clack, use = ['exhibitions'] }) {
       m.update(s.p, s.out, s.fade ?? g, id === 'exhibitions' ? morph : 0);
     }
     updateMark(morph);
+    kwAnchors(T, camera);
     grid.material.opacity = 0.3 * g * (1 - T.Lt * 0.8) * (1 - morph);
     M.glow.emissiveIntensity = 0.5 + T.Lt * 2.6;
     M.fabric.emissiveIntensity = 0.18 + T.Lt * 1.1;

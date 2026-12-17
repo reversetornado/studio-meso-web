@@ -535,4 +535,5 @@ export function initSeason() {
   setInterval(render, 60000);
   startFx();
   import('./scene-fest.js').then((m) => m.initScene(SCENE));
+  import('./saver.js').then((m) => m.initSaver());
 }

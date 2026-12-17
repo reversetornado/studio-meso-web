@@ -5,20 +5,22 @@
  *   #hero  (340vh)   the MESO mark assembles from blocks (A), then bursts (burst)
  *   #build (1050vh, overlaps the hero's last 80vh)  0-0.60  pavilion assembles through the 4 process stages
  *                    0.58-0.66  the pavilion lights up
- *                    0.76-1     closing keywords
+ *                    0.68-1     closing copy; outcome words pop out of the model 0.69-0.80
+ *                    0.86-0.97  (after a pause) the pavilion turns into the MESO mark
  *                    0.80-0.96  the pavilion's pieces rebuild as the MESO mark
  * The other disciplines are built later, in #work, next to their projects
  * (features/gallery.js).
  */
 import { $, $$, cl, sm, eio, siteData } from '../core/util.js';
 import { blip } from '../features/audio.js';
+import { state } from '../core/state.js';
 
 const STAGE_NOTES = [523.25, 587.33, 659.25, 783.99];
 const KW_NOTES = [392, 493.88, 587.33, 783.99];
 
 const PROCESS = [0, 0.6]; // pavilion assembly window
-const CLOSE_AT = 0.76;
-const MORPH = [0.8, 0.96]; // pavilion -> MESO mark
+const CLOSE_AT = 0.68;
+const MORPH = [0.86, 0.97]; // pavilion -> MESO mark, after a pause on the finished pavilion and its words
 
 let stage = -1;
 
@@ -146,34 +148,31 @@ export function updateOverlays(T) {
   }
 
   put('#close', 'opacity', close.toFixed(3));
-  // the finale zooms in on the last outcome (revenue) while the mark forms
-  const zoom = bp > 0.93;
-  if (zoom !== put.zoom) {
-    put.zoom = zoom;
-    const kw = $('#kw');
-    if (zoom) {
-      // the biggest zoom that still fits on screen, measured on the real text
-      const li = kw.lastElementChild,
-        L = li.getBoundingClientRect(),
-        parts = [...li.querySelectorAll('.kw-ic, .kw-b > div')].map((e) => e.getBoundingClientRect());
-      const W = document.documentElement.clientWidth,
-        pad = 16,
-        phone = W <= 700;
-      const extent = phone
-        ? Math.max(...parts.map((r) => r.right)) - L.left
-        : L.right - Math.min(...parts.map((r) => r.left));
-      const room = phone ? W - pad - L.left : L.right - pad;
-      const want = phone ? 1.2 : 1.45;
-      const fit = parts.length ? room / Math.max(1, extent) : want;
-      li.style.setProperty('--kwz', Math.max(1, Math.min(want, fit)).toFixed(3));
-    }
-    kw.classList.toggle('zoom', zoom);
-  }
+  // outcome words pop out of the model, one after another, pinned to it;
+  // they bow out as the pavilion turns into the MESO mark
+  const A = state.kw;
+  const W = document.documentElement.clientWidth;
+  const gone = T.morph > 0.04;
   $$('#kw li').forEach((li, i) => {
-    const on = bp > CLOSE_AT + 0.015 + i * 0.028;
+    const on = !!A && !gone && bp > CLOSE_AT + 0.015 + i * 0.024;
     if (on !== li.classList.contains('on')) {
       li.classList.toggle('on', on);
       if (on) blip(KW_NOTES[i % 4], 1.8, 0.05, 'triangle');
+    }
+    if (A && A[i]) {
+      const p = A[i];
+      // keep the label on screen: it sits left of its pin near the right edge
+      const flip = p.x > W * 0.62 ? 1 : 0;
+      const x = Math.round(Math.max(12, Math.min(W - 12, p.x)));
+      const y = Math.round(Math.max(90, p.y));
+      const below = y < 170 ? 1 : 0; // near the top: hang the label under its pin
+      const key = x + ',' + y + ',' + flip + below;
+      if (li._k !== key) {
+        li._k = key;
+        li.style.transform = `translate(${x}px, ${y}px)`;
+        li.classList.toggle('flip', !!flip);
+        li.classList.toggle('below', !!below);
+      }
     }
   });
 }

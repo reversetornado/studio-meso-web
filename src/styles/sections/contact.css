@@ -2229,3 +2229,188 @@ html[data-hat='party'] .m-ant {
     animation: none;
   }
 }
+
+/* ---------- festive zone, compact ----------
+ * One card: greeting and countdown on the left, the playable scene on the
+ * right. The extra lines (time of day, where, next festivals) step aside. */
+.season-card {
+  min-height: 0;
+  gap: clamp(18px, 3vw, 40px);
+  align-items: center;
+  padding: clamp(22px, 3.4vw, 44px);
+  border-radius: 28px;
+}
+.season h2 {
+  margin-top: 14px;
+  font-size: clamp(32px, 4vw, 60px);
+}
+.season-t > p:not(.season-k):not(.season-tod) {
+  margin-top: 12px;
+  font-size: 15px;
+}
+.season-where,
+.season-tod,
+.season-next,
+.season-any {
+  display: none;
+}
+.season-count {
+  margin-top: 18px;
+  gap: 8px;
+}
+.season-count span {
+  min-width: 62px;
+  padding: 9px 8px 8px;
+  border-radius: 12px;
+}
+.season-count b {
+  font-size: clamp(22px, 2.2vw, 30px);
+}
+.season-scene {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+#seasonScene {
+  touch-action: pan-y;
+  cursor: grab;
+}
+.season-full {
+  gap: 8px;
+}
+.season-full .ic {
+  width: 16px;
+}
+@media (max-width: 760px) {
+  .season-card {
+    grid-template-columns: 1fr;
+  }
+  .season-scene canvas {
+    max-width: 240px;
+    height: auto;
+  }
+}
+
+/* ---------- the screensaver ---------- */
+.saver {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  background:
+    radial-gradient(120% 80% at 50% 110%, #2a1d33 0%, transparent 60%),
+    linear-gradient(#0c0a12, #15111d);
+  color: #fff;
+  overflow: hidden;
+  cursor: none;
+}
+.saver.on {
+  display: block;
+  animation: saverIn 0.8s ease both;
+}
+.saver:hover {
+  cursor: default;
+}
+.saver-snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.saver-scene {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: min(46vh, 520px);
+  width: auto;
+  aspect-ratio: 300 / 340;
+  translate: -50% 0;
+  image-rendering: pixelated;
+}
+.saver-clock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14vh;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+.saver-clock b {
+  font: 300 clamp(72px, 15vw, 220px) / 0.9 var(--sans);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.saver-clock span {
+  font: 500 clamp(13px, 1.3vw, 18px) var(--mono, monospace);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.saver-thought {
+  position: absolute;
+  left: 8vw;
+  right: 8vw;
+  top: calc(14vh + clamp(72px, 15vw, 220px) + 70px);
+  margin: 0;
+  text-align: center;
+  font: 400 clamp(18px, 2vw, 28px) / 1.35 var(--sans);
+  color: #ffd2c2;
+  opacity: 0;
+  pointer-events: none;
+}
+.saver-thought.in {
+  animation: saverThought 20s ease both;
+}
+.saver-x {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.saver:hover .saver-x,
+.saver-x:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .saver-x {
+    opacity: 0.7;
+  }
+}
+@keyframes saverIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes saverThought {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  8%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .saver-thought.in {
+    animation: none;
+    opacity: 1;
+  }
+}

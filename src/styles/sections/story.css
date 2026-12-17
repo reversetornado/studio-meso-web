@@ -1017,3 +1017,188 @@
     transition: none;
   }
 }
+
+/* ---------- outcomes pop out of the model ----------
+ * Each word is pinned to a point on the finished pavilion (story.js moves the
+ * pin every frame); the label pops out of the pin like a bubble. */
+.kw {
+  position: absolute;
+  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  transform: none;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+}
+.kw li,
+.kw li.on {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 1;
+  filter: none;
+  transition: none;
+  will-change: transform;
+}
+/* the pin: a small orange block with a soft ring */
+.kw li::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--or);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--or) 22%, transparent);
+  scale: 0;
+  transition: scale 0.4s cubic-bezier(0.34, 1.8, 0.5, 1);
+}
+/* the stem from the pin to the label */
+.kw li::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -22px;
+  width: 1px;
+  height: 22px;
+  background: linear-gradient(transparent, var(--or));
+  transform-origin: 50% 100%;
+  scale: 1 0;
+  transition: scale 0.3s 0.1s var(--ease);
+}
+.kw li.on::before {
+  scale: 1;
+}
+.kw li.on::after {
+  scale: 1 1;
+}
+.kw .kw-b,
+.kw li:hover .kw-b {
+  position: absolute;
+  left: -14px;
+  bottom: 22px;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 9px 14px 9px 10px;
+  border-radius: 14px;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--or) 40%, transparent),
+    0 10px 30px rgb(0 0 0 / 0.35);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transform-origin: 14px 100%;
+  opacity: 0;
+  transform: translateY(10px) scale(0.3);
+  transition:
+    opacity 0.35s 0.15s,
+    transform 0.6s 0.15s cubic-bezier(0.34, 1.56, 0.5, 1),
+    background 0.3s;
+  pointer-events: none;
+}
+.kw li.flip .kw-b {
+  left: auto;
+  right: -14px;
+  transform-origin: calc(100% - 14px) 100%;
+}
+.kw li.on .kw-b {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.kw li.on .kw-b:hover {
+  background: color-mix(in srgb, var(--or) 22%, var(--bg));
+}
+.kw .kw-ic {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  order: 0;
+}
+.kw b,
+.kw li:nth-child(even) b {
+  font-size: clamp(15px, 1.3vw, 19px);
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--ink);
+  text-shadow: none;
+}
+.kw li:last-child b {
+  color: var(--or);
+}
+.kw span,
+.kw .kw-how {
+  display: none;
+}
+.kw.zoom li:last-child {
+  transform: none;
+}
+.lite .kw .kw-b {
+  background: var(--bg);
+}
+@media (max-width: 700px) {
+  .kw .kw-b {
+    padding: 7px 11px 7px 8px;
+    gap: 8px;
+  }
+  .kw b,
+  .kw li:nth-child(even) b {
+    font-size: 13px;
+  }
+  .kw .kw-ic {
+    width: 18px;
+    height: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kw .kw-b,
+  .kw li::before,
+  .kw li::after {
+    transition: opacity 0.3s;
+  }
+}
+/* the rail stops above the clock pill and the chat button (bottom right) */
+@media (min-width: 701px) {
+  .pbar {
+    bottom: 124px;
+  }
+}
+/* labels sit over a bright model: solid, so the words always read */
+.kw .kw-b,
+.kw li:hover .kw-b {
+  background: color-mix(in srgb, var(--bg) 95%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.kw li.below::after {
+  top: 0;
+  background: linear-gradient(var(--or), transparent);
+}
+.kw li.below .kw-b {
+  bottom: auto;
+  top: 22px;
+  transform-origin: 14px 0;
+}
+.kw li.below.flip .kw-b {
+  transform-origin: calc(100% - 14px) 0;
+}
+.kw .kw-b {
+  width: max-content;
+}
+/* the last word reaches higher, so neighbouring labels never stack */
+.kw li:nth-child(5):not(.below)::after {
+  top: -52px;
+  height: 52px;
+}
+.kw li:nth-child(5):not(.below) .kw-b {
+  bottom: 52px;
+}

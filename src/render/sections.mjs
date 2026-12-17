@@ -344,7 +344,7 @@ export const map3d = (c) => {
           .slice(0, 3);
         return `<li><button type="button" data-i="${i}"><span class="mono">${String(i + 1).padStart(2, '0')}</span><b>${esc(p.city)}</b><i>${esc(p.country)}</i></button><div class="pl-more"><div><p class="pl-km">${p === home ? '<b>Home base.</b> Where every idea starts.' : `<b>${km.toLocaleString('en-IN')} km</b> from our studio, and we still showed up.`}</p><p>${esc(p.note)}</p>${imgs.length ? `<span class="pl-th">${map(imgs, (x) => `<img src="${esc(x.image)}" alt="${esc(x.name)}" loading="lazy">`)}</span>` : ''}</div></div></li>`;
       })}</ul>
-      <div class="pl-card" id="plCard" aria-live="polite"><div class="pl-in"><p class="pl-km"><b>${L.places.length} cities.</b> One studio in Delhi.</p><p>Tap or hover a city to see what we built there.</p></div></div>
+      <div class="pl-card" id="plCard" aria-live="polite"></div>
       <p class="mono map-meta">${L.places.length} cities · ${countries} ${countries === 1 ? 'country' : 'countries'}</p>
     </div>
     <div class="globe-wrap" data-rv><canvas id="globe" aria-label="Interactive globe of project locations" role="img"></canvas><div class="globe-tip glass" id="gtip" hidden></div><p class="globe-hint mono">Drag to turn · tap a block</p></div>
@@ -843,7 +843,7 @@ export const contact = (c) => {
         <p class="season-where" id="seasonWhere"></p>
         <p class="season-tod mono" id="seasonTod"></p>
       </div>
-      <div class="season-scene"><canvas id="seasonScene" width="300" height="340" aria-label="A little festive scene. Tap things in it."></canvas><p class="season-hint mono" id="seasonHint">Tap the scene</p></div>
+      <div class="season-scene"><canvas id="seasonScene" width="300" height="340" aria-label="A little festive scene. Drag the snowman, tap the tree, scoop the snow."></canvas><p class="season-hint mono" id="seasonHint">Tap the scene</p><button type="button" class="btn btn-sm season-full" id="seasonFull"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Screensaver</button></div>
       <ul class="season-next" id="seasonNext"></ul>
       <p class="season-any">No matter the occasion, <em>we’re there building it.</em></p>
     </div>
