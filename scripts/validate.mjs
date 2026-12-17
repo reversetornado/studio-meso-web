@@ -157,6 +157,11 @@ export function validate(c, root) {
         `${w}: sectors must be keys of "sectors"`,
       );
       if (e.image) file(e.image, `${w}.image`);
+      if (e.photo) {
+        if (/^https?:/.test(e.photo)) url(e.photo, `${w}.photo`);
+        else file(e.photo, `${w}.photo`);
+        need(e.photoCredit, `${w}: photoCredit is required with photo (licensed images only)`);
+      }
       if (e.url) url(e.url, `${w}.url`);
       if (e.source) url(e.source, `${w}.source`);
     });

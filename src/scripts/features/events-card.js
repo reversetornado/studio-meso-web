@@ -77,12 +77,55 @@ const arrow =
 const out =
   '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
 
+/* ---------- card picture ----------
+ * 1. photo: a licensed photo of the event or its city (any URL or a file under
+ *    public/img/), always with photoCredit. Never paste organiser or Google
+ *    images without a licence.
+ * 2. image: a photo of our own work, used only when we have built at that
+ *    show (meso is set), captioned "Our work · ...".
+ * 3. otherwise a designed cover, drawn here: city, dates and a pixel motif in
+ *    the sector's colour. No download, no licence, always on brand.
+ */
+const HUE = { fragrance: 330, food: 28, jewellery: 45, home: 150, design: 14, retail: 270, culture: 205, health: 175, industry: 220 };
+const hash = (s) => {
+  let h = 2166136261;
+  for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return h >>> 0;
+};
+/** a 12 x 7 pixel skyline, different for every event, same on every build */
+const motif = (id) => {
+  let h = hash(id),
+    r = '';
+  for (let x = 0; x < 12; x++) {
+    h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+    const top = 1 + (h % 6);
+    for (let y = top; y < 7; y++) {
+      const lit = (h >>> (y + 3)) & 1;
+      r += `<rect x="${x * 10}" y="${y * 10}" width="9" height="9"${lit ? ' class="on"' : ''}/>`;
+    }
+  }
+  return `<svg class="ev-px" viewBox="0 0 120 70" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${r}</svg>`;
+};
+const cover = (ev) => {
+  const a = day(ev.start);
+  const p = isNaN(a) ? null : parts(a);
+  const hue = HUE[(ev.sectors || [])[0]] ?? 14;
+  return `<figure class="ev-img ev-cover" style="--hue:${hue}" aria-hidden="true">${motif(ev.id)}<span class="ev-cv-d">${p ? `<b>${p.d}</b>${p.m}` : '<b>TBA</b>'}</span><span class="ev-cv-c">${esc(ev.city || ev.country || '')}</span></figure>`;
+};
+const picture = (ev) => {
+  if (ev.photo)
+    return `<figure class="ev-img"><img src="${esc(ev.photo)}" alt="${esc(ev.photoAlt || `${ev.name}, ${ev.city || ''}`)}" loading="lazy" decoding="async" width="640" height="400" referrerpolicy="no-referrer">${ev.photoCredit ? `<figcaption>Photo · ${esc(ev.photoCredit)}</figcaption>` : ''}</figure>`;
+  if (ev.image && ev.meso)
+    return `<figure class="ev-img"><img src="${esc(ev.image)}" alt="${esc(ev.imageNote ? `Studio MESO work: ${ev.imageNote}` : '')}" loading="lazy" decoding="async" width="640" height="400">${ev.imageNote ? `<figcaption>Our work · ${esc(ev.imageNote)}</figcaption>` : ''}</figure>`;
+  return cover(ev);
+};
+
 export const card = (ev, sectors = {}, t = today()) => {
   const st = status(ev, t);
   const sec = (ev.sectors || []).filter((s) => sectors[s]);
   const where = [ev.city, ev.country !== ev.city ? ev.country : ''].filter(Boolean).join(', ');
   return `<article class="ev ev-${st.k}" data-ev="${esc(ev.id)}" data-sec="${esc(sec.join(' '))}" data-start="${esc(ev.start || '')}" data-end="${esc(ev.end || ev.start || '')}" data-lead="${+ev.leadWeeks || 8}">
-  ${ev.image ? `<figure class="ev-img"><img src="${esc(ev.image)}" alt="${esc(ev.imageNote ? `Studio MESO work: ${ev.imageNote}` : '')}" loading="lazy" decoding="async" width="640" height="400">${ev.imageNote ? `<figcaption>Our work · ${esc(ev.imageNote)}</figcaption>` : ''}</figure>` : ''}
+  ${picture(ev)}
   <div class="ev-top"><span class="ev-st"><i aria-hidden="true"></i><span>${esc(st.label)}</span></span>${ev.verified ? '' : '<span class="ev-tbc" title="Dates come from trade calendars; confirm with the organiser">Dates to confirm</span>'}</div>
   <p class="ev-when">${esc(range(ev.start, ev.end))}</p>
   <p class="ev-sec">${esc(

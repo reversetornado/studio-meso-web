@@ -159,7 +159,7 @@ h2 {
 .band {
   position: relative;
   overflow-x: clip;
-  padding: clamp(40px, 4.5vw, 72px) var(--edge);
+  padding: clamp(26px, 3.4vw, 54px) var(--edge);
 }
 .wrap {
   margin: 0 auto;
@@ -191,7 +191,7 @@ h2 {
   align-items: end;
   gap: 24px;
   flex-wrap: wrap;
-  margin-bottom: clamp(40px, 5vw, 64px);
+  margin-bottom: clamp(26px, 3.4vw, 48px);
 }
 .sec-head > p {
   font-size: 15px;

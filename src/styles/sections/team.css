@@ -2,7 +2,7 @@
    layout. Each person's main discipline is written in a light, wide
    gradient line that draws itself in as they arrive. */
 .team-head {
-  margin-bottom: clamp(40px, 6vw, 80px);
+  margin-bottom: clamp(26px, 4vw, 56px);
 }
 .mem-cut {
   position: relative;
@@ -464,7 +464,13 @@
   .mem-cut img {
     display: block;
     width: 100%;
+    /* every photo gets the same box, the person standing on its bottom edge,
+       so each name sits right under its photo and both columns line up
+       whatever the photo's own proportions */
     height: auto;
+    aspect-ratio: 520 / 575;
+    object-fit: contain;
+    object-position: 50% 100%;
     max-height: none;
     margin: 0 auto;
     animation: none;
@@ -480,6 +486,9 @@
     transform: none;
   }
   .mem figcaption {
-    margin-top: 8px;
+    margin-top: 4px;
+  }
+  .crew {
+    row-gap: 36px;
   }
 }

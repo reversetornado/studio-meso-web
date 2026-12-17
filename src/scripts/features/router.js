@@ -93,6 +93,28 @@ function route() {
   });
 }
 
+/** Land on a section directly. Scrolling there smoothly replayed every
+ *  scroll-driven scene on the way (jittery, noisy, slow on phones): instead
+ *  fade a veil in, jump, and fade it out. */
+let veil = null;
+export function jumpTo(t) {
+  if (!veil) {
+    veil = document.createElement('div');
+    veil.className = 'jump-veil';
+    document.body.appendChild(veil);
+  }
+  const go = () => {
+    const nav = document.getElementById('nav');
+    const off = (nav ? nav.getBoundingClientRect().bottom : 0) + 12;
+    const y = Math.max(0, t.getBoundingClientRect().top + scrollY - off);
+    if (state.lenis) state.lenis.scrollTo(y, { immediate: true, force: true });
+    else scrollTo(0, y);
+    requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.remove('on')));
+  };
+  veil.classList.add('on');
+  setTimeout(go, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200);
+}
+
 export function initRouter() {
   addEventListener('hashchange', route);
 
@@ -105,10 +127,7 @@ export function initRouter() {
     if (!t || t.classList.contains('page')) return;
     e.preventDefault();
     if (PAGES.includes(location.hash.slice(1))) location.hash = '#site';
-    setTimeout(
-      () => (state.lenis ? state.lenis.scrollTo(t, { duration: 2.6 }) : t.scrollIntoView({ behavior: 'smooth' })),
-      60,
-    );
+    jumpTo(t);
   });
 
   $('#tabs').addEventListener('click', (e) => {

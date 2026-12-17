@@ -48,6 +48,7 @@ The order in the file is the order in the library. In the homepage arc, featured
 `content/events.json` feeds the "On the radar" carousel (between Insights and Clients). It has its own file so the BD team, or the backend, can refresh it without touching `site.json`. The section's heading and copy are `events` in `site.json`.
 
 - Finished events hide themselves, and the "Live now", "Opens in 12 days" and "brief us by" lines are worked out in the visitor's browser, so the section stays current without a rebuild.
+- Pictures, in this order: `photo` + `photoCredit` (a licensed photo of the event or its city, e.g. from Unsplash, or an organiser press image you have written permission for; any https URL or a file under `public/img/`), else `image` + `imageNote` (our own work, shown only when `meso` says we built there), else the site draws a cover from the city, opening day and sector colour. Never use organiser, Google or social media photos without permission.
 - To update without a rebuild, change the file, bump `updated`, and upload it as `dist/data/events.json`: the page fetches it and redraws the cards when `updated` differs from the one it was built with.
 - Set `verified: true` only when the dates were read on the organiser's site or in trusted trade press; otherwise the card shows "Dates to confirm". Leave `start` empty when dates are not announced (the card says "Dates soon").
 
