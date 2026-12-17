@@ -360,3 +360,11 @@ main {
 picture {
   display: contents; /* phone photo sources: the <img> keeps its own layout */
 }
+
+/* off-screen sections sleep: their animations pause (features/sections.js) */
+.zz,
+.zz *,
+.zz *::before,
+.zz *::after {
+  animation-play-state: paused !important;
+}

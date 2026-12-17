@@ -55,7 +55,7 @@ async function build() {
     if (!(k in slots)) throw new Error(`layout.html uses unknown slot {{${k}}}`);
     return slots[k];
   });
-  writeFileSync(join(DIST, 'index.html'), phoneImages(html));
+  writeFileSync(join(DIST, 'index.html'), asyncImages(phoneImages(html)));
 
   const order = readFileSync(r('src/styles/index.txt'), 'utf8')
     .split('\n')
@@ -203,6 +203,11 @@ function linkModules(version) {
  * originals): same look on a phone screen, a fraction of the decoded memory.
  * <img src="img/projects/x.webp"> becomes a <picture> with a phone source.
  */
+/** Images decode off the main thread: a sync decode mid-scroll was a visible hitch the first time each photo appeared. */
+function asyncImages(html) {
+  return html.replace(/<img(?![^>]*\bdecoding=)/g, '<img decoding="async"');
+}
+
 function phoneImages(html) {
   return html.replace(/<img src="img\/(projects|team|insights)\/([^"]+\.webp)"([^>]*)>/g, (m, dir, file, rest) =>
     existsSync(join(ROOT, 'public/img/sm', dir, file))

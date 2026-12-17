@@ -162,7 +162,7 @@ export function updateOverlays(T) {
     if (A && A[i]) {
       const p = A[i];
       // keep the label on screen: it sits left of its pin near the right edge
-      const flip = p.x > W * 0.62 ? 1 : 0;
+      const flip = p.x > W * (W <= 700 ? 0.5 : 0.62) ? 1 : 0;
       const x = Math.round(Math.max(12, Math.min(W - 12, p.x)));
       const y = Math.round(Math.max(90, p.y));
       const below = y < 170 ? 1 : 0; // near the top: hang the label under its pin

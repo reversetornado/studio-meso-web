@@ -342,5 +342,9 @@ export async function initGlobe() {
     }
     renderer.render(scene, camera);
   }
+  // compile the shaders now, not on the first visible frame
+  try {
+    renderer.compile(scene, camera);
+  } catch {}
   requestAnimationFrame(frame);
 }

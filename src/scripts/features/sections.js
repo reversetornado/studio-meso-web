@@ -130,7 +130,17 @@ function initThink() {
   });
 }
 
+/** Pause every CSS animation inside sections that are well off screen. */
+function initSleep() {
+  const io = new IntersectionObserver(
+    (es) => es.forEach((e) => e.target.classList.toggle('zz', !e.isIntersecting)),
+    { rootMargin: '300px 0px' },
+  );
+  document.querySelectorAll('main > section, body > section, .band, footer').forEach((s) => io.observe(s));
+}
+
 export function initSections() {
+  initSleep();
   initShelf();
   initThink();
   initDock();

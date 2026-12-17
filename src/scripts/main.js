@@ -83,14 +83,17 @@ initPixelField();
   const g = document.getElementById('globe');
   const start = () => initGlobe().catch((e) => console.warn('globe disabled:', e));
   if (g && 'IntersectionObserver' in window) {
+    // built well ahead, in a quiet moment, so its one-off setup never lands
+    // in the middle of a scroll
+    const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 400));
     const io = new IntersectionObserver(
       (es) => {
         if (es.some((x) => x.isIntersecting)) {
           io.disconnect();
-          start();
+          idle(start);
         }
       },
-      { rootMargin: '900px 0px' },
+      { rootMargin: '2600px 0px' },
     );
     io.observe(g);
   } else start();
@@ -223,6 +226,7 @@ function frame(now) {
   lastNow = now;
   const y = scrollY,
     vh = stableVH();
+  state.y = y; // shared, so no other module has to read scrollY (a forced layout) on its own
   velocity = lerp(velocity, y - lastY, 0.2);
   lastY = y;
   speed = lerp(speed, Math.abs(velocity), 0.1);

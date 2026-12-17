@@ -252,5 +252,72 @@ export const pavilion = {
       [0.9, 0.95],
       [1.9, 0.35],
     ].forEach(([x, z], i) => add(new THREE.SphereGeometry(0.09, 16, 12), M.glow, x, 0.42, z, 8.5 + i * 0.03));
+
+    /* brand totem on the open side: the Studio MESO mark, lit, the last piece to land */
+    const logo = logoTexture(THREE);
+    const face = new THREE.MeshStandardMaterial({
+      map: logo,
+      emissiveMap: logo,
+      emissive: new THREE.Color('#ffffff'),
+      emissiveIntensity: 0.55,
+      roughness: 0.6,
+    });
+    add(box(0.32, 0.12, 1.7), M.dark, -0.32, 0.06, 2.6, 8.6);
+    add(box(0.26, 3.1, 1.5), [M.cream, face, M.cream, M.cream, M.cream, M.cream], -0.32, 0.12 + 1.55, 2.6, 8.7, { edges: true });
   },
 };
+
+/** The sign face: the MESO mark in blocks over STUDIO MESO., drawn once on a canvas. */
+function logoTexture(THREE) {
+  const W = 300,
+    H = 620;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = '#1b1720';
+  g.fillRect(0, 0, W, H);
+  const GL = [
+    '##.######.',
+    '#.#.#...#.',
+    '#.#..##...',
+    '#...#...#.',
+    '#########.',
+    '#.......#.',
+    '#####.#.#.',
+    '....#...#.',
+    '########.#',
+  ];
+  const u = 20,
+    ox = (W - u * 10) / 2,
+    oy = 90;
+  g.fillStyle = '#f1582d';
+  GL.forEach((row, y) => [...row].forEach((ch, x) => ch === '#' && g.fillRect(ox + x * u + 1, oy + y * u * 1.1 + 1, u - 2, u * 1.1 - 2)));
+  // STUDIO in spaced capitals, MESO. in pixel letters
+  g.fillStyle = '#f6f2ec';
+  g.font = '600 30px Jost, system-ui, sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const word = 'S T U D I O';
+  g.fillText(word, W / 2, oy + u * 1.1 * 9 + 70);
+  const PX = {
+    M: ['#...#', '##.##', '#.#.#', '#...#', '#...#'],
+    E: ['#####', '#....', '####.', '#....', '#####'],
+    S: ['.####', '#....', '.###.', '....#', '####.'],
+    O: ['.###.', '#...#', '#...#', '#...#', '.###.'],
+    '.': ['.', '.', '.', '.', '#'],
+  };
+  const p = 10;
+  let x0 = (W - (5 * 4 + 1 + 4) * p) / 2;
+  const y0 = oy + u * 1.1 * 9 + 110;
+  for (const ch of 'MESO.') {
+    const gl = PX[ch];
+    g.fillStyle = ch === '.' ? '#f1582d' : '#f6f2ec';
+    gl.forEach((row, y) => [...row].forEach((v, x) => v === '#' && g.fillRect(x0 + x * p, y0 + y * p, p - 1, p - 1)));
+    x0 += (gl[0].length + 1) * p;
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
