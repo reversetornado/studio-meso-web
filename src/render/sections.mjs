@@ -763,6 +763,21 @@ const outreach = (c) => {
     </div>`;
 };
 
+/** Let's grow together, as the MESO mark: its blocks grow up from the ground
+ *  row by row, the mark stands tall for a beat, then settles and grows again (loop). */
+const finMark = () => {
+  const h = +(10 * GLYPH_ASPECT).toFixed(2);
+  const rows = GLYPH.length;
+  const rects = GLYPH.flatMap((row, y) =>
+    [...row].map((ch, x) =>
+      ch === '#'
+        ? `<rect x="${x * 10 + 0.7}" y="${+(y * h + 0.7).toFixed(2)}" width="8.6" height="${+(h - 1.4).toFixed(2)}" rx="1.2" style="--d:${((rows - 1 - y) * 0.13 + x * 0.025).toFixed(3)}s"/>`
+        : '',
+    ),
+  ).join('');
+  return `<div class="fin-mark" aria-hidden="true"><svg viewBox="-2 -2 104 ${+(rows * h + 6).toFixed(2)}">${rects}<rect class="fin-ground" x="-2" y="${+(rows * h + 2.5).toFixed(2)}" width="104" height="1.5" rx=".75"/></svg></div>`;
+};
+
 /** The final big line: let's grow together. */
 const finale = (c) => {
   const f = c.team.finale;
@@ -772,7 +787,7 @@ const finale = (c) => {
       <p class="fin-k">${esc(f.kicker)}</p>
       <h2 class="fin-h">${rich(f.title)}</h2>
       <p class="fin-w" aria-label="${esc(f.words.join(' '))}">${map(f.words, (w, i) => `<span style="--i:${i};--n:${f.words.length}">${esc(w)}</span>`)}</p>
-      <div class="fin-steps" aria-hidden="true">${Array.from({ length: 7 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
+      ${finMark()}
       ${connectTags(c, 'center')}
     </div>`;
 };

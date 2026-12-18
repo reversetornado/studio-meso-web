@@ -5,6 +5,9 @@
 html {
   /* no sideways drift on phones: older Safari ignores overflow-x: clip on body */
   overflow-x: hidden;
+  /* keep the scrollbar's space even while a pop-up stops the page scrolling,
+     so nothing jumps sideways when it opens or closes */
+  scrollbar-gutter: stable;
   overscroll-behavior-x: none;
   scroll-padding-top: 80px;
   background: var(--bg);

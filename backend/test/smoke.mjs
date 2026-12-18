@@ -13,7 +13,7 @@ import { writeFileSync, rmSync } from 'node:fs';
 
 const ORIGIN = 'http://localhost:8766';
 const SECRET = 'app-secret';
-const seen = { claude: [], wa: [], mail: [] };
+const seen = { claude: [], wa: [], mail: [], supa: [], store: [], twilio: [] };
 let wamidN = 0;
 const RUN = Date.now().toString(36); // local D1 persists between runs, so ids must be unique
 
@@ -21,7 +21,22 @@ const fakeClaude = http.createServer((req, res) => {
   let b = '';
   req.on('data', (c) => (b += c));
   req.on('end', () => {
+    if (req.url.startsWith('/v1/models')) {
+      res.setHeader('content-type', 'application/json');
+      return res.end('{"data":[]}');
+    }
     const body = JSON.parse(b);
+    if (body.output_config?.format) {
+      seen.triage = (seen.triage || 0) + 1;
+      res.setHeader('content-type', 'application/json');
+      return res.end(
+        JSON.stringify({
+          id: 'msg_t', type: 'message', role: 'assistant', model: body.model, stop_reason: 'end_turn',
+          usage: { input_tokens: 1, output_tokens: 1 },
+          content: [{ type: 'text', text: JSON.stringify({ intent: 'hot', summary: 'Store fit-out, ready to start.', reply_line: 'A store in Delhi sounds exciting.' }) }],
+        }),
+      );
+    }
     seen.claude.push({ headers: req.headers, body });
     const last = body.messages.at(-1);
     const lastText =
@@ -77,6 +92,25 @@ const fakeWa = http.createServer((req, res) => {
   let b = '';
   req.on('data', (c) => (b += c));
   req.on('end', () => {
+    if (req.url.startsWith('/rest/v1/')) {
+      if (req.method === 'GET') {
+        res.setHeader('content-type', 'application/json');
+        return res.end('[]');
+      }
+      seen.supa.push({ table: req.url.split('/')[3].split('?')[0], row: JSON.parse(b), auth: req.headers.authorization });
+      res.statusCode = 201;
+      return res.end();
+    }
+    if (req.url.startsWith('/storage/v1/')) {
+      seen.store.push(req.url);
+      res.setHeader('content-type', 'application/json');
+      return res.end('{"Key":"x"}');
+    }
+    if (req.url.startsWith('/2010-04-01/')) {
+      seen.twilio.push(Object.fromEntries(new URLSearchParams(b)));
+      res.setHeader('content-type', 'application/json');
+      return res.end('{"sid":"CA123"}');
+    }
     if (req.url === '/emails') {
       seen.mail.push(JSON.parse(b));
       res.setHeader('content-type', 'application/json');
@@ -106,9 +140,18 @@ writeFileSync(
     'RESEND_API_KEY=re_test',
     'ALERT_EMAIL=studio@example.com',
     'EMAIL_API_URL=http://127.0.0.1:8898/emails',
+    'REPLY_FROM=Studio MESO <hey@example.com>',
+    'SUPABASE_URL=http://127.0.0.1:8898',
+    'SUPABASE_SERVICE_KEY=service-key',
+    'TWILIO_ACCOUNT_SID=AC1',
+    'TWILIO_AUTH_TOKEN=twtoken',
+    'TWILIO_NUMBER=+911100000000',
+    'TWILIO_API_URL=http://127.0.0.1:8898',
+    'STUDIO_PHONE=+919999999999',
+    'VOICE_AUTODIAL=on',
   ].join('\n'),
 );
-const dev = spawn('npx', ['wrangler', 'dev', '--local', '--port', '8787', '--ip', '127.0.0.1'], {
+const dev = spawn('npx', ['wrangler', 'dev', '--local', '--port', '8787', '--ip', '127.0.0.1', '--test-scheduled'], {
   stdio: ['ignore', 'pipe', 'pipe'],
 });
 let log = '';
@@ -243,14 +286,103 @@ try {
 
   // admin
   check(
-    seen.mail.length >= 2 &&
-      seen.mail.every((m) => m.to[0] === 'studio@example.com' && m.subject.startsWith('New enquiry')),
+    seen.mail.filter((m) => m.to[0] === 'studio@example.com' && m.subject.startsWith('New enquiry')).length >= 2,
     `email copy of alerts sent (${seen.mail.length})`,
   );
   check((await fetch(`${API}/v1/admin/leads.csv`)).status === 401, 'admin needs token');
   r = await fetch(`${API}/v1/admin/leads.csv`, { headers: { authorization: 'Bearer admintoken' } });
   const csv = await r.text();
   check(csv.includes('Asha') && csv.includes('Ravi') && csv.includes('enquiries/'), 'CSV has both leads and photo key');
+
+  /* ---- new integrations ---- */
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  await wait(500);
+  check(seen.supa.some((x) => x.table === 'leads' && x.row.name === 'Asha' && x.auth === 'Bearer service-key'), 'chat lead pushed to Supabase');
+  check(seen.supa.some((x) => x.table === 'leads' && x.row.name === 'Ravi' && x.row.photos?.length === 1), 'enquiry pushed to Supabase with photo');
+  check(seen.store.some((u) => u.includes('/storage/v1/object/meso-uploads/enquiries/')), 'photo uploaded to Supabase Storage');
+
+  // enquiry with email -> Claude triage + honest auto-reply
+  const fe = new FormData();
+  fe.append('name', 'Neha Rao');
+  fe.append('email', 'neha@example.com');
+  fe.append('type', 'Retail');
+  fe.append('message', 'New store in Delhi, 1500 sq ft, start next month.');
+  r = await fetch(`${API}/v1/enquiries`, { method: 'POST', headers: { origin: ORIGIN }, body: fe });
+  check(r.ok, 'enquiry with email stored');
+  await wait(800);
+  const ar = seen.mail.find((m) => m.to[0] === 'neha@example.com');
+  check(!!ar && /has reached our team/.test(ar.text) && ar.text.includes('A store in Delhi sounds exciting.'), 'auto-reply sent with Claude line');
+  check(!!ar && ar.headers['Auto-Submitted'] === 'auto-replied', 'auto-reply marked as automatic (no mail loops)');
+  check(seen.triage >= 1 && seen.wa.some((m) => JSON.stringify(m).includes('[hot]')), 'Claude triage note in the studio alert');
+
+  // job application with CV
+  const fa = new FormData();
+  fa.append('name', 'Kabir');
+  fa.append('email', 'kabir@example.com');
+  fa.append('role', 'Interior designer');
+  fa.append('portfolio', 'https://example.com/kabir');
+  fa.append('cv', new Blob(['%PDF-1.4'], { type: 'application/pdf' }), 'cv.pdf');
+  r = await fetch(`${API}/v1/applications`, { method: 'POST', headers: { origin: ORIGIN }, body: fa });
+  check(r.ok, 'application stored');
+  const fb = new FormData();
+  fb.append('name', 'X');
+  fb.append('email', 'x@example.com');
+  fb.append('cv', new Blob(['<html>'], { type: 'text/html' }), 'cv.html');
+  r = await fetch(`${API}/v1/applications`, { method: 'POST', headers: { origin: ORIGIN }, body: fb });
+  check(r.status === 400, 'non-PDF/Word CV refused');
+
+  // call-back -> autodial
+  r = await post('/v1/callbacks', { name: 'Meera', phone: '9822222222', best_time: 'after 4 pm', topic: 'museum gallery' });
+  d = await r.json();
+  check(r.ok && d.dialing, 'call-back stored and studio phone rung');
+  check(seen.twilio.at(-1)?.To === '+919999999999' && seen.twilio.at(-1).Twiml.includes('+919822222222'), 'autodial connects the visitor number');
+  r = await post('/v1/callbacks', { name: 'Bad', phone: '12' });
+  check(r.status === 400, 'call-back needs a real phone');
+
+  // service care ticket + status
+  const fs = new FormData();
+  fs.append('name', 'Imperial team');
+  fs.append('email', 'ops@example.com');
+  fs.append('project', 'Imperial Fragrances pavilion');
+  fs.append('urgency', 'urgent');
+  fs.append('message', 'A light on the facade is off.');
+  r = await fetch(`${API}/v1/service`, { method: 'POST', headers: { origin: ORIGIN }, body: fs });
+  d = await r.json();
+  check(r.ok && /^MESO-[A-Z0-9]{5}$/.test(d.ticket), `service ticket ${d.ticket}`);
+  r = await fetch(`${API}/v1/service/${d.ticket}?email=ops@example.com`, { headers: { origin: ORIGIN } });
+  check(r.ok && (await r.json()).status === 'new', 'ticket status with matching email');
+  r = await fetch(`${API}/v1/service/${d.ticket}?email=other@example.com`, { headers: { origin: ORIGIN } });
+  check(r.status === 404, 'ticket hidden from other emails');
+
+  // phone line: Twilio signature
+  const tw = async (path, params) => {
+    const url = `${API}${path}`;
+    const data = url + Object.keys(params).sort().map((k) => k + params[k]).join('');
+    const sig = crypto.createHmac('sha1', 'twtoken').update(data).digest('base64');
+    return fetch(url, { method: 'POST', headers: { 'x-twilio-signature': sig, 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(params) });
+  };
+  r = await fetch(`${API}/v1/voice/incoming`, { method: 'POST', headers: { 'x-twilio-signature': 'bad' }, body: 'From=%2B91' });
+  check(r.status === 401, 'phone webhook rejects bad signature');
+  r = await tw('/v1/voice/incoming', { From: '+919833333333', CallSid: 'CA9' });
+  const xml = await r.text();
+  check(r.ok && xml.includes('<Response>') && (xml.includes('<Dial') || xml.includes('<Record')), 'incoming call answered (ring or voicemail)');
+  r = await tw('/v1/voice/recording', { From: '+919833333333', CallSid: `CA${RUN}`, RecordingUrl: 'https://api.twilio.com/rec/1', RecordingDuration: '14' });
+  check(r.ok && (await r.text()).includes('Hangup'), 'voicemail stored');
+  await wait(300);
+  check(seen.supa.some((x) => x.table === 'voicemails'), 'voicemail pushed to Supabase');
+
+  // health
+  check((await fetch(`${API}/v1/admin/health`)).status === 401, 'health details need the admin token');
+  r = await fetch(`${API}/v1/admin/health`, { headers: { authorization: 'Bearer admintoken' } });
+  d = await r.json();
+  check(d.ok && d.checks.database.ok && d.checks.supabase.ok && d.checks.claude.ok && d.checks.voice.configured, `health: ${JSON.stringify(d.broken)}, ${JSON.stringify(d.last24h)}`);
+  r = await fetch(`${API}/v1/admin/intake.json?kind=service`, { headers: { authorization: 'Bearer admintoken' } });
+  check(r.ok && (await r.json()).length >= 1, 'admin intake list');
+
+  // daily job
+  r = await fetch(`${API}/cdn-cgi/handler/scheduled`);
+  await wait(500);
+  check(r.ok && seen.wa.some((m) => JSON.stringify(m).includes('daily digest')), 'daily job sends the digest');
 } catch (e) {
   console.log('ERROR', e);
   failures++;

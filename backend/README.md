@@ -104,6 +104,48 @@ Finally:
 Until step 3, the website chat runs as a guided form that hands the brief to
 WhatsApp, so no lead is lost while the setup is in progress.
 
+## Everything else it handles (src/intake.js)
+
+Each item is saved in D1 first, then pushed to Supabase, then the studio gets a
+WhatsApp + email alert, then the sender gets an honest automatic reply. Each
+piece switches on when its keys are set; until then it is skipped quietly.
+
+| What | Endpoint / hook | Switch it on with |
+| --- | --- | --- |
+| Enquiries and chat leads to **Supabase** (+ photos to Storage) | automatic | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`; run `supabase/schema.sql` once |
+| **Claude** note on every enquiry (hot / warm / cold / spam + one-line summary in the alert, one personal line in the reply) | automatic | `ANTHROPIC_API_KEY` (same as chat); `AI_TRIAGE`, `CLAUDE_FAST_MODEL` in wrangler.toml |
+| **Automatic email reply** to visitors | automatic | `RESEND_API_KEY`, `REPLY_FROM`; `AUTO_REPLY` in wrangler.toml |
+| **Job applications** (CV as PDF/Word, portfolio link) | `POST /v1/applications` | nothing extra |
+| **Call-back requests** (optionally ring the studio phone and connect the visitor) | `POST /v1/callbacks` | `VOICE_AUTODIAL = "on"` + Twilio keys |
+| **Phone line**: live calls in studio hours, voicemail after hours, transcript to WhatsApp | Twilio webhook `POST /v1/voice/incoming` | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_NUMBER`, `STUDIO_PHONE`, `PUBLIC_URL` |
+| **Service care** tickets for existing clients (`MESO-XXXXX`, photos, urgency) | `POST /v1/service`, `GET /v1/service/<ticket>?email=` | nothing extra |
+| **Incoming email** to hey@: forwarded to your inbox, logged, auto-replied once a day per sender, never to robots | Cloudflare Email Routing → this Worker | `INBOX_FORWARD` (a verified destination address) |
+| **Health**: every integration checked | `GET /v1/admin/health` (admin token) | nothing extra |
+| **Daily job** 9:00 IST: retries failed Supabase pushes, cleans up, WhatsApps a digest, alerts if anything is broken | cron in wrangler.toml | `DAILY_DIGEST` in wrangler.toml |
+| **Admin list** of applications, call-backs, tickets, voicemails, emails | `GET /v1/admin/intake.json?kind=service` | admin token |
+
+```bash
+# extra secrets, add only what you use
+npx wrangler secret put SUPABASE_URL
+npx wrangler secret put SUPABASE_SERVICE_KEY
+npx wrangler secret put REPLY_FROM            # "Studio MESO <hey@studiomeso.co.in>"
+npx wrangler secret put INBOX_FORWARD         # the inbox that should receive hey@ mail
+npx wrangler secret put TWILIO_ACCOUNT_SID
+npx wrangler secret put TWILIO_AUTH_TOKEN
+npx wrangler secret put TWILIO_NUMBER         # +91 virtual number
+npx wrangler secret put STUDIO_PHONE          # where live calls ring
+npm run db:init                               # adds the new tables (safe to re-run)
+npm run deploy
+```
+
+Form fields (multipart unless noted):
+- `/v1/applications`: name*, email*, phone, role, portfolio (https link), message, cv (one PDF/Word, 10 MB), website (honeypot)
+- `/v1/callbacks` (JSON or form): name, phone*, email, best_time, topic
+- `/v1/service`: name*, email or phone*, project, urgency (`urgent`/`normal`), message*, photos[] (8 images, 10 MB each)
+
+The phone and voice parts use Twilio. Exotel (common in India) offers the
+same flow with its own API; swapping it means changing `src/voice.js` only.
+
 ## Test without any accounts
 
 ```bash
@@ -123,6 +165,11 @@ locally. It covers the following:
 - a photo upload
 - a refused non-image file
 - the admin CSV
+- Supabase pushes (rows and photos), the Claude note and the auto-reply
+- a job application, a refused CV type, a call-back with auto-dial
+- a service ticket and its status lookup
+- the phone line (signed webhooks, voicemail)
+- the health report and the daily job
 
 ## Files
 
@@ -132,6 +179,13 @@ locally. It covers the following:
 | `src/agent.js` | One assistant turn: Claude call, tool loop, the two tool definitions |
 | `src/prompt.js` | System prompt built from `content/site.json`; edit `RULES` to change tone |
 | `src/whatsapp.js` | Sending alerts, forwarding, and webhook signature checks |
+| `src/intake.js` | Applications, call-backs, service care, phone line, incoming email, health, daily job |
+| `src/supabase.js` | Pushes rows and files to Supabase |
+| `src/ai.js` | Claude triage note for alerts and auto-replies |
+| `src/mail.js` | Automatic email replies |
+| `src/voice.js` | Twilio phone line and call-back dialing |
+| `src/util.js` | Shared helpers |
+| `supabase/schema.sql` | Supabase tables (RLS on) and the private uploads bucket |
 | `schema.sql` | Database tables |
 | `test/smoke.mjs` | End-to-end test with fake services |
 

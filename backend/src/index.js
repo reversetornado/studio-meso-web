@@ -9,75 +9,20 @@
  *   GET  /v1/admin/leads.csv            all leads (Bearer ADMIN_TOKEN)
  *   GET  /v1/admin/conversations/:id    one transcript (Bearer ADMIN_TOKEN)
  *   GET  /v1/admin/photo/<key>          an uploaded photo (Bearer ADMIN_TOKEN)
- *   GET  /v1/health
+ *   GET  /v1/health                     liveness (public)
+ *   GET  /v1/admin/health               every integration checked
+ *   + applications, call-backs, service care, phone line, incoming email,
+ *     daily job: see intake.js
  *
  * Bindings (wrangler.toml): DB (D1), PHOTOS (R2). Secrets: see README.md.
  */
 import { runTurn } from './agent.js';
 import { alertLead, forwardText, verifySignature } from './whatsapp.js';
 
-const now = () => Date.now();
-const uid = () => crypto.randomUUID();
-
-/* ---------------- http helpers ---------------- */
-function cors(env, req) {
-  const origin = req.headers.get('origin') || '';
-  const allowed = (env.ALLOWED_ORIGINS || '')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const ok = allowed.includes(origin);
-  return ok
-    ? {
-        'access-control-allow-origin': origin,
-        'access-control-allow-methods': 'GET,POST,OPTIONS',
-        'access-control-allow-headers': 'content-type',
-        'access-control-max-age': '86400',
-        vary: 'origin',
-      }
-    : { vary: 'origin' };
-}
-const json = (h, data, status = 200) =>
-  new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', ...h } });
-const fail = (h, status, error) => json(h, { error }, status);
-
-async function sha(s) {
-  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
-  return [...new Uint8Array(d)]
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('')
-    .slice(0, 32);
-}
-
-/** Fixed-window counter in D1. Returns true when the caller is over the limit. */
-async function limited(env, key, max, windowMs) {
-  const t = now();
-  const row = await env.DB.prepare('SELECT count, reset_at FROM rate WHERE key = ?').bind(key).first();
-  if (!row || row.reset_at < t) {
-    await env.DB.prepare('INSERT OR REPLACE INTO rate (key, count, reset_at) VALUES (?, 1, ?)')
-      .bind(key, t + windowMs)
-      .run();
-    return false;
-  }
-  if (row.count >= max) return true;
-  await env.DB.prepare('UPDATE rate SET count = count + 1 WHERE key = ?').bind(key).run();
-  return false;
-}
-
-function safeEq(a = '', b = '') {
-  if (!a || a.length !== b.length) return false;
-  let d = 0;
-  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return d === 0;
-}
-const isAdmin = (env, req) =>
-  safeEq(req.headers.get('authorization') || '', `Bearer ${env.ADMIN_TOKEN || ''}`) && !!env.ADMIN_TOKEN;
-
-const digits = (s = '') => String(s).replace(/\D/g, '');
-const clean = (s, n = 500) =>
-  String(s ?? '')
-    .trim()
-    .slice(0, n);
+import { saveFiles, application, callback, service, serviceStatus, voice, email, healthReport, scheduled, mirror } from './intake.js';
+import { triage } from './ai.js';
+import { autoReply } from './mail.js';
+import { now, uid, cors, json, fail, sha, limited, safeEq, isAdmin, digits, clean } from './util.js';
 
 /* ---------------- storage ---------------- */
 async function addEvent(env, conversationId, role, text) {
@@ -95,6 +40,17 @@ async function linkWa(env, wamid, conversationId, leadId = null) {
       .run();
 }
 
+const LEAD_COLS = ['name', 'phone', 'email', 'project_type', 'city', 'timeline', 'budget', 'summary', 'intent'];
+const leadRow = (id, conversationId, source, f, page, extra = {}) => ({
+  id,
+  conversation_id: conversationId,
+  source,
+  ...Object.fromEntries(LEAD_COLS.map((k, i) => [k, f[i] ?? ''])),
+  page: page || '',
+  updated_at: new Date().toISOString(),
+  ...extra,
+});
+
 async function upsertLead(env, conversationId, input, page) {
   const t = now();
   const existing = await env.DB.prepare('SELECT id FROM leads WHERE conversation_id = ?').bind(conversationId).first();
@@ -107,6 +63,7 @@ async function upsertLead(env, conversationId, input, page) {
     )
       .bind(...f, t, existing.id)
       .run();
+    await mirror(env, 'leads', leadRow(existing.id, conversationId, 'chat', f, page));
     return { id: existing.id, isNew: false };
   }
   const id = uid();
@@ -116,6 +73,7 @@ async function upsertLead(env, conversationId, input, page) {
   )
     .bind(id, conversationId, ...f, page || '', t, t)
     .run();
+  await mirror(env, 'leads', leadRow(id, conversationId, 'chat', f, page));
   return { id, isNew: true };
 }
 
@@ -233,7 +191,7 @@ async function updates(env, h, id, after) {
 const MAX_FILES = 8,
   MAX_BYTES = 10 * 1024 * 1024;
 
-async function enquiry(env, req, h) {
+async function enquiry(env, req, h, ctx) {
   const ip = req.headers.get('cf-connecting-ip') || 'local';
   if (await limited(env, `enq:${await sha(ip)}`, 8, 60 * 60_000))
     return fail(h, 429, 'Too many enquiries from this connection.');
@@ -259,11 +217,7 @@ async function enquiry(env, req, h) {
   const id = uid(),
     t = now(),
     keys = [];
-  for (const [i, f] of files.entries()) {
-    const key = `enquiries/${id}/${i + 1}-${(f.name || 'photo').replace(/[^\w.-]/g, '_').slice(-60)}`;
-    await env.PHOTOS.put(key, f.stream(), { httpMetadata: { contentType: f.type } });
-    keys.push(key);
-  }
+  keys.push(...(await saveFiles(env, `enquiries/${id}`, files)));
   await env.DB.prepare(
     `INSERT INTO leads (id, source, name, phone, email, project_type, city, summary, photos, page, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -283,12 +237,32 @@ async function enquiry(env, req, h) {
       t,
     )
     .run();
-  const wamid = await alertLead(
+  await mirror(
     env,
-    { ...lead, summary: `${lead.summary || ''}${files.length ? ` (${files.length} photos)` : ''}` },
-    files.length ? 'photos' : 'form',
+    'leads',
+    leadRow(id, null, files.length ? 'photos' : 'enquiry', LEAD_COLS.map((k) => lead[k] ?? ''), clean(form.get('source'), 80), {
+      company: clean(form.get('company'), 120),
+      photos: keys,
+      created_at: new Date(t).toISOString(),
+    }),
   );
-  await linkWa(env, wamid, null, id);
+  // stored: now the extras (Claude note, alert, honest auto-reply) without making the visitor wait
+  const after = (async () => {
+    const note = await triage(env, 'enquiry', [lead.project_type, lead.summary].filter(Boolean).join('\n'));
+    if (note) await env.DB.prepare('UPDATE leads SET intent = ? WHERE id = ?').bind(note.intent, id).run();
+    const wamid = await alertLead(
+      env,
+      {
+        ...lead,
+        summary: `${note ? `[${note.intent}] ${note.summary} | ` : ''}${lead.summary || ''}${files.length ? ` (${files.length} photos)` : ''}`,
+      },
+      files.length ? 'photos' : 'form',
+    );
+    await linkWa(env, wamid, null, id);
+    if (note?.intent !== 'spam') await autoReply(env, 'enquiry', lead, note?.reply_line);
+  })().catch((e) => console.error('enquiry follow-up failed', e?.message));
+  if (ctx?.waitUntil) ctx.waitUntil(after);
+  else await after;
   return json(h, { ok: true, id });
 }
 
@@ -381,12 +355,20 @@ export default {
       if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
       if (p === '/v1/health') return json(h, { ok: true });
 
-      if (p.startsWith('/v1/chat') || p === '/v1/enquiries') {
+      // phone line: Twilio calls these (signed), no browser origin
+      if (p.startsWith('/v1/voice/') && req.method === 'POST') return await voice(env, req, url, ctx);
+
+      if (p.startsWith('/v1/chat') || p.startsWith('/v1/service') || ['/v1/enquiries', '/v1/applications', '/v1/callbacks'].includes(p)) {
         if (!h['access-control-allow-origin'] && req.headers.get('origin')) return fail(h, 403, 'origin not allowed');
         if (p === '/v1/chat' && req.method === 'POST') return await chat(env, req, h, ctx);
         const m = p.match(/^\/v1\/chat\/([\w-]{8,64})\/updates$/);
         if (m && req.method === 'GET') return await updates(env, h, m[1], url.searchParams.get('after'));
-        if (p === '/v1/enquiries' && req.method === 'POST') return await enquiry(env, req, h);
+        if (p === '/v1/enquiries' && req.method === 'POST') return await enquiry(env, req, h, ctx);
+        if (p === '/v1/applications' && req.method === 'POST') return await application(env, req, h, ctx);
+        if (p === '/v1/callbacks' && req.method === 'POST') return await callback(env, req, h, ctx);
+        if (p === '/v1/service' && req.method === 'POST') return await service(env, req, h, ctx);
+        const st = p.match(/^\/v1\/service\/(MESO-[A-Z0-9]{5})$/);
+        if (st && req.method === 'GET') return await serviceStatus(env, h, st[1], url.searchParams.get('email'));
       }
 
       if (p === '/v1/whatsapp') {
@@ -402,6 +384,16 @@ export default {
       if (p.startsWith('/v1/admin/')) {
         if (!isAdmin(env, req)) return new Response('unauthorized', { status: 401 });
         if (p === '/v1/admin/leads.csv') return await leadsCsv(env);
+        if (p === '/v1/admin/health') return json({}, await healthReport(env));
+        if (p === '/v1/admin/intake.json') {
+          const kind = url.searchParams.get('kind');
+          const rows = await env.DB.prepare(
+            `SELECT * FROM intake ${kind ? 'WHERE kind = ?' : ''} ORDER BY created_at DESC LIMIT 1000`,
+          )
+            .bind(...(kind ? [kind] : []))
+            .all();
+          return json({}, rows.results);
+        }
         const c = p.match(/^\/v1\/admin\/conversations\/([\w-]+)$/);
         if (c) {
           const ev = await env.DB.prepare(
@@ -424,4 +416,6 @@ export default {
       return fail(h, 500, 'server error');
     }
   },
+  email,
+  scheduled,
 };

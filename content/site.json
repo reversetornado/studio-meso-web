@@ -405,34 +405,34 @@
       }
     ],
     "outro": {
-      "kicker": "Campaign · fair warning",
-      "title": "Reach out to us, or <em>we might slide into your DMs.</em>",
-      "text": "We send our campaigns out in big batches, on purpose. Brands we admire get a little something from us again and again, in the inbox and in the DMs, so by the time we say hello properly, you already know it’s MESO. Consider yourself warned (in the nicest way).",
+      "kicker": "Campaign · BD team · Shows",
+      "title": "Reach out, <em>or we will.</em>",
+      "text": "Our campaigns find great brands first.",
       "cta": "Reach out first",
       "inbox": [
         [
           "Studio MESO",
-          "Campaign: we designed something for you",
-          "A campaign made just for your brand. Open me."
+          "A campaign, made for you",
+          "Open me."
         ],
         [
           "Studio MESO",
           "Saw your space. Had ideas.",
-          "Three sketches, one coffee, zero obligation."
+          "Three sketches. Zero obligation."
         ],
         [
           "Studio MESO",
           "Hello from Noida",
-          "We liked what you do. Let’s build something together."
+          "Let’s build together."
         ],
         [
           "Studio MESO",
           "It’s us again",
-          "You’ve seen our name before. That’s the whole plan."
+          "That’s the plan."
         ]
       ],
-      "events": "Heading to a national or international trade show? We curate, design and build your booth or pavilion, end to end, so you walk in ready to win the floor.",
-      "bd": "Our BD team is up day and night. Dubai morning or Delhi midnight, someone at MESO is already on your brief.",
+      "events": "National and international shows, end to end.",
+      "bd": "BD team, on day and night.",
       "prioritize": "Priority"
     },
     "finale": {
