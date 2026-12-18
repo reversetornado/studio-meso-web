@@ -44,8 +44,8 @@ export function initEvents() {
     const a = e.target.closest('[data-ev-brief]');
     if (!a) return;
     const ev = a.closest('.ev');
-    const msg = $('#fMsg'),
-      type = $('#fType');
+    const msg = $('#enquire [name=message]'),
+      type = $('#enquire [name=type]');
     if (msg && !msg.value.trim())
       msg.value = `We are going to ${a.dataset.evBrief} (${ev.querySelector('.ev-when')?.textContent || ''}) and would like to talk about a stand.`;
     if (type) {
