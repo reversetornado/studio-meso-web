@@ -1034,7 +1034,7 @@
         "short": "Workplaces",
         "seo": {
           "slug": "office-interior-design-delhi",
-          "metaTitle": "Office Interior Design in Delhi NCR | Corporate & Co-working | Studio MESO",
+          "metaTitle": "Office Interior Design in Delhi NCR: Corporate and Co-working | MESO",
           "description": "Corporate offices, boutique studios and co-working spaces planned for collaboration and focus, with brand graphics built in. Office interior design by Studio MESO, Delhi.",
           "h1": "Offices people want to come back to.",
           "body": [
@@ -1653,7 +1653,8 @@
             "Homes designed for dignity and belonging",
             "More families served, premium value"
           ]
-        }
+        },
+        "imageAlt": "An older couple sitting together, seen from behind, looking out of a window"
       },
       {
         "slug": "designing-fertility-clinics",
@@ -1697,7 +1698,8 @@
             "Calm spaces that feel like a sanctuary",
             "More trust, more patients choose you"
           ]
-        }
+        },
+        "imageAlt": "Illustration of a pregnant woman with leaves, cover of the fertility clinic study"
       },
       {
         "slug": "future-of-bank-branches",
@@ -1744,7 +1746,8 @@
             "Branches redesigned as advice spaces",
             "Better visits, more business per branch"
           ]
-        }
+        },
+        "imageAlt": "Knowledge series cover: a new role for bank spaces, with a drawing of people at a bank counter"
       },
       {
         "slug": "jewellery-retail-beyond-the-counter",
@@ -1782,7 +1785,8 @@
             "A space that tells your brand story",
             "Longer visits, bigger tickets"
           ]
-        }
+        },
+        "imageAlt": "A single diamond on blue fabric with the words: the stone is no longer the story"
       },
       {
         "slug": "what-we-unlearned",
@@ -1820,7 +1824,8 @@
             "Clarity, sensitivity, silence",
             "Spaces that serve people first"
           ]
-        }
+        },
+        "imageAlt": "Orange card reading: not everything needs a signature"
       },
       {
         "slug": "design-for-social-change",
@@ -1855,7 +1860,8 @@
             "Branding, planning and storytelling",
             "Real-world change people join"
           ]
-        }
+        },
+        "imageAlt": "Studio MESO slide showing where we come in, starting with branding, with project photos"
       }
     ]
   },

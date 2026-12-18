@@ -505,7 +505,7 @@ export const insights = (c) => {
   <div class="wrap">
     <div class="sec-head"><div>${lbl(7, k.label)}<h2>${rich(k.title)}</h2></div><p>${esc(k.text)}</p></div>
     <a class="ins-lead glass" href="insights/${esc(lead.slug)}/" data-rv>
-      <span class="ins-img"><img src="${esc(lead.image)}" alt="" loading="lazy"></span>
+      <span class="ins-img"><img src="${esc(lead.image)}" alt="${esc(lead.imageAlt || lead.title)}" loading="lazy"></span>
       <span class="ins-body">${meta(lead)}<h3>${esc(lead.title)}</h3>${gist(lead)}<p>${esc(lead.summary)}</p><span class="ins-go">Read the study ${arrow}</span></span>
     </a>
     <div class="ins-shelf">
@@ -513,7 +513,7 @@ export const insights = (c) => {
       rest,
       (it) => `
       <a class="ins-card" href="insights/${esc(it.slug)}/">
-        <span class="ins-img"><img src="${esc(it.image)}" alt="" loading="lazy"></span>
+        <span class="ins-img"><img src="${esc(it.image)}" alt="${esc(it.imageAlt || `Illustration for ${it.title}`)}" loading="lazy"></span>
         ${meta(it)}<h3>${esc(it.title)}</h3>${gist(it)}
       </a>`,
     )}
@@ -1058,7 +1058,7 @@ export const quick = (c) => {
 <div class="sheet-scrim" id="scrim" hidden></div>
 <div class="sheet glass" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT" hidden>
   <div class="sheet-grab" aria-hidden="true"></div>
-  <div class="sheet-head"><div><p class="sheet-hi" id="sheetHi">Hello!</p><h3 id="sheetT">${esc(q.title)}</h3><div class="sheet-live"><span class="faces">${map([c.team.lead, ...c.team.members.slice(0, 3)], (m) => `<img src="${esc(m.photo)}" alt="" width="28" height="28" loading="lazy">`)}</span><span class="live-t"><b id="sheetClock">--:--</b><span id="sheetTime">${esc(q.text)}</span></span></div></div><button class="btn btn-icon" type="button" data-close aria-label="Close">${icon('close')}</button></div>
+  <div class="sheet-head"><div><p class="sheet-hi" id="sheetHi">Hello!</p><h3 id="sheetT">${esc(q.title)}</h3><div class="sheet-live"><span class="faces" aria-hidden="true">${map([c.team.lead, ...c.team.members.slice(0, 3)], (m) => `<img src="${esc(m.photo)}" alt="" width="28" height="28" loading="lazy">`)}</span><span class="live-t"><b id="sheetClock">--:--</b><span id="sheetTime">${esc(q.text)}</span></span></div></div><button class="btn btn-icon" type="button" data-close aria-label="Close">${icon('close')}</button></div>
   <div class="qa">
     <a class="qa-i" href="tel:${esc(k.phone)}">${icon('phone')}<b>Call</b></a>
     <a class="qa-i" href="https://wa.me/${esc(k.whatsapp)}" target="_blank" rel="noopener">${icon('whatsapp')}<b>WhatsApp</b></a>

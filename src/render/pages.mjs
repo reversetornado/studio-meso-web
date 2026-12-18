@@ -141,7 +141,7 @@ function projectsPage(c, v) {
     version: v,
     cur: 'projects/',
     source: 'content/site.json projects',
-    title: 'Projects: exhibitions, museums, retail, offices and branding | Studio MESO',
+    title: 'Projects: exhibitions, museums, retail and offices | Studio MESO',
     description: `${c.projects.length} projects by Studio MESO: award-winning exhibition pavilions, museums and experience centres, stores, restaurants, offices, homes and brand identities.`,
     image: c.projects[0].image,
     crumbs: [{ name: 'Projects', href: 'projects/' }],
@@ -188,7 +188,7 @@ function aboutPage(c, P, v) {
     source: 'content/pages.json about + content/site.json',
     title: 'About Studio MESO: spatial and communication design studio, Delhi NCR',
     description:
-      'Studio MESO is a multidisciplinary design studio in Delhi NCR, founded in 2012 by NID alumna Kajal Gutgutia. Museums, exhibitions, stores, offices and branding, from narrative to execution.',
+      'Studio MESO is a Delhi NCR design studio founded in 2012 by NID alumna Kajal Gutgutia: museums, exhibitions, stores, offices and branding.',
     image: L.photo,
     crumbs: [{ name: 'About', href: 'about/' }],
     ld: {
@@ -285,9 +285,9 @@ function servicesPage(c, P, v) {
     version: v,
     cur: 'services/',
     source: 'content/site.json services + content/pages.json services',
-    title: 'Services: exhibition, museum, retail, office and brand design | Studio MESO',
+    title: 'Services: exhibitions, museums, retail, offices | Studio MESO',
     description:
-      'Exhibition stands, museums and experience centres, stores and restaurants, offices, homes, branding and communication strategy. One Delhi NCR team from concept to turnkey execution.',
+      'Exhibition stands, museums, experience centres, stores, restaurants, offices, homes and branding. One Delhi NCR team from concept to turnkey execution.',
     image: items[0].image,
     crumbs: [{ name: 'Services', href: 'services/' }],
     ld: {
@@ -341,7 +341,7 @@ function contactPage(c, v) {
     cur: 'contact/',
     source: 'content/site.json contact + enquiry',
     title: 'Contact Studio MESO: start a project, call, WhatsApp or visit, Noida',
-    description: `Tell us about your exhibition, museum, store, office or home. Call ${k.phoneDisplay}, WhatsApp, email ${k.email}, or visit the studio at World Trade Tower, Sector 16, Noida.`,
+    description: `Tell us about your exhibition, museum, store, office or home. Call ${k.phoneDisplay}, WhatsApp us, email, or visit the studio in Sector 16, Noida.`,
     crumbs: [{ name: 'Contact', href: 'contact/' }],
     ld: {
       '@context': 'https://schema.org',
@@ -378,7 +378,7 @@ function blogIndex(c, B, v) {
     version: v,
     cur: 'blog/',
     source: 'content/blog.json',
-    title: 'Blog: design thinking on exhibitions, retail, museums and workplaces | Studio MESO',
+    title: 'Blog: notes on designing exhibitions, stores and museums | Studio MESO',
     description:
       'Articles by Studio MESO on healthcare design, sustainability, restaurants and exhibitions after the pandemic, retail technology, furniture stores and experience centres.',
     image: B.posts[0].cover?.src,
@@ -423,7 +423,7 @@ function blogPost(c, B, p, i, v) {
     cur: 'blog/',
     source: 'content/blog.json',
     ogType: 'article',
-    title: `${p.title} | Studio MESO blog`,
+    title: [`${p.title} | Studio MESO blog`, `${p.title} | Studio MESO`].find((t) => t.length <= 65) || p.title,
     description: desc,
     image: p.cover?.src,
     crumbs: [

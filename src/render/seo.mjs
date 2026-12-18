@@ -159,7 +159,7 @@ const month = (ym) =>
   new Date(`${ym}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 const studyCard = (it, up) =>
-  `<a class="x-study" href="${up}insights/${esc(it.slug)}/"><img src="${up}${esc(it.image)}" alt="" loading="lazy"><span class="mono">${esc(it.kicker)} · ${it.readMin} min</span><h3>${esc(it.title)}</h3><p>${esc(it.summary)}</p></a>`;
+  `<a class="x-study" href="${up}insights/${esc(it.slug)}/"><img src="${up}${esc(it.image)}" alt="${esc(it.imageAlt || `Illustration for ${it.title}`)}" loading="lazy"><span class="mono">${esc(it.kicker)} · ${it.readMin} min</span><h3>${esc(it.title)}</h3><p>${esc(it.summary)}</p></a>`;
 
 export function insightPages(c) {
   const I = c.insights;
@@ -242,7 +242,7 @@ function insightPage(c, it) {
     </section>`;
   return shell(c, {
     up,
-    title: `${it.title}: ${it.kicker.toLowerCase()} design | ${c.site.name}`,
+    title: [`${it.title}: ${it.kicker.toLowerCase()} design | ${c.site.name}`, `${it.title} | ${c.site.name}`].find((t) => t.length <= 65) || it.title,
     description: it.description,
     url,
     image: abs(it.image),
