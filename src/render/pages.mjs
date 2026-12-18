@@ -35,8 +35,8 @@ export const setVersion = (v) => (VER = v);
 export function frame(c, o) {
   const s = c.site;
   const depth = o.path.split('/').filter(Boolean).length - 1; // "about/index.html" -> 1
-  const base = depth > 0 ? '../'.repeat(depth) : './';
-  const url = abs(c, o.path.replace(/index\.html$/, ''));
+  const base = o.base || (depth > 0 ? '../'.repeat(depth) : './');
+  const url = abs(c, typeof o.canonical === 'string' ? o.canonical : o.path.replace(/index\.html$/, ''));
   const image = abs(c, o.image || s.ogImage);
   const ld = o.ld ? `<script type="application/ld+json">${JSON.stringify(o.ld).replace(/</g, '\\u003c')}</script>` : '';
   const crumbs = o.crumbs
@@ -59,8 +59,7 @@ export function frame(c, o) {
 <base href="${base}">
 <title>${esc(o.title)}</title>
 <meta name="description" content="${esc(o.description)}">
-<link rel="canonical" href="${esc(url)}">
-${o.noindex ? '<meta name="robots" content="noindex">\n' : ''}<meta name="theme-color" content="#16131a">
+${o.canonical === false ? '' : `<link rel="canonical" href="${esc(url)}">\n`}${o.noindex ? '<meta name="robots" content="noindex">\n' : ''}<meta name="theme-color" content="#16131a">
 <meta property="og:type" content="${o.ogType || 'website'}">
 <meta property="og:site_name" content="${esc(s.name)}">
 <meta property="og:locale" content="${esc(s.locale)}">
@@ -477,6 +476,57 @@ function thankYouPage(c, v) {
   });
 }
 
+/* ---------- /privacy/ ---------- */
+function privacyPage(c, v) {
+  const k = c.contact,
+    a = c.analytics || {},
+    on = [a.googleAnalyticsId && 'Google Analytics', a.clarityId && 'Microsoft Clarity'].filter(Boolean);
+  const sec = (id, h, body) => `<section id="${id}"><h2>${esc(h)}</h2>${body}</section>`;
+  return frame(c, {
+    path: 'privacy/index.html',
+    version: v,
+    source: 'src/render/pages.mjs privacyPage',
+    title: 'Privacy and cookies | Studio MESO',
+    description: 'How the Studio MESO website handles enquiries, photos, cookies and analytics, and how to reach us about your information.',
+    crumbs: [{ name: 'Privacy', href: 'privacy/' }],
+    body: `<article class="sp-article">
+${head('Privacy', 'Privacy and <em>cookies.</em>', 'What this website collects, why, and the choices you have. Written in plain words.', [{ name: 'Privacy' }])}
+<div class="wrap"><div class="panel glass sp-body sp-legal">
+<p class="mono">Last updated 18 December 2026</p>
+${sec('who', 'Who we are', `<p>This website belongs to ${esc(c.site.legalName)}, ${esc(addr(k.address))}. For anything about your information, write to <a href="mailto:${esc(k.email)}">${esc(k.email)}</a> or call <a href="tel:${esc(k.phone)}">${esc(k.phoneDisplay)}</a>.</p>`)}
+${sec('enquiries', 'When you send an enquiry', `<p>The enquiry form asks for your name, email and a few lines about your project. Your company, phone number, project type and photos of your space are optional.</p>
+<p>${k.enquiryEndpoint ? 'When you press Send, the form and any photos go to our own server so our team can reply.' : 'Right now the form does not send anything from the website. It prepares your message, and you choose to send it yourself on WhatsApp or by email.'} We use what you share only to reply to you and to plan your project. We do not sell it.</p>`)}
+${sec('whatsapp', 'WhatsApp, email and phone', `<p>If you contact us on WhatsApp, by email or by phone, that conversation is also handled by those services (for example WhatsApp, run by Meta, or your email provider), under their own privacy terms.</p>`)}
+${sec('cookies', 'Cookies and settings on your device', `<p>The website keeps a few small settings in your browser, not on our servers: your light or dark theme, your cookie choice, progress in the project brief tool, best scores in the small games, and the current chat for as long as the tab is open. You can clear them any time in your browser settings.</p>
+<p>${on.length ? `We use ${esc(on.join(' and '))} to understand which pages help visitors. They load <b>only if you press Accept</b> on the cookie choice, and they set their own cookies when they do. If you press No thanks, they never load.` : 'We do not use analytics or advertising cookies at the moment. If we add analytics later (such as Google Analytics or Microsoft Clarity), it will load only after you accept it on a cookie choice, and this page will be updated.'}</p>
+<p><button type="button" class="btn" data-consent-open>Change cookie choices</button></p>`)}
+${sec('others', 'Services we load', `<ul><li><b>Google Fonts</b> provides the typefaces. Your browser fetches them from Google, which sees your IP address.</li><li><b>Google Maps</b> shows where our studio is on some pages. The map is provided by Google.</li><li>Links to Instagram, LinkedIn, Facebook and other sites take you to those services, which have their own policies.</li></ul>`)}
+${sec('choices', 'Your choices', `<p>You can ask us what we hold about you, ask us to correct it, or ask us to delete it. Write to <a href="mailto:${esc(k.email)}">${esc(k.email)}</a> and we will reply.</p>`)}
+${sec('changes', 'Changes', `<p>If we change how the website handles information, we will update this page and the date at the top.</p>`)}
+</div></div>
+</article>`,
+  });
+}
+
+/* ---------- 404.html (the host shows it for any address that does not exist) ---------- */
+function notFoundPage(c, v) {
+  return frame(c, {
+    path: '404.html',
+    base: '/',
+    canonical: false,
+    version: v,
+    source: 'src/render/pages.mjs notFoundPage',
+    noindex: true,
+    title: 'Page not found | Studio MESO',
+    description: 'This page does not exist or has moved. Find our projects, services, blog and contact details from here.',
+    body: `${head('Error 404', 'This page has <em>wandered off.</em>', 'The address may be mistyped, or the page has moved. These will get you back on track.', [{ name: 'Page not found' }])}
+<section class="band sp-band"><div class="wrap sp-404">
+  ${map(S.PAGES, (p) => `<a class="glass" href="${p.href}"><b>${esc(p.label)}</b><span aria-hidden="true">${arrow}</span></a>`)}
+</div></section>
+${cta(c, 'Looking for something specific?', 'Ask us directly. We usually reply the same working day.')}`,
+  });
+}
+
 /* ---------- old addresses: send visitors (and search engines) to the new page ---------- */
 export const REDIRECTS = {
   'service/museums-experiential-spaces/': 'services/#museums-experiential-spaces',
@@ -509,7 +559,9 @@ export function sitePages(c, P, B, v) {
     { path: 'blog/index.html', html: blogIndex(c, B, v), pri: 0.7 },
     { path: 'faq/index.html', html: faqPage(c, P, v), pri: 0.6 },
     { path: 'contact/index.html', html: contactPage(c, v), pri: 0.8 },
+    { path: 'privacy/index.html', html: privacyPage(c, v), pri: 0.3 },
     { path: 'thank-you/index.html', html: thankYouPage(c, v), redirect: true },
+    { path: '404.html', html: notFoundPage(c, v), redirect: true },
     ...B.posts.map((p, i) => ({ path: `${p.slug}/index.html`, html: blogPost(c, B, p, i, v), pri: 0.5, lastmod: p.modified.slice(0, 10) })),
     ...Object.entries(REDIRECTS).map(([from, to]) => ({ path: `${from}index.html`, html: redirectPage(c, from, to), redirect: true })),
   ];

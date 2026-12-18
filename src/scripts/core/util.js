@@ -54,7 +54,23 @@ export const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matc
  * pixel ratio, no real-time shadows, fewer background effects.
  * Add ?lite to the URL to force it while testing.
  */
+/**
+ * "slow": the lighter version for slow phones and data-saver mode. No 3D at
+ * all (a still version of the mark instead), no globe, fewer effects, fewer
+ * photos warmed up front. Triggered by Data Saver, a 2G connection (3G on phones), or a
+ * very small device (2 GB memory or 2 cores). Add ?slow to the URL to test.
+ */
+const conn = navigator.connection || {};
+export const slow =
+  /[?&]slow\b/.test(location.search) ||
+  conn.saveData === true ||
+  /(^|-)2g$/.test(conn.effectiveType || '') ||
+  (coarse && conn.effectiveType === '3g') ||
+  (navigator.deviceMemory || 8) <= 2 ||
+  (navigator.hardwareConcurrency || 8) <= 2;
+
 export const lite =
+  slow ||
   /[?&]lite\b/.test(location.search) ||
   matchMedia('(max-width:700px)').matches ||
   (navigator.deviceMemory || 8) <= 4 ||

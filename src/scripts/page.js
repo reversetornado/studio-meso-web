@@ -4,7 +4,7 @@
  * animated marks, drafting-grid background, contact button) without the 3D
  * story, so these pages are light on any phone.
  */
-import { $, $$, siteData } from './core/util.js';
+import { $, $$, siteData, lite, slow } from './core/util.js';
 import { initTheme } from './features/theme.js';
 import { initMenu } from './features/menu.js';
 import { initMarkLoop } from './features/mark-loop.js';
@@ -15,6 +15,7 @@ import { initSections } from './features/sections.js';
 import { initTeamGlow } from './features/team-glow.js';
 import { initFindUs } from './features/menu.js';
 import { initEnquiry } from './features/enquiry.js';
+import { initConsent } from './features/consent.js';
 
 const safe = (f) => {
   try {
@@ -95,6 +96,8 @@ function initBriefLink() {
   $$('[data-brief-page]').forEach((b) => b.addEventListener('click', () => (location.href = './#brief')));
 }
 
+document.documentElement.classList.toggle('lite', lite); // CSS drops costly effects
+document.documentElement.classList.toggle('slow', slow);
 safe(initMarkLoop);
 safe(initTheme);
 safe(initMenu);
@@ -105,7 +108,8 @@ safe(initQuickContact);
 safe(initChat);
 safe(initProjects);
 safe(initEnquiry);
+safe(initConsent);
 safe(initBriefLink);
 // the background grid last: it is decoration
-window.requestIdleCallback ? requestIdleCallback(() => safe(initPixelField)) : setTimeout(() => safe(initPixelField), 300);
+if (!slow) window.requestIdleCallback ? requestIdleCallback(() => safe(initPixelField)) : setTimeout(() => safe(initPixelField), 300);
 document.documentElement.classList.add('ready');

@@ -43,6 +43,7 @@ function setCategory(cat) {
 function openDetail(id) {
   const p = siteData.projects.find((x) => x.id === id);
   if (!p) return;
+  window.mesoTrack?.('project_view', { project: p.name, category: p.category });
   $('#dImg').src = p.image;
   $('#dImg').alt = `${p.name}, ${p.type}`;
   $('#dName').textContent = p.name;

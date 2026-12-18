@@ -49,6 +49,11 @@
     "mapUrl": "https://maps.google.com/maps?sca_esv=6dfb596bac75f595&hl=en&cs=1&um=1&ie=UTF-8&fb=1&gl=in&sa=X&ftid=0x390cfb4443511f9d:0xd2f0170e21e004fb",
     "mapPlaceFtid": "0x390cfb4443511f9d:0xd2f0170e21e004fb"
   },
+  "analytics": {
+    "googleAnalyticsId": "",
+    "clarityId": "",
+    "_note": "ANALYTICS SETTINGS. Paste the Google Analytics 4 measurement ID (looks like G-XXXXXXXXXX) and/or the Microsoft Clarity project ID (about 10 letters and numbers) here, then rebuild. While both are empty nothing is loaded and no cookie banner is shown. Once an ID is added, visitors see a cookie choice; GA and Clarity load only after they press Accept. Events sent: enquiry_sent, whatsapp_click, call_click, email_click, project_view. See docs/ARCHITECTURE.md#analytics."
+  },
   "social": [
     {
       "id": "instagram",

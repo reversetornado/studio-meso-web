@@ -108,8 +108,6 @@ export function initEnquiry() {
         e.target.textContent = 'Select the text below to copy';
       }
     });
-    ready.querySelector('[data-send="wa"]').addEventListener('click', () => window.mesoTrack?.('whatsapp_click', { from: 'enquiry' }));
-    ready.querySelector('[data-send="mail"]').addEventListener('click', () => window.mesoTrack?.('email_click', { from: 'enquiry' }));
 
     f.addEventListener('submit', async (e) => {
       e.preventDefault();

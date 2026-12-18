@@ -7,8 +7,7 @@
  *               pixel field, chat, quick contact)
  *   scene/      three.js story (stage, logo, discipline models, camera, timeline)
  */
-import * as THREE from 'three';
-import { $, cl, lerp, eio, reducedMotion, lite, stableVH } from './core/util.js';
+import { $, cl, lerp, eio, reducedMotion, lite, slow, isMobile, coarse, stableVH } from './core/util.js';
 import { state, set, on } from './core/state.js';
 import { initAudioUI, setSound, blip, clack, updateAudio } from './features/audio.js';
 import { initTheme } from './features/theme.js';
@@ -17,7 +16,6 @@ import { initSections, updateSections } from './features/sections.js';
 import { initEvents } from './features/events.js';
 import { initGallery, updateGallery } from './features/gallery.js';
 import { initPixelField } from './features/pixel-field.js';
-import { initGlobe } from './features/globe.js';
 import { initChat } from './features/chat.js';
 import { initQuickContact } from './features/quick-contact.js';
 import { initPlay } from './features/play.js';
@@ -27,6 +25,7 @@ import { initPets } from './features/pet.js';
 import { initDream, initTransform } from './features/dream.js';
 import { initBrief } from './features/brief.js';
 import { initEnquiry } from './features/enquiry.js';
+import { initConsent } from './features/consent.js';
 import { initNote } from './features/note.js';
 import { initAwards } from './features/awards.js';
 import { initReader } from './features/reader.js';
@@ -36,10 +35,6 @@ import { initStack } from './features/stack.js';
 import { initMenu, initFindUs } from './features/menu.js';
 import { initLblIcons } from './features/lbl-icons.js';
 import { initWorldMap, updateWorldMap } from './features/worldmap.js';
-import { createStage } from './scene/stage.js';
-import { createLogo } from './scene/logo.js';
-import { createWorld } from './scene/world.js';
-import { updateCamera } from './scene/camera.js';
 import { readTimeline, updateOverlays } from './scene/story.js';
 
 // A reload (or a phone restoring a discarded tab) starts at the top, where the
@@ -53,6 +48,7 @@ const progress = (p) => (loader.style.width = p + '%');
 progress(20);
 
 /* ---------- page features (work without WebGL) ---------- */
+initConsent();
 initMarkLoop();
 initSeason();
 initPets();
@@ -78,12 +74,16 @@ initQuickContact();
 initPlay();
 initChat();
 initGallery();
-initPixelField();
+if (!slow) initPixelField();
 // the globe gets its own WebGL context: create it only when it nears the screen,
 // so phones never hold two 3D contexts during the first, heaviest load
 {
   const g = document.getElementById('globe');
-  const start = () => initGlobe().catch((e) => console.warn('globe disabled:', e));
+  // its own file (it pulls in three.js): fetched only when it nears the screen
+  const start = () =>
+    import('./features/globe.js')
+      .then((m) => m.initGlobe())
+      .catch((e) => console.warn('globe disabled:', e));
   if (g && 'IntersectionObserver' in window) {
     // built well ahead, in a quiet moment, so its one-off setup never lands
     // in the middle of a scroll
@@ -103,6 +103,7 @@ initPixelField();
 const route = initRouter();
 
 document.documentElement.classList.toggle('lite', lite); // CSS drops costly effects
+document.documentElement.classList.toggle('slow', slow); // lighter version: no 3D
 
 /* ---------- smooth scroll ---------- */
 // phones scroll natively: smoothing a finger swipe feels wavy and costs memory
@@ -130,29 +131,70 @@ if (!reducedMotion && window.Lenis && matchMedia('(pointer:fine)').matches) {
 }
 
 /* ---------- 3D stage ---------- */
+// three.js and the scene live in their own files (scene/boot.js), so the page,
+// its text and photos never wait for them:
+//  - laptops: loaded now, behind the entry screen, as before
+//  - phones: loaded after the entry screen's photos are in, while the visitor
+//    reads; the still mark (.hero-still) holds the hero until it arrives
+//  - slow phones (data saver, 2G, tiny devices): never loaded; the still mark stays
 let stage = null,
   logo = null,
-  world = null;
-try {
-  stage = createStage($('#gl'));
-  progress(45);
-  logo = await createLogo(stage.scene);
-  progress(70);
-  world = createWorld(stage.scene, { clack });
-  progress(80);
-  // compile every shader now, behind the entry screen, so nothing stalls mid-scroll
-  world.warm(stage.renderer, stage.camera);
-  progress(85);
-  const applyGL = (light) => stage.setTheme(light);
-  on('light', applyGL);
-  applyGL(state.light);
-} catch (err) {
-  console.warn('3D disabled:', err);
-  $('#gl').style.display = 'none';
+  world = null,
+  updateCamera = null;
+const root = document.documentElement;
+const deferGL = isMobile || coarse; // phones and tablets
+// give the page a breath between the heavy 3D steps, so taps and scrolling stay live
+const breathe = () => (deferGL ? new Promise((r) => setTimeout(r, 0)) : null);
+async function boot3D(onStep = () => {}) {
+  try {
+    const G = await import('./scene/boot.js');
+    onStep(45);
+    await breathe();
+    const st = G.createStage($('#gl'));
+    await breathe();
+    const lg = await G.createLogo(st.scene);
+    onStep(70);
+    await breathe();
+    const wd = G.createWorld(st.scene, { clack });
+    onStep(80);
+    await breathe();
+    // compile every shader now, so nothing stalls mid-scroll
+    wd.warm(st.renderer, st.camera);
+    onStep(85);
+    const applyGL = (light) => st.setTheme(light);
+    on('light', applyGL);
+    applyGL(state.light);
+    updateCamera = G.updateCamera;
+    [stage, logo, world] = [st, lg, wd];
+    if (root.classList.contains('gl-wait')) {
+      root.classList.replace('gl-wait', 'gl-in');
+      $('#gl').animate?.([{ filter: 'opacity(0)' }, { filter: 'opacity(1)' }], { duration: 900, easing: 'ease-out' });
+    }
+  } catch (err) {
+    console.warn('3D disabled:', err);
+    $('#gl').style.display = 'none';
+    root.classList.remove('gl-wait');
+    root.classList.add('no3d');
+  }
 }
+if (slow) {
+  $('#gl').style.display = 'none';
+  root.classList.add('no3d');
+} else if (!deferGL) {
+  await boot3D(progress);
+} else root.classList.add('gl-wait');
 
 /* ---------- pointer ---------- */
-const mouse = new THREE.Vector2(0, 0);
+// a plain {x, y}: the 3D code only reads .x and .y (no three.js needed up front)
+const mouse = {
+  x: 0,
+  y: 0,
+  set(x, y) {
+    this.x = x;
+    this.y = y;
+    return this;
+  },
+};
 const pointer = { speed: 0, isMouse: false };
 addEventListener(
   'pointermove',
@@ -182,9 +224,14 @@ function enter(withSound) {
 }
 $('#enterS').addEventListener('click', () => enter(true));
 $('#enterQ').addEventListener('click', () => enter(false));
-preloadImages((f) => progress(85 + f * 15)).then(() => {
+preloadImages((f) => progress((deferGL ? 30 : 85) + f * (deferGL ? 70 : 15))).then(() => {
   progress(100);
   setTimeout(() => $('#gate').classList.add('ready'), 300);
+  // phones: text and photos are in; now fetch the 3D in a quiet moment
+  if (deferGL && !slow) {
+    const go = () => boot3D();
+    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 1500 }) : go()), 700);
+  }
 });
 
 /**
@@ -197,7 +244,7 @@ function preloadImages(onProgress) {
   // phones: decoding every photo at once can use hundreds of MB and get the tab
   // killed (white screen, reload). Warm up the first work photos only; the
   // carousel loads the rest just before they slide in.
-  if (lite) imgs = [...document.querySelectorAll('#work .slide img')].slice(0, 5);
+  if (lite) imgs = [...document.querySelectorAll('#work .slide img')].slice(0, slow ? 2 : 5);
   if (!imgs.length) return Promise.resolve();
   let done = 0;
   const one = (img) => {
@@ -210,7 +257,7 @@ function preloadImages(onProgress) {
 }
 
 /* ---------- frame loop ---------- */
-const clock = new THREE.Clock();
+let t0 = 0;
 let lastY = scrollY,
   velocity = 0,
   speed = 0,
@@ -223,7 +270,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 
   state.lenis?.raf(now);
-  const t = clock.getElapsedTime();
+  const t = (now - (t0 ||= now)) / 1000;
   const dt = Math.min((now - (lastNow || now)) / 1000 || 0.016, 0.05);
   lastNow = now;
   const y = scrollY,

@@ -9,7 +9,7 @@
  */
 import { esc, rich, plain, attr, map, logo, icon } from './util.mjs';
 import { card as eventCard, visible as visibleEvents } from '../scripts/features/events-card.js';
-import { GLYPH } from '../scripts/scene/models/parts.js';
+import { GLYPH, GLYPH_ASPECT } from '../scripts/scene/models/parts.js';
 
 /**
  * The MESO mark as a backdrop graphic: its 48 modules as faint blocks, a
@@ -117,8 +117,19 @@ export const hero = (c) => `
       <div class="cue"><i></i>${esc(c.hero.cue)}</div>
     </div>
     <p class="hero-tag" id="tag">${rich(c.hero.tagline)}</p>
+    ${heroStill()}
   </div>
 </section>`;
+
+/** The mark as still blocks: shown while the 3D loads on phones, and instead of
+ *  the 3D on slow phones (html.gl-wait / html.no3d, see main.js). */
+const heroStill = () => {
+  const h = +(10 * GLYPH_ASPECT).toFixed(2);
+  const rects = GLYPH.flatMap((row, y) =>
+    [...row].map((ch, x) => (ch === '#' ? `<rect x="${x * 10 + 0.6}" y="${+(y * h + 0.6).toFixed(2)}" width="8.8" height="${+(h - 1.2).toFixed(2)}" rx="1" style="--d:${(x + y) * 0.05}s"/>` : '')),
+  ).join('');
+  return `<div class="hero-still" aria-hidden="true"><svg viewBox="0 0 100 ${+(9 * h).toFixed(2)}">${rects}</svg></div>`;
+};
 
 /** Pixel icons (8 x 8, MESO blocks): # = brand orange, + = ink. */
 const PIX = {
@@ -1168,6 +1179,7 @@ export const runtimeData = (c) => ({
     }),
   ),
   contact: c.contact,
+  analytics: c.analytics || {},
   disciplines: c.services.items.map(({ title, short, text, category, model }) => ({
     title,
     short,
@@ -1202,7 +1214,7 @@ export const siteFooter = (c) => {
       <div><h4>Come say hi</h4><address>${esc(addr(a))}</address><h4>We’re in</h4><p>${esc(k.hours)}, Mon to Sat.</p></div>
       <div><h4>Write anytime</h4><p><a href="mailto:${esc(k.email)}" data-ev="email">${esc(k.email)}</a></p><h4>Ring us</h4><p><a href="tel:${esc(k.phone)}" data-ev="call">${esc(k.phoneDisplay)}</a></p><h4>WhatsApp</h4><p><a href="https://wa.me/${esc(k.whatsapp)}" target="_blank" rel="noopener" data-ev="whatsapp">Message the studio</a></p></div>
       <div><h4>Follow</h4>${socials(c)}</div>
-      <div class="legal"><span>© ${c.site.copyrightYear} ${esc(c.site.legalName)}. All rights reserved.</span><span>Made with care (and a lot of chai) in Noida.</span></div>
+      <div class="legal"><span>© ${c.site.copyrightYear} ${esc(c.site.legalName)}. All rights reserved.</span><span class="legal-links"><a href="privacy/">Privacy</a><button type="button" class="linkish" data-consent-open>Cookie choices</button></span><span>Made with care (and a lot of chai) in Noida.</span></div>
     </footer>`;
 };
 

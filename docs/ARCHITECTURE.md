@@ -104,3 +104,42 @@ Next SEO steps, in priority order:
 2. Link the Google Business Profile and add its URL to `social`.
 3. Add real project write-ups (client, location, year, scope), then generate one page per project the same way as the service pages.
 4. Add more international places to `locations.places` as they are confirmed.
+
+## Sending address
+
+`content/site.json > contact.enquiryEndpoint` is the one setting for every
+enquiry form and photo upload. Empty (today): nothing is sent from the page;
+the visitor is told the enquiry has not been sent yet and gets a ready-made
+WhatsApp or email message instead. Set it to the backend URL and rebuild: the
+forms POST `multipart/form-data` (name, email, phone, company, type, message,
+source, `photos[]`) and open `/thank-you/` only after a 2xx answer.
+
+## Analytics
+
+`content/site.json > analytics.googleAnalyticsId` (GA4, `G-...`) and
+`analytics.clarityId` (Microsoft Clarity). Both empty: nothing loads and no
+banner is shown. With an ID, `src/scripts/features/consent.js` shows a cookie
+choice and loads the tools only after Accept (saved as `meso-consent` in
+localStorage; the footer's "Cookie choices" changes it). Events:
+`enquiry_sent`, `whatsapp_click`, `call_click`, `email_click`, `project_view`.
+Other modules call `window.mesoTrack(name, params)`, which does nothing
+without consent.
+
+## Phones and slow phones
+
+`main.js` keeps three.js out of its static imports (`scene/boot.js`,
+`features/globe.js` are loaded with `import()`).
+- Laptops: 3D loads behind the entry screen, as before.
+- Phones and tablets: text and photos first; the 3D loads after the entry
+  screen is ready, in short steps, while a still version of the mark
+  (`.hero-still`) holds the hero, then fades in.
+- Slow phones (`slow` in `core/util.js`: Data Saver, 2G, 3G on a phone,
+  2 GB memory or 2 cores; `?slow` to test): no 3D at all, the still mark
+  stays, no background pixel field, fewer photos warmed up.
+
+## Hosting notes
+
+- `dist/404.html` is the "page not found" page. It uses `<base href="/">`, so
+  it works at any depth; point the host's 404 setting at it.
+- Old WordPress addresses (`service/...`, category pages) are redirect pages
+  with meta refresh. Real 301s need the host's redirect settings.

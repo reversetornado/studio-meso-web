@@ -1202,3 +1202,53 @@
 .kw li:nth-child(5):not(.below) .kw-b {
   bottom: 52px;
 }
+
+/* The mark as still blocks (sections.mjs heroStill): visible while the 3D is
+   still loading on phones (html.gl-wait) and instead of it on slow phones
+   (html.no3d). Hidden everywhere else. */
+.hero-still {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  pointer-events: none;
+}
+.gl-wait .hero-still,
+.no3d .hero-still {
+  display: grid;
+}
+.hero-still svg {
+  width: min(52vw, 46vh, 360px);
+  height: auto;
+  margin-bottom: 12vh;
+}
+.hero-still rect {
+  fill: var(--or);
+  animation: stillIn 0.7s ease-out var(--d) both;
+}
+.gl-in .hero-still {
+  display: grid;
+  animation: stillOut 0.9s ease forwards;
+}
+@keyframes stillIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes stillOut {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-still rect {
+    animation: none;
+  }
+}
+/* slow phones (html.slow, which also sets html.lite): no background pixel
+   field or world map layers */
+.slow #wmap,
+.slow .px {
+  display: none !important;
+}

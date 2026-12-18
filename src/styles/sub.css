@@ -964,3 +964,35 @@ body.sub {
     height: 64px;
   }
 }
+
+/* ---- privacy page and 404 ---- */
+.sp-legal section + section {
+  margin-top: 28px;
+}
+.sp-legal h2 {
+  font-size: clamp(20px, 2.2vw, 26px);
+  font-weight: 400;
+  margin: 0 0 10px;
+  scroll-margin-top: 90px;
+}
+.sp-404 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+.sp-404 a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 22px;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  font-size: 18px;
+}
+.sp-404 b {
+  font-weight: 400;
+}
+.sp-404 a:hover b {
+  color: var(--or);
+}
