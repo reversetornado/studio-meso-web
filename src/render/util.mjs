@@ -36,7 +36,7 @@ export const map = (arr, fn) => (arr || []).map(fn).join('');
 /** Brand logos (light text for dusk mode, dark text for day mode) */
 export const logo = (cls = '') =>
   `<img class="lw ${cls}" src="img/brand/logo-light-text.png" alt="Studio MESO" width="615" height="184">` +
-  `<img class="ld ${cls}" src="img/brand/logo-dark-text.png" alt="" width="615" height="184">`;
+  `<img class="ld ${cls}" src="img/brand/logo-dark-text.png" alt="" aria-hidden="true" width="615" height="184">`;
 
 /** Inline SVG icons (stroke icons, 24px grid) */
 export const icon = (name) => {

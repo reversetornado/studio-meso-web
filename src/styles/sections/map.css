@@ -179,3 +179,159 @@
   color: var(--or);
   font-style: normal;
 }
+
+/* ---------- details card: fixed size, so nothing below ever moves ---------- */
+.pl-more {
+  display: none;
+}
+.pl-card {
+  position: relative;
+  height: 176px;
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--or) 6%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--or) 22%, transparent);
+  overflow: hidden;
+}
+.pl-in p {
+  margin: 0 0 6px;
+  color: var(--ink2);
+  font-size: 13.5px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pl-in .pl-km {
+  -webkit-line-clamp: 1;
+}
+.pl-in .pl-th img {
+  opacity: 1;
+  transform: none;
+}
+/* the card's content pops in like a bubble */
+.pl-in.pl-pop {
+  animation: plPop 0.55s cubic-bezier(0.34, 1.56, 0.5, 1) both;
+}
+.pl-in.pl-pop .pl-th img {
+  animation: plPop 0.6s cubic-bezier(0.34, 1.7, 0.5, 1) both;
+}
+.pl-in.pl-pop .pl-th img:nth-child(2) {
+  animation-delay: 0.07s;
+}
+.pl-in.pl-pop .pl-th img:nth-child(3) {
+  animation-delay: 0.14s;
+}
+@keyframes plPop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+}
+/* rows: a bubbly zoom on hover and on the active city */
+.places button b {
+  display: inline-block;
+  justify-self: start;
+  transform-origin: 0 60%;
+  transition:
+    transform 0.45s cubic-bezier(0.34, 1.7, 0.5, 1),
+    color 0.3s;
+}
+@media (hover: hover) {
+  .places button:hover b {
+    transform: scale(1.12);
+    color: var(--or);
+  }
+}
+.places li.on button b {
+  transform: scale(1.12);
+}
+.places li.on button b {
+  color: var(--or);
+}
+@media (max-width: 800px) {
+  .pl-card {
+    height: 168px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-in.pl-pop,
+  .pl-in.pl-pop .pl-th img {
+    animation: none;
+  }
+  .places button {
+    transition: none;
+  }
+}
+
+/* ---------- the details bubble pops out at the city's name ---------- */
+.map-t {
+  position: relative;
+}
+.pl-card {
+  position: absolute;
+  z-index: 3;
+  left: 44px;
+  top: 0;
+  width: min(340px, calc(100% - 44px));
+  height: auto;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg) 96%, var(--or));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--or) 45%, transparent),
+    0 16px 40px rgb(0 0 0 / 0.45);
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.4);
+  transform-origin: 24px 0;
+  transition:
+    opacity 0.25s,
+    transform 0.5s cubic-bezier(0.34, 1.56, 0.5, 1);
+}
+.pl-card.up {
+  transform-origin: 24px 100%;
+}
+.pl-card.show {
+  opacity: 1;
+  transform: none;
+}
+/* the little tail pointing at the name */
+.pl-card::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  rotate: 45deg;
+  background: inherit;
+  box-shadow: inset 1px 1px 0 color-mix(in srgb, var(--or) 45%, transparent);
+}
+.pl-card.up::before {
+  top: auto;
+  bottom: -6px;
+  box-shadow: inset -1px -1px 0 color-mix(in srgb, var(--or) 45%, transparent);
+}
+.pl-card .pl-in p {
+  -webkit-line-clamp: 3;
+}
+.pl-card .pl-th img {
+  animation: plPop 0.6s cubic-bezier(0.34, 1.7, 0.5, 1) both;
+}
+.pl-card .pl-th img:nth-child(2) {
+  animation-delay: 0.07s;
+}
+.pl-card .pl-th img:nth-child(3) {
+  animation-delay: 0.14s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-card {
+    transition: opacity 0.2s;
+    transform: none;
+  }
+}

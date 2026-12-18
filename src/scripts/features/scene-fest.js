@@ -35,9 +35,9 @@ const FLAGS = {
   FR: 'FR',
 };
 
-export function initScene(S) {
-  const cv = $('#seasonScene'),
-    hint = $('#seasonHint');
+export function initScene(S, opts = {}) {
+  const cv = opts.canvas || $('#seasonScene'),
+    hint = 'hint' in opts ? opts.hint : $('#seasonHint');
   if (!cv) return;
   const x = cv.getContext('2d');
   let run = false,
@@ -54,6 +54,45 @@ export function initScene(S) {
     flutter: 0,
     fire: 1,
     lantern: 0,
+    smx: 23, // snowman column (drag him around)
+  };
+  // falling snow that piles up along the ground, a column at a time
+  const flakes = [],
+    pile = new Float32Array(GW);
+  let wind = 0;
+  const snowfall = (dt) => {
+    if (flakes.length < 70 && Math.random() < 0.9) flakes.push({ x: Math.random() * GW * U, y: -4, v: 26 + Math.random() * 30, w: Math.random() * 6 });
+    wind *= 0.96;
+    x.fillStyle = C.w;
+    for (let i = flakes.length - 1; i >= 0; i--) {
+      const f = flakes[i];
+      f.w += dt;
+      f.x += (Math.sin(f.w * 1.6) * 8 + wind) * dt;
+      f.y += f.v * dt;
+      if (f.x < 0) f.x += GW * U;
+      if (f.x >= GW * U) f.x -= GW * U;
+      const col = Math.min(GW - 1, Math.max(0, (f.x / U) | 0));
+      const floor = (GH - 2 - pile[col]) * U;
+      if (f.y >= floor) {
+        pile[col] = Math.min(6, pile[col] + 0.25);
+        // let a big step slide to its neighbours, so the snow settles in drifts
+        for (const n of [col - 1, col + 1])
+          if (n >= 0 && n < GW && pile[col] - pile[n] > 1.2) ((pile[col] -= 0.25), (pile[n] += 0.25));
+        flakes.splice(i, 1);
+        continue;
+      }
+      x.globalAlpha = 0.85;
+      x.fillRect(f.x, f.y, 3, 3);
+    }
+    // the drift itself, in blocks, slowly melting when it gets high
+    for (let c = 0; c < GW; c++) {
+      if (pile[c] > 3) pile[c] -= dt * 0.03;
+      const h = pile[c];
+      for (let k = 0; k < Math.floor(h); k++) b(c, GH - 3 - k, (c + k) % 3 ? C.w : C.w2, 0.95);
+      const frac = h - Math.floor(h);
+      if (frac > 0.15) b(c, GH - 3 - Math.floor(h), C.w, frac);
+    }
+    x.globalAlpha = 1;
   };
   const ink = () => (document.documentElement.dataset.theme === 'light' ? '#2a1b16' : '#fff3ec');
 
@@ -386,7 +425,7 @@ export function initScene(S) {
     snow: () => {
       ground();
       tree(10, GH - 3);
-      snowman(23, GH - 3);
+      snowman(Math.round(st.smx), GH - 3);
     },
     diya: diyas,
     flag: () => flag(S.f?.flag || 'IN'),
@@ -398,7 +437,7 @@ export function initScene(S) {
     bloom,
   };
   const HINTS = {
-    snow: 'Tap the tree or the snowman',
+    snow: 'Drag the snowman · tap the tree · scoop the snow',
     diya: 'Tap a diya to light it',
     flag: 'Tap the flag',
     kite: 'Tap the sky to fly a kite',
@@ -420,6 +459,7 @@ export function initScene(S) {
     const kind = S.f?.fx || 'snow';
     if (hint && hint._k !== kind) ((hint.textContent = HINTS[kind] || 'Tap the scene'), (hint._k = kind));
     (SCENES[kind] || SCENES.snow)();
+    if (kind === 'snow') snowfall(dt);
     for (let i = P.length - 1; i >= 0; i--) {
       const p = P[i];
       p.vy += 160 * dt;
@@ -437,7 +477,38 @@ export function initScene(S) {
     x.globalAlpha = 1;
   };
 
+  let drag = null;
+  const gridX = (e) => {
+    const r = cv.getBoundingClientRect();
+    return (((e.clientX - r.left) / r.width) * cv.width) / U;
+  };
+  cv.addEventListener('pointerdown', (e) => {
+    if ((S.f?.fx || 'snow') !== 'snow') return;
+    const gx = gridX(e);
+    if (Math.abs(gx - st.smx) < 4) {
+      drag = { x0: e.clientX, moved: 0 };
+      cv.setPointerCapture(e.pointerId);
+    }
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (drag) {
+      drag.moved += Math.abs(e.movementX || 0);
+      st.smx = Math.max(16, Math.min(GW - 5, gridX(e)));
+      e.preventDefault();
+    } else if ((S.f?.fx || 'snow') === 'snow') wind = Math.max(-90, Math.min(90, wind + (e.movementX || 0) * 3));
+  });
+  const endDrag = () => {
+    if (drag && drag.moved > 6) cv._noClick = true;
+    drag = null;
+  };
+  cv.addEventListener('pointerup', endDrag);
+  cv.addEventListener('pointercancel', endDrag);
+
   cv.addEventListener('click', (e) => {
+    if (cv._noClick) {
+      cv._noClick = false;
+      return;
+    }
     const r = cv.getBoundingClientRect();
     const px = ((e.clientX - r.left) / r.width) * cv.width,
       py = ((e.clientY - r.top) / r.height) * cv.height;
@@ -445,7 +516,13 @@ export function initScene(S) {
       gy = py / U;
     const kind = S.f?.fx || 'snow';
     if (kind === 'snow') {
-      if (gx > 18) {
+      if (gy > GH - 3 - Math.max(...pile) - 1 && Math.abs(gx - st.smx) >= 4) {
+        // tap the snow: scoop it up and throw it
+        const c = Math.min(GW - 1, Math.max(0, gx | 0));
+        pile[c] = Math.max(0, pile[c] - 1.5);
+        burst(px, py, [C.w, C.w2], 22);
+        blip(523, 0.4, 0.04);
+      } else if (Math.abs(gx - st.smx) < 4) {
         st.hop = 1;
         burst(px, py, [C.w, C.w2], 16);
         blip(988, 0.5, 0.04);

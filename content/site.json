@@ -3,7 +3,7 @@
   "site": {
     "name": "Studio MESO",
     "legalName": "Studio MESO",
-    "url": "https://studiomeso.co.in/",
+    "url": "https://www.studiomeso.co.in/",
     "locale": "en_IN",
     "title": "Studio MESO | Exhibition, Museum & Interior Design, Delhi NCR",
     "description": "Delhi NCR design studio for exhibition stands, museums, experience centres, retail, offices and homes. From concept narrative to turnkey execution.",
@@ -41,13 +41,18 @@
       "postalCode": "201301",
       "country": "IN"
     },
-    "uploadEndpoint": "",
-    "_uploadEndpointNote": "Leave empty until a backend exists. When set (e.g. https://api.studiomeso.co.in/v1/enquiries), the 'Send photos of your space' sheet POSTs multipart/form-data there. See docs/ARCHITECTURE.md#upload-endpoint.",
+    "enquiryEndpoint": "",
+    "_enquiryEndpointNote": "THE SENDING ADDRESS. One setting for every enquiry form and photo upload on the site. Leave empty until the backend is live: visitors are then never told a message was sent; instead they get a ready-made message to send by WhatsApp or email. When set (e.g. https://api.studiomeso.co.in/v1/enquiries) forms POST multipart/form-data there (name, email, phone, company, type, message, source, photos[]) and open the thank-you page on success. See docs/ARCHITECTURE.md#sending-address.",
     "chatEndpoint": "",
     "_chatEndpointNote": "Base URL of the backend in backend/ (e.g. https://api.studiomeso.co.in). Empty = the chat runs as a guided form that hands the lead to WhatsApp.",
     "mapQuery": "Studio MESO, World Trade Tower, Sector 16, Noida, Uttar Pradesh 201301",
     "mapUrl": "https://maps.google.com/maps?sca_esv=6dfb596bac75f595&hl=en&cs=1&um=1&ie=UTF-8&fb=1&gl=in&sa=X&ftid=0x390cfb4443511f9d:0xd2f0170e21e004fb",
     "mapPlaceFtid": "0x390cfb4443511f9d:0xd2f0170e21e004fb"
+  },
+  "analytics": {
+    "googleAnalyticsId": "",
+    "clarityId": "",
+    "_note": "ANALYTICS SETTINGS. Paste the Google Analytics 4 measurement ID (looks like G-XXXXXXXXXX) and/or the Microsoft Clarity project ID (about 10 letters and numbers) here, then rebuild. While both are empty nothing is loaded and no cookie banner is shown. Once an ID is added, visitors see a cookie choice; GA and Clarity load only after they press Accept. Events sent: enquiry_sent, whatsapp_click, call_click, email_click, project_view. See docs/ARCHITECTURE.md#analytics."
   },
   "social": [
     {
@@ -99,6 +104,10 @@
     {
       "label": "Insights",
       "href": "#insights"
+    },
+    {
+      "label": "Events",
+      "href": "#events"
     },
     {
       "label": "Clients",
@@ -303,86 +312,128 @@
         "name": "Abhijeet Kumar",
         "focus": "Architecture & Design",
         "role": "General Manager",
-        "photo": "img/team/abhijeet.webp"
-      },
-      {
-        "id": "shelka",
-        "name": "Shelka Aggarwal",
-        "focus": "Interior Design",
-        "role": "Senior Executive",
-        "photo": "img/team/shelka.webp"
+        "photo": "img/team/abhijeet.webp",
+        "thoughts": [
+          "Does this plan flow, or does it just fit?",
+          "Every corner should earn its place.",
+          "Let's walk it once more, in our heads."
+        ]
       },
       {
         "id": "sandeep",
         "name": "Sandeep Sharma",
         "focus": "Business Development",
         "role": "Manager",
-        "photo": "img/team/sandeep.webp"
+        "photo": "img/team/sandeep.webp",
+        "thoughts": [
+          "Which fair is your team doing next?",
+          "Your brief, on my phone, tonight. Promise.",
+          "Let's get your stand booked early."
+        ]
+      },
+      {
+        "id": "shelka",
+        "name": "Shelka Aggarwal",
+        "focus": "Interior Design",
+        "role": "Senior Executive",
+        "photo": "img/team/shelka.webp",
+        "thoughts": [
+          "What if the light did the talking here?",
+          "Swatches first, then everything else.",
+          "Can this room feel calmer?"
+        ]
       },
       {
         "id": "bridhi",
         "name": "Bridhi Garodia",
         "focus": "Brand Strategy & Graphics",
         "role": "Executive",
-        "photo": "img/team/bridhi.webp"
+        "photo": "img/team/bridhi.webp",
+        "thoughts": [
+          "Would a stranger remember this logo tomorrow?",
+          "One colour more, or one colour less?",
+          "The brand should be felt from the aisle."
+        ]
       },
       {
         "id": "debroop",
         "name": "Debroop Roy Choudhury",
         "focus": "Architecture",
         "role": "Executive",
-        "photo": "img/team/debroop.webp"
+        "photo": "img/team/debroop.webp",
+        "thoughts": [
+          "The structure has to be beautiful too.",
+          "Section first. Then the magic.",
+          "Will it stand? It will stand."
+        ]
       },
       {
         "id": "armaan",
         "name": "Armaan Hasan",
         "focus": "3D Visualisation",
         "role": "Executive",
-        "photo": "img/team/armaan.webp"
+        "photo": "img/team/armaan.webp",
+        "thoughts": [
+          "Give me five minutes, I'll render it.",
+          "Sunset lighting? On it.",
+          "You'll see it before it's built."
+        ]
       },
       {
         "id": "manjima",
         "name": "Manjima Das",
         "focus": "Architecture",
         "role": "Executive",
-        "photo": "img/team/manjima.webp"
+        "photo": "img/team/manjima.webp",
+        "thoughts": [
+          "Measure twice, design once.",
+          "Where does the visitor look first?",
+          "That joint needs one more detail."
+        ]
       },
       {
         "id": "jay",
         "name": "Jay Kumar Hind",
         "focus": "Operations & Accounts",
         "role": "Executive",
-        "photo": "img/team/jay.webp"
+        "photo": "img/team/jay.webp",
+        "thoughts": [
+          "Materials on site by Monday.",
+          "Every rupee goes on the wall, not lost.",
+          "Invoices done. Back to the fun part."
+        ]
       }
     ],
     "outro": {
-      "kicker": "Fair warning",
-      "title": "Reach out to us, or <em>we might slide into your DMs.</em>",
-      "text": "We send our campaigns out in big batches, on purpose. Brands we admire get a little something from us again and again, in the inbox and in the DMs, so by the time we say hello properly, you already know it’s MESO. Consider yourself warned (in the nicest way).",
+      "kicker": "Campaign · BD team · Shows",
+      "title": "Reach out, <em>or we will.</em>",
+      "text": "Our campaigns find great brands first.",
       "cta": "Reach out first",
       "inbox": [
         [
           "Studio MESO",
-          "We designed something for you",
-          "A campaign made just for your brand. Open me."
+          "A campaign, made for you",
+          "Open me."
         ],
         [
           "Studio MESO",
           "Saw your space. Had ideas.",
-          "Three sketches, one coffee, zero obligation."
+          "Three sketches. Zero obligation."
         ],
         [
           "Studio MESO",
           "Hello from Noida",
-          "We liked what you do. Let’s build something together."
+          "Let’s build together."
         ],
         [
           "Studio MESO",
           "It’s us again",
-          "You’ve seen our name before. That’s the whole plan."
+          "That’s the plan."
         ]
       ],
-      "events": "Heading to a national or international trade show? We curate, design and build your booth or pavilion, end to end, so you walk in ready to win the floor."
+      "events": "National and international shows, end to end.",
+      "bd": "BD team, on day and night.",
+      "prioritize": "Priority"
     },
     "finale": {
       "kicker": "One last thing",
@@ -988,7 +1039,7 @@
         "short": "Workplaces",
         "seo": {
           "slug": "office-interior-design-delhi",
-          "metaTitle": "Office Interior Design in Delhi NCR | Corporate & Co-working | Studio MESO",
+          "metaTitle": "Office Interior Design in Delhi NCR: Corporate and Co-working | MESO",
           "description": "Corporate offices, boutique studios and co-working spaces planned for collaboration and focus, with brand graphics built in. Office interior design by Studio MESO, Delhi.",
           "h1": "Offices people want to come back to.",
           "body": [
@@ -1607,7 +1658,8 @@
             "Homes designed for dignity and belonging",
             "More families served, premium value"
           ]
-        }
+        },
+        "imageAlt": "An older couple sitting together, seen from behind, looking out of a window"
       },
       {
         "slug": "designing-fertility-clinics",
@@ -1651,7 +1703,8 @@
             "Calm spaces that feel like a sanctuary",
             "More trust, more patients choose you"
           ]
-        }
+        },
+        "imageAlt": "Illustration of a pregnant woman with leaves, cover of the fertility clinic study"
       },
       {
         "slug": "future-of-bank-branches",
@@ -1698,7 +1751,8 @@
             "Branches redesigned as advice spaces",
             "Better visits, more business per branch"
           ]
-        }
+        },
+        "imageAlt": "Knowledge series cover: a new role for bank spaces, with a drawing of people at a bank counter"
       },
       {
         "slug": "jewellery-retail-beyond-the-counter",
@@ -1736,7 +1790,8 @@
             "A space that tells your brand story",
             "Longer visits, bigger tickets"
           ]
-        }
+        },
+        "imageAlt": "A single diamond on blue fabric with the words: the stone is no longer the story"
       },
       {
         "slug": "what-we-unlearned",
@@ -1774,7 +1829,8 @@
             "Clarity, sensitivity, silence",
             "Spaces that serve people first"
           ]
-        }
+        },
+        "imageAlt": "Orange card reading: not everything needs a signature"
       },
       {
         "slug": "design-for-social-change",
@@ -1809,9 +1865,16 @@
             "Branding, planning and storytelling",
             "Real-world change people join"
           ]
-        }
+        },
+        "imageAlt": "Studio MESO slide showing where we come in, starting with branding, with project photos"
       }
     ]
+  },
+  "events": {
+    "label": "On the radar",
+    "title": "Your calendar is <em>our calendar.</em>",
+    "text": "The expos, fairs and weeks that matter to the people we design for, from Dubai to Delhi to Milan. We follow them all year, so when your big week comes, we already know what it asks of you.",
+    "foot": "Dates are checked against the organisers and updated by our team. Going to one of these? Tell us early: the best stands start with time."
   },
   "pops": {
     "1": "14 years in, still excited every Monday.",
@@ -1821,7 +1884,8 @@
     "5": "Whatever your space, we’ve got you covered.",
     "6": "Shiny things we’re quietly proud of.",
     "7": "Short reads. Big ideas.",
-    "8": "You’d be in very good company."
+    "8": "You’d be in very good company.",
+    "12": "We read the trade calendars so you don’t have to."
   },
   "thinking": {
     "All": [

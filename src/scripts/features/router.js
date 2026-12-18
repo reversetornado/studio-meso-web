@@ -43,6 +43,7 @@ function setCategory(cat) {
 function openDetail(id) {
   const p = siteData.projects.find((x) => x.id === id);
   if (!p) return;
+  window.mesoTrack?.('project_view', { project: p.name, category: p.category });
   $('#dImg').src = p.image;
   $('#dImg').alt = `${p.name}, ${p.type}`;
   $('#dName').textContent = p.name;
@@ -93,6 +94,28 @@ function route() {
   });
 }
 
+/** Land on a section directly. Scrolling there smoothly replayed every
+ *  scroll-driven scene on the way (jittery, noisy, slow on phones): instead
+ *  fade a veil in, jump, and fade it out. */
+let veil = null;
+export function jumpTo(t) {
+  if (!veil) {
+    veil = document.createElement('div');
+    veil.className = 'jump-veil';
+    document.body.appendChild(veil);
+  }
+  const go = () => {
+    const nav = document.getElementById('nav');
+    const off = (nav ? nav.getBoundingClientRect().bottom : 0) + 12;
+    const y = Math.max(0, t.getBoundingClientRect().top + scrollY - off);
+    if (state.lenis) state.lenis.scrollTo(y, { immediate: true, force: true });
+    else scrollTo(0, y);
+    requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.remove('on')));
+  };
+  veil.classList.add('on');
+  setTimeout(go, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200);
+}
+
 export function initRouter() {
   addEventListener('hashchange', route);
 
@@ -105,10 +128,7 @@ export function initRouter() {
     if (!t || t.classList.contains('page')) return;
     e.preventDefault();
     if (PAGES.includes(location.hash.slice(1))) location.hash = '#site';
-    setTimeout(
-      () => (state.lenis ? state.lenis.scrollTo(t, { duration: 2.6 }) : t.scrollIntoView({ behavior: 'smooth' })),
-      60,
-    );
+    jumpTo(t);
   });
 
   $('#tabs').addEventListener('click', (e) => {
@@ -131,25 +151,5 @@ export function initRouter() {
     setTimeout(() => openDetail(c.dataset.k), 80);
   });
 
-  const { contact } = siteData;
-  $('#form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const v = (id) => $(id).value.trim();
-    const txt = `Hello Studio MESO,\n\nName: ${v('#fName')}\nCompany: ${v('#fCo') || '-'}\nEmail: ${v('#fMail')}\nPhone: ${v('#fPh') || '-'}\nProject: ${v('#fType')}\n\n${v('#fMsg') || ''}`;
-    $('#dText').textContent = txt;
-    $('#mailB').href =
-      `mailto:${contact.email}?subject=${encodeURIComponent('Project enquiry: ' + v('#fType'))}&body=${encodeURIComponent(txt)}`;
-    $('#form').style.display = 'none';
-    $('#done').classList.add('show');
-    blip(660, 1, 0.05);
-  });
-  $('#copyB').addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText($('#dText').textContent);
-      $('#copyB').textContent = 'Copied';
-    } catch {
-      $('#copyB').textContent = 'Select the text above to copy';
-    }
-  });
   return route;
 }

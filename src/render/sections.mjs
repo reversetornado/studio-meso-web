@@ -8,7 +8,8 @@
  * order it should appear, and add its styles in src/styles/sections/.
  */
 import { esc, rich, plain, attr, map, logo, icon } from './util.mjs';
-import { GLYPH } from '../scripts/scene/models/parts.js';
+import { card as eventCard, visible as visibleEvents } from '../scripts/features/events-card.js';
+import { GLYPH, GLYPH_ASPECT } from '../scripts/scene/models/parts.js';
 
 /**
  * The MESO mark as a backdrop graphic: its 48 modules as faint blocks, a
@@ -48,6 +49,7 @@ const LBL_IC = {
   9: 'pad',
   10: 'hand',
   11: 'bell',
+  12: 'pin',
 };
 const lbl = (n, text, cls = '') =>
   `<p class="lbl ${cls}"><span class="lbl-n">${String(n).padStart(2, '0')}</span>${LBL_IC[n] ? `<button type="button" class="lbl-ic" aria-label="Play">${pix(LBL_IC[n], 'pix')}</button>` : ''}${esc(text)}${POPS[n] ? `<span class="pop">${esc(POPS[n])}</span>` : ''}</p>`;
@@ -67,18 +69,22 @@ export const gate = (c) => `
   </div>
 </div>`;
 
-export const nav = (c) => `
-<nav class="nav glass hide" id="nav" aria-label="Main">
-  <a class="nav-logo" href="#hero" aria-label="Studio MESO, back to top"><canvas class="nav-mark" data-mark-loop aria-hidden="true"></canvas><span class="nav-word" aria-hidden="true"><small>Studio</small><b>MESO<i>.</i></b></span></a>
-  <div class="nav-links" id="links">${map(c.nav, (n) => `<a href="${esc(n.href)}">${esc(n.label)}</a>`)}</div>
+export const nav = (c, { home = true, cur = '' } = {}) => {
+  const link = (p) =>
+    `<a href="${p.href}"${p.href === cur ? ' class="cur" aria-current="page"' : ''}>${esc(p.label)}</a>`;
+  return `
+<nav class="nav glass${home ? ' hide' : ''}" id="nav" aria-label="Main">
+  <a class="nav-logo" href="${home ? '#hero' : './'}" aria-label="Studio MESO, ${home ? 'back to top' : 'home'}"><canvas class="nav-mark" data-mark-loop aria-hidden="true"></canvas><span class="nav-word" aria-hidden="true"><small>Studio</small><b>MESO<i>.</i></b></span></a>
+  <div class="nav-links" id="links">${map(PAGES, link)}</div>
   <button class="btn btn-icon" id="mode" type="button" aria-label="Switch to day mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path id="modeP" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-  <button class="btn btn-icon btn-snd" id="snd" type="button" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-l">Sound off</span></button>
-  ${btn('#enquire', "Let's talk", 'btn-primary btn-sm')}
+  ${home ? `<button class="btn btn-icon btn-snd" id="snd" type="button" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-l">Sound off</span></button>` : ''}
+  ${btn(home ? '#enquire' : 'contact/', "Let's talk", 'btn-primary btn-sm')}
   <button class="btn btn-icon burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span aria-hidden="true"><i></i><i></i><i></i></span></button>
 </nav>
 <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
   <div class="menu-in">
-    <ol class="menu-links">${map(c.nav, (n, i) => `<li style="--i:${i}"><a href="${esc(n.href)}"><span class="mono">${String(i + 1).padStart(2, '0')}</span>${esc(n.label)}</a></li>`)}</ol>
+    <ol class="menu-links">${map([{ href: home ? '#hero' : './', label: 'Home' }, ...PAGES], (n, i) => `<li style="--i:${i}"><a href="${esc(n.href)}"${n.href === cur ? ' aria-current="page"' : ''}><span class="mono">${String(i + 1).padStart(2, '0')}</span>${esc(n.label)}</a></li>`)}</ol>
+    ${home ? `<div class="menu-sec"><p class="mono">On this page</p><div>${map(c.nav.filter((n) => n.href !== '#projects'), (n) => `<a href="${esc(n.href)}">${esc(n.label)}</a>`)}</div></div>` : ''}
     <div class="menu-foot">
       <p>Got a project, a show coming up, or just an idea?</p>
       ${connectTags(c)}
@@ -86,6 +92,7 @@ export const nav = (c) => `
   </div>
 </div>
 <button class="to-top" id="toTop" type="button" aria-label="Back to the top" hidden>${icon('arrow')}<span>Top</span></button>`;
+};
 
 /** Little "mail / message / connect" tags, reused wherever a nudge to get in touch fits. */
 export const connectTags = (c, cls = '') => {
@@ -110,8 +117,19 @@ export const hero = (c) => `
       <div class="cue"><i></i>${esc(c.hero.cue)}</div>
     </div>
     <p class="hero-tag" id="tag">${rich(c.hero.tagline)}</p>
+    ${heroStill()}
   </div>
 </section>`;
+
+/** The mark as still blocks: shown while the 3D loads on phones, and instead of
+ *  the 3D on slow phones (html.gl-wait / html.no3d, see main.js). */
+const heroStill = () => {
+  const h = +(10 * GLYPH_ASPECT).toFixed(2);
+  const rects = GLYPH.flatMap((row, y) =>
+    [...row].map((ch, x) => (ch === '#' ? `<rect x="${x * 10 + 0.6}" y="${+(y * h + 0.6).toFixed(2)}" width="8.8" height="${+(h - 1.2).toFixed(2)}" rx="1" style="--d:${(x + y) * 0.05}s"/>` : '')),
+  ).join('');
+  return `<div class="hero-still" aria-hidden="true"><svg viewBox="0 0 100 ${+(9 * h).toFixed(2)}">${rects}</svg></div>`;
+};
 
 /** Pixel icons (8 x 8, MESO blocks): # = brand orange, + = ink. */
 const PIX = {
@@ -131,6 +149,7 @@ const PIX = {
   pad: ['.######.', '#......#', '#.#..+.#', '##.#+.+#', '#.#..+.#', '#......#', '.######.', '........'],
   hand: ['...#.#..', '..##.##.', '.#######', '########', '########', '.#######', '..######', '...####.'],
   bell: ['...##...', '..####..', '.######.', '.######.', '.######.', '########', '........', '...##...'],
+  pin: ['..####..', '.#....#.', '#..++..#', '#..++..#', '.#....#.', '..#..#..', '...##...', '...##...'],
   key: ['.####...', '#....#..', '#.++.#..', '#....#..', '.####...', '...#....', '...###..', '...##...'],
   up: ['....#...', '...###..', '..#####.', '....#...', '.+..#...', '.+..#.+.', '.+.+#.+.', '.+.+#.+.'],
 };
@@ -154,7 +173,6 @@ export const build = (c) => {
   return `
 <section id="build" class="build" aria-label="How we work">
   <div class="stick">
-    <div class="build-top" id="btop">Scroll to assemble</div>
     <div class="pcol glass" id="pcol">
       <p class="lbl">${esc(p.label)}</p>
       <h2>${rich(p.title)}</h2>
@@ -232,7 +250,7 @@ const siteCrew = () => `
     </div>`;
 
 const member = (m, i) => `
-<figure class="mem" data-rv style="--d:${((i % 4) * 0.12).toFixed(2)}s;--bob:-${(i * 1.3).toFixed(1)}s;--px:${[0.12, -0.08, 0.16, -0.05][i % 4]};--bx:${['8%', '70%', '14%', '62%'][i % 4]};--by:${['10%', '22%', '30%', '6%'][(i + 1) % 4]}">
+<figure class="mem" data-rv tabindex="0" data-think="${esc((m.thoughts || []).join('|'))}" aria-label="${esc(m.name)}: tap to hear what they are thinking" style="--d:${((i % 4) * 0.12).toFixed(2)}s;--bob:-${(i * 1.3).toFixed(1)}s;--px:${[0.12, -0.08, 0.16, -0.05][i % 4]};--bx:${['8%', '70%', '14%', '62%'][i % 4]};--by:${['10%', '22%', '30%', '6%'][(i + 1) % 4]}">
   <div class="mem-cut">${markBg(i + 1)}<img src="${esc(m.photo)}" alt="${esc(m.name)}, ${esc(m.role)}" loading="lazy" width="400" height="460"></div>
   <figcaption>
     <span class="mem-focus">${esc(m.role)}</span>
@@ -342,6 +360,7 @@ export const map3d = (c) => {
           .slice(0, 3);
         return `<li><button type="button" data-i="${i}"><span class="mono">${String(i + 1).padStart(2, '0')}</span><b>${esc(p.city)}</b><i>${esc(p.country)}</i></button><div class="pl-more"><div><p class="pl-km">${p === home ? '<b>Home base.</b> Where every idea starts.' : `<b>${km.toLocaleString('en-IN')} km</b> from our studio, and we still showed up.`}</p><p>${esc(p.note)}</p>${imgs.length ? `<span class="pl-th">${map(imgs, (x) => `<img src="${esc(x.image)}" alt="${esc(x.name)}" loading="lazy">`)}</span>` : ''}</div></div></li>`;
       })}</ul>
+      <div class="pl-card" id="plCard" aria-live="polite"></div>
       <p class="mono map-meta">${L.places.length} cities · ${countries} ${countries === 1 ? 'country' : 'countries'}</p>
     </div>
     <div class="globe-wrap" data-rv><canvas id="globe" aria-label="Interactive globe of project locations" role="img"></canvas><div class="globe-tip glass" id="gtip" hidden></div><p class="globe-hint mono">Drag to turn · tap a block</p></div>
@@ -497,7 +516,7 @@ export const insights = (c) => {
   <div class="wrap">
     <div class="sec-head"><div>${lbl(7, k.label)}<h2>${rich(k.title)}</h2></div><p>${esc(k.text)}</p></div>
     <a class="ins-lead glass" href="insights/${esc(lead.slug)}/" data-rv>
-      <span class="ins-img"><img src="${esc(lead.image)}" alt="" loading="lazy"></span>
+      <span class="ins-img"><img src="${esc(lead.image)}" alt="${esc(lead.imageAlt || lead.title)}" loading="lazy"></span>
       <span class="ins-body">${meta(lead)}<h3>${esc(lead.title)}</h3>${gist(lead)}<p>${esc(lead.summary)}</p><span class="ins-go">Read the study ${arrow}</span></span>
     </a>
     <div class="ins-shelf">
@@ -505,7 +524,7 @@ export const insights = (c) => {
       rest,
       (it) => `
       <a class="ins-card" href="insights/${esc(it.slug)}/">
-        <span class="ins-img"><img src="${esc(it.image)}" alt="" loading="lazy"></span>
+        <span class="ins-img"><img src="${esc(it.image)}" alt="${esc(it.imageAlt || `Illustration for ${it.title}`)}" loading="lazy"></span>
         ${meta(it)}<h3>${esc(it.title)}</h3>${gist(it)}
       </a>`,
     )}
@@ -513,6 +532,30 @@ export const insights = (c) => {
     <div class="ins-nav"><button class="btn btn-icon" type="button" data-ins="-1" aria-label="Previous studies">${icon('arrow')}</button><button class="btn btn-icon" type="button" data-ins="1" aria-label="Next studies">${icon('arrow')}</button></div>
     </div>
     <p class="ins-all"><a href="insights/">All studies ${arrow}</a></p>
+  </div>
+</section>`;
+};
+
+/** On the radar: the fairs, expos and weeks our clients live by (content/events.json).
+ *  Pre-rendered for search engines; src/scripts/features/events.js keeps the
+ *  "live now / opens in" badges current and redraws from a fresher data file. */
+export const radar = (c) => {
+  const k = c.events,
+    R = c.radar;
+  if (!k || !R?.items?.length) return '';
+  const list = visibleEvents(R.items);
+  const used = new Set(list.flatMap((x) => x.ev.sectors || []));
+  const chips = Object.entries(R.sectors || {}).filter(([key]) => used.has(key));
+  return `
+<section id="events" class="band radar" data-updated="${esc(R.updated)}">
+  <div class="wrap">
+    <div class="sec-head"><div>${lbl(12, k.label)}<h2>${rich(k.title)}</h2></div><p>${esc(k.text)}</p></div>
+    <div data-rv><div class="ev-chips" role="group" aria-label="Show events for"><button type="button" class="ev-chip on" data-sec="" aria-pressed="true">All<small>${list.length}</small></button>${map(chips, ([key, name]) => `<button type="button" class="ev-chip" data-sec="${esc(key)}" aria-pressed="false">${esc(name)}<small>${list.filter((x) => x.ev.sectors?.includes(key)).length}</small></button>`)}</div></div>
+    <div class="ins-shelf ev-shelf" data-rv>
+      <div class="ev-row" id="evRow">${list.map((x) => eventCard(x.ev, R.sectors)).join('')}</div>
+      <div class="ins-nav"><button class="btn btn-icon" type="button" data-shelf="evRow" data-dir="-1" aria-label="Earlier events">${icon('arrow')}</button><button class="btn btn-icon" type="button" data-shelf="evRow" data-dir="1" aria-label="Later events">${icon('arrow')}</button></div>
+    </div>
+    <p class="ev-foot-note">${esc(k.foot || '')}</p>
   </div>
 </section>`;
 };
@@ -686,7 +729,7 @@ const outreach = (c) => {
   const ext = 'target="_blank" rel="noopener"';
   const rows = (o.inbox || []).map(
     ([from, subj, prev], i) =>
-      `<li class="ox-row" style="--i:${i}"><span class="ox-av"><img src="img/brand/glyph.png" alt="" width="28" height="28" loading="lazy"></span><span class="ox-m"><b>${esc(from)}</b><span class="ox-s">${esc(subj)}</span><span class="ox-p">${esc(prev)}</span></span><span class="ox-dot" aria-hidden="true"></span></li>`,
+      `<li class="ox-row" style="--i:${i}"><span class="ox-av"><img src="img/brand/glyph.png" alt="" width="28" height="28" loading="lazy"></span><span class="ox-m"><b>${esc(from)}</b><span class="ox-s">${i === 0 && o.prioritize ? `<em class="ox-pri">${esc(o.prioritize)}</em>` : ''}${esc(subj)}</span><span class="ox-p">${esc(prev)}</span></span><span class="ox-dot" aria-hidden="true"></span></li>`,
   );
   return `
     <div class="outreach" id="outreach" data-rv>
@@ -694,6 +737,7 @@ const outreach = (c) => {
         <p class="ox-k">${esc(o.kicker)}</p>
         <h3>${rich(o.title)}</h3>
         <p class="ox-body">${esc(o.text)}</p>
+        ${o.bd ? `<p class="ox-bd"><span class="ox-bd-ic" aria-hidden="true"><i></i></span><span>${esc(o.bd)}</span></p>` : ''}
         ${o.events ? `<p class="ox-events">${pix('frame', 'pix ox-ev-ic')}<span>${esc(o.events)}</span></p>` : ''}
         <div class="btn-row">${btn(`mailto:${c.contact.email}`, `${icon('mail')} ${esc(o.cta)}`, 'btn-primary', 'data-ev="email"')}${ig ? btn(ig.url, `${icon('instagram')} DM us`, '', ext) : ''}${li ? btn(li.url, `${icon('linkedin')} LinkedIn`, '', ext) : ''}</div>
       </div>
@@ -719,6 +763,21 @@ const outreach = (c) => {
     </div>`;
 };
 
+/** Let's grow together, as the MESO mark: its blocks grow up from the ground
+ *  row by row, the mark stands tall for a beat, then settles and grows again (loop). */
+const finMark = () => {
+  const h = +(10 * GLYPH_ASPECT).toFixed(2);
+  const rows = GLYPH.length;
+  const rects = GLYPH.flatMap((row, y) =>
+    [...row].map((ch, x) =>
+      ch === '#'
+        ? `<rect x="${x * 10 + 0.7}" y="${+(y * h + 0.7).toFixed(2)}" width="8.6" height="${+(h - 1.4).toFixed(2)}" rx="1.2" style="--d:${((rows - 1 - y) * 0.13 + x * 0.025).toFixed(3)}s"/>`
+        : '',
+    ),
+  ).join('');
+  return `<div class="fin-mark" aria-hidden="true"><svg viewBox="-2 -2 104 ${+(rows * h + 6).toFixed(2)}">${rects}<rect class="fin-ground" x="-2" y="${+(rows * h + 2.5).toFixed(2)}" width="104" height="1.5" rx=".75"/></svg></div>`;
+};
+
 /** The final big line: let's grow together. */
 const finale = (c) => {
   const f = c.team.finale;
@@ -728,7 +787,7 @@ const finale = (c) => {
       <p class="fin-k">${esc(f.kicker)}</p>
       <h2 class="fin-h">${rich(f.title)}</h2>
       <p class="fin-w" aria-label="${esc(f.words.join(' '))}">${map(f.words, (w, i) => `<span style="--i:${i};--n:${f.words.length}">${esc(w)}</span>`)}</p>
-      <div class="fin-steps" aria-hidden="true">${Array.from({ length: 7 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
+      ${finMark()}
       ${connectTags(c, 'center')}
     </div>`;
 };
@@ -815,7 +874,7 @@ export const contact = (c) => {
         <p class="season-where" id="seasonWhere"></p>
         <p class="season-tod mono" id="seasonTod"></p>
       </div>
-      <div class="season-scene"><canvas id="seasonScene" width="300" height="340" aria-label="A little festive scene. Tap things in it."></canvas><p class="season-hint mono" id="seasonHint">Tap the scene</p></div>
+      <div class="season-scene"><canvas id="seasonScene" width="300" height="340" aria-label="A little festive scene. Drag the snowman, tap the tree, scoop the snow."></canvas><p class="season-hint mono" id="seasonHint">Tap the scene</p><button type="button" class="btn btn-sm season-full" id="seasonFull"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Screensaver</button></div>
       <ul class="season-next" id="seasonNext"></ul>
       <p class="season-any">No matter the occasion, <em>we’re there building it.</em></p>
     </div>
@@ -835,17 +894,34 @@ export const contact = (c) => {
     ${outreach(c)}
     ${finale(c)}
     ${findUs(c)}
-    <footer class="foot">
-      <div class="foot-logo">${logo()}</div>
-      <div><h4>Come say hi</h4><address>${esc(addr(a))}</address></div>
-      <div><h4>Write anytime</h4><p><a href="mailto:${esc(k.email)}">${esc(k.email)}</a></p><h4>Ring us</h4><p><a href="tel:${esc(k.phone)}">${esc(k.phoneDisplay)}</a></p></div>
-      <div><h4>We’re in</h4><p>${esc(k.hours)}, Mon to Sat. Replies usually within the hour.</p></div>
-      <div><h4>Follow</h4>${socials(c)}</div>
-      <div class="legal"><span>© ${c.site.copyrightYear} ${esc(c.site.legalName)}. All rights reserved.</span><span>Made with care (and a lot of chai) in Noida.</span></div>
-    </footer>
-    <p class="big" aria-hidden="true">MESO.</p>
+    ${siteFooter(c)}
+    ${bigMeso()}
   </div>
 </section>`;
+};
+
+/** The footer's last word: MESO. in blocks, fading out, with a slow wave of light running through it. */
+const MESO_PX = {
+  M: ['#...#', '##.##', '#.#.#', '#...#', '#...#', '#...#', '#...#'],
+  E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'],
+  S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
+  O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  '.': ['.', '.', '.', '.', '.', '.', '#'],
+};
+const bigMeso = () => {
+  let x = 0,
+    r = '';
+  for (const ch of 'MESO.') {
+    const g = MESO_PX[ch];
+    g.forEach((row, y) =>
+      [...row].forEach((v, dx) => {
+        if (v === '#')
+          r += `<rect x="${x + dx}" y="${y}" width=".86" height=".86" rx=".12"${ch === '.' ? ' class="dot"' : ''} style="--c:${x + dx};--r:${y}"/>`;
+      }),
+    );
+    x += g[0].length + 1;
+  }
+  return `<div class="big" aria-hidden="true"><svg viewBox="-.2 -.2 ${x - 0.6} 7.4">${r}</svg></div>`;
 };
 
 /** One-line postal address. */
@@ -877,7 +953,7 @@ const findUs = (c) => {
 
 export const main = (c) => (
   (POPS = c.pops || {}),
-  [hero, build, studio, team, work, map3d, services, recognition, insights, clients, play, contact]
+  [hero, build, studio, team, work, map3d, services, recognition, insights, radar, clients, play, contact]
     .map((f) => f(c))
     .join('\n')
 );
@@ -988,16 +1064,7 @@ export const pages = (c) => {
     ${pageTop('Start a project', 'Tell us about your <em>space.</em>', 'Best decision you’ll make today.')}
     <p class="body">Every great collaboration starts with a conversation. Or write to ${esc(k.email)}, or call ${esc(k.phoneDisplay)}, ${esc(k.hours)}.</p>
     <button type="button" class="brief-cta glass" data-brief><span><b>Planning something big?</b> Fill our detailed project brief, the same sheet our designers start with.</span><i>Open the brief ${arrow}</i></button>
-    <form class="form" id="form">
-      <label>Your name<input id="fName" required autocomplete="name"></label>
-      <label>Company or brand<input id="fCo" autocomplete="organization"></label>
-      <label>Email<input id="fMail" type="email" required autocomplete="email"></label>
-      <label>Phone<input id="fPh" type="tel" autocomplete="tel"></label>
-      <label class="full">What are you planning?<select id="fType">${map(c.enquiry.types, (t) => `<option>${esc(t)}</option>`)}</select></label>
-      <label class="full">A few lines about the project<textarea id="fMsg" placeholder="Timeline, location, size, budget range"></textarea></label>
-      <div class="full"><button class="btn btn-primary" type="submit">Prepare my enquiry ${arrow}</button></div>
-    </form>
-    <div class="done glass" id="done"><h3>Your enquiry is ready.</h3><p>It has not been sent yet. Copy it and email it to ${esc(k.email)}, or open it in your mail app.</p><pre id="dText"></pre><div class="btn-row"><button class="btn btn-primary" type="button" id="copyB">Copy enquiry</button><a class="btn" id="mailB" href="mailto:${esc(k.email)}">Open in mail app</a></div></div>
+    ${enquiryForm(c, 'home')}
   </div>
 </section>`;
 };
@@ -1017,7 +1084,7 @@ export const quick = (c) => {
 <div class="sheet-scrim" id="scrim" hidden></div>
 <div class="sheet glass" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT" hidden>
   <div class="sheet-grab" aria-hidden="true"></div>
-  <div class="sheet-head"><div><p class="sheet-hi" id="sheetHi">Hello!</p><h3 id="sheetT">${esc(q.title)}</h3><div class="sheet-live"><span class="faces">${map([c.team.lead, ...c.team.members.slice(0, 3)], (m) => `<img src="${esc(m.photo)}" alt="" width="28" height="28" loading="lazy">`)}</span><span class="live-t"><b id="sheetClock">--:--</b><span id="sheetTime">${esc(q.text)}</span></span></div></div><button class="btn btn-icon" type="button" data-close aria-label="Close">${icon('close')}</button></div>
+  <div class="sheet-head"><div><p class="sheet-hi" id="sheetHi">Hello!</p><h3 id="sheetT">${esc(q.title)}</h3><div class="sheet-live"><span class="faces" aria-hidden="true">${map([c.team.lead, ...c.team.members.slice(0, 3)], (m) => `<img src="${esc(m.photo)}" alt="" width="28" height="28" loading="lazy">`)}</span><span class="live-t"><b id="sheetClock">--:--</b><span id="sheetTime">${esc(q.text)}</span></span></div></div><button class="btn btn-icon" type="button" data-close aria-label="Close">${icon('close')}</button></div>
   <div class="qa">
     <a class="qa-i" href="tel:${esc(k.phone)}">${icon('phone')}<b>Call</b></a>
     <a class="qa-i" href="https://wa.me/${esc(k.whatsapp)}" target="_blank" rel="noopener">${icon('whatsapp')}<b>WhatsApp</b></a>
@@ -1127,6 +1194,7 @@ export const runtimeData = (c) => ({
     }),
   ),
   contact: c.contact,
+  analytics: c.analytics || {},
   disciplines: c.services.items.map(({ title, short, text, category, model }) => ({
     title,
     short,
@@ -1138,3 +1206,74 @@ export const runtimeData = (c) => ({
   play: c.play,
   chat: { hello: c.quickContact.chatHello, chips: c.quickContact.chatChips, photoTitle: c.quickContact.photoTitle },
 });
+
+/** Pages of the site, in menu order. Paths are relative to the site root
+ *  (sub-pages set <base href> to the root, so these work from any depth). */
+export const PAGES = [
+  { href: 'projects/', label: 'Projects' },
+  { href: 'about/', label: 'About' },
+  { href: 'team/', label: 'Team' },
+  { href: 'services/', label: 'Services' },
+  { href: 'blog/', label: 'Blog' },
+  { href: 'faq/', label: 'FAQ' },
+  { href: 'contact/', label: 'Contact' },
+];
+
+/** The footer every page shares. */
+export const siteFooter = (c) => {
+  const k = c.contact,
+    a = k.address;
+  return `<footer class="foot">
+      <div class="foot-logo"><a href="./" aria-label="Studio MESO home">${logo()}</a></div>
+      <nav class="foot-pages" aria-label="Site"><h4>Explore</h4><ul>${map(PAGES, (p) => `<li><a href="${p.href}">${esc(p.label)}</a></li>`)}</ul></nav>
+      <div><h4>Come say hi</h4><address>${esc(addr(a))}</address><h4>We’re in</h4><p>${esc(k.hours)}, Mon to Sat.</p></div>
+      <div><h4>Write anytime</h4><p><a href="mailto:${esc(k.email)}" data-ev="email">${esc(k.email)}</a></p><h4>Ring us</h4><p><a href="tel:${esc(k.phone)}" data-ev="call">${esc(k.phoneDisplay)}</a></p><h4>WhatsApp</h4><p><a href="https://wa.me/${esc(k.whatsapp)}" target="_blank" rel="noopener" data-ev="whatsapp">Message the studio</a></p></div>
+      <div><h4>Follow</h4>${socials(c)}</div>
+      <div class="legal"><span>© ${c.site.copyrightYear} ${esc(c.site.legalName)}. All rights reserved.</span><span class="legal-links"><a href="privacy/">Privacy</a><button type="button" class="linkish" data-consent-open>Cookie choices</button></span><span>Made with care (and a lot of chai) in Noida.</span></div>
+    </footer>`;
+};
+
+export { btn, arrow, markBg, socials, addr, bigMeso, findUs, member, lbl };
+
+/** The enquiry form (home page pop-up and contact page share it; src/scripts/features/enquiry.js).
+ *  Until contact.enquiryEndpoint is set, nothing is sent from the page: the visitor
+ *  gets a ready-made message to send by WhatsApp or email instead. */
+export const enquiryForm = (c, source) => {
+  const k = c.contact,
+    live = !!k.enquiryEndpoint;
+  const err = (id) => `<span class="enq-err" id="${id}Err" aria-live="polite"></span>`;
+  return `<form class="enq" data-enq data-source="${esc(source)}" novalidate>
+  <p class="enq-sum" role="alert" hidden></p>
+  <div class="enq-grid">
+    <label>Your name *<input name="name" required autocomplete="name" maxlength="120" aria-describedby="${source}NameErr">${err(source + 'Name')}</label>
+    <label>Company or brand<input name="company" autocomplete="organization" maxlength="120"></label>
+    <label>Email *<input name="email" type="email" required autocomplete="email" maxlength="160" aria-describedby="${source}EmailErr">${err(source + 'Email')}</label>
+    <label>Phone<input name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="+91" aria-describedby="${source}PhoneErr">${err(source + 'Phone')}</label>
+    <label class="full">What are you planning?<select name="type">${map(c.enquiry.types, (t) => `<option>${esc(t)}</option>`)}</select></label>
+    <label class="full">A few lines about the project *<textarea name="message" required minlength="10" maxlength="2000" placeholder="Timeline, location, size, budget range" aria-describedby="${source}MessageErr"></textarea>${err(source + 'Message')}</label>
+    <div class="full enq-files">
+      <label class="enq-pick">${icon('camera')}<span><b>Add photos of your space</b> <small>Optional. Up to 8 images, 10 MB each.</small></span><input name="photos" type="file" accept="image/*" multiple class="sr" aria-describedby="${source}PhotosErr"></label>
+      <div class="enq-prev" aria-live="polite"></div>${err(source + 'Photos')}
+    </div>
+    <input name="website" class="enq-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="full enq-actions">
+      <button class="btn btn-primary" type="submit">${live ? 'Send enquiry' : 'Continue'} ${arrow}</button>
+      <a class="btn" href="https://wa.me/${esc(k.whatsapp)}?text=${encodeURIComponent('Hello Studio MESO, I would like to discuss a project.')}" target="_blank" rel="noopener" data-ev="whatsapp">${icon('whatsapp')} WhatsApp us instead</a>
+    </div>
+    <p class="full enq-note">${live ? 'We reply within working hours, usually the same day.' : 'Next, you choose how to send it: WhatsApp or email.'} Fields marked * are required.</p>
+  </div>
+  <div class="enq-ready" hidden tabindex="-1">
+    <h3>Almost there. <em>Your enquiry has not been sent yet.</em></h3>
+    <p>Choose how to send it. Everything you wrote is filled in for you.</p>
+    <div class="enq-actions">
+      <a class="btn btn-primary" data-send="wa" target="_blank" rel="noopener">${icon('whatsapp')} Send on WhatsApp</a>
+      <a class="btn" data-send="mail">${icon('mail')} Send by email</a>
+      <button class="btn" type="button" data-send="copy">Copy text</button>
+    </div>
+    <p class="enq-photos" hidden>Your photos can’t travel inside a link: attach them in WhatsApp or email after it opens.</p>
+    <pre class="enq-text"></pre>
+    <p class="enq-alt">Or call <a href="tel:${esc(k.phone)}" data-ev="call">${esc(k.phoneDisplay)}</a> · ${esc(k.email)}</p>
+    <button class="btn btn-sm" type="button" data-edit>Edit my enquiry</button>
+  </div>
+</form>`;
+};

@@ -29,6 +29,7 @@ To deploy, upload the contents of `dist/` to any static host, such as Netlify, V
 | Turn on the AI chat + WhatsApp     | Deploy `backend/` (see `backend/README.md`), then set `contact.chatEndpoint`                 |
 | Add a place to the globe           | `locations.places` (see `docs/CONTENT-GUIDE.md`)                                             |
 | Add a knowledge-series article     | Put the cover in `public/img/insights/`, then add an entry to `insights.items` (builds `/insights/<slug>/`) |
+| Add or update an event on the radar | `content/events.json` (see `docs/CONTENT-GUIDE.md`; can be refreshed on the host without a rebuild) |
 | Give a project more photos / story | `images`, `text`, `event`, `city`, `year` on the project (shown in its detail view)          |
 | Choose which 3D model a project shows | `model` on a featured project (one of the six service models); consecutive projects with the same model build it together |
 | Edit a service landing page        | `services.items[].seo` in `content/site.json`                                                |

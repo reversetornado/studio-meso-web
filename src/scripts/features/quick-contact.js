@@ -2,7 +2,7 @@
  * Floating MESO mark + one-tap contact sheet.
  *
  * "Send photos of your space" delivery, in order of preference:
- *   1. contact.uploadEndpoint set in content/site.json -> POST multipart/form-data
+ *   1. contact.enquiryEndpoint (the site's one sending address) set in content/site.json -> POST multipart/form-data
  *      fields: name, phone, source, photos[] (see docs/ARCHITECTURE.md)
  *   2. Phones (Web Share with files): opens the share sheet with the photos
  *      attached so the visitor picks Mail or WhatsApp
@@ -70,7 +70,8 @@ async function send() {
   const msg = $('#upMsg');
   const note = `Hello Studio MESO, here are photos of my space.\nName: ${name || '-'}\nPhone: ${phone || '-'}`;
 
-  if (contact.uploadEndpoint) {
+  const endpoint = contact.enquiryEndpoint || contact.uploadEndpoint;
+  if (endpoint) {
     const fd = new FormData();
     fd.append('name', name);
     fd.append('phone', phone);
@@ -78,9 +79,10 @@ async function send() {
     files.forEach((f) => fd.append('photos[]', f, f.name));
     msg.textContent = 'Sending...';
     try {
-      const r = await fetch(contact.uploadEndpoint, { method: 'POST', body: fd });
+      const r = await fetch(endpoint, { method: 'POST', body: fd });
       if (!r.ok) throw new Error(r.status);
       msg.textContent = 'Sent. Thank you, we will call you back.';
+      window.mesoTrack?.('enquiry_sent', { method: 'photos' });
       blip(880, 1, 0.05);
       files = [];
       preview();

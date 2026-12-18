@@ -2,7 +2,7 @@
    layout. Each person's main discipline is written in a light, wide
    gradient line that draws itself in as they arrive. */
 .team-head {
-  margin-bottom: clamp(40px, 6vw, 80px);
+  margin-bottom: clamp(26px, 4vw, 56px);
 }
 .mem-cut {
   position: relative;
@@ -464,7 +464,13 @@
   .mem-cut img {
     display: block;
     width: 100%;
+    /* every photo gets the same box, the person standing on its bottom edge,
+       so each name sits right under its photo and both columns line up
+       whatever the photo's own proportions */
     height: auto;
+    aspect-ratio: 520 / 575;
+    object-fit: contain;
+    object-position: 50% 100%;
     max-height: none;
     margin: 0 auto;
     animation: none;
@@ -480,6 +486,171 @@
     transform: none;
   }
   .mem figcaption {
-    margin-top: 8px;
+    margin-top: 4px;
+  }
+  .crew {
+    row-gap: 36px;
+  }
+}
+
+/* ---------- thought bubbles (tap a team member) ---------- */
+.crew .mem {
+  cursor: pointer;
+  outline: none;
+}
+.crew .mem:focus-visible .mem-cut {
+  outline: 2px solid var(--or);
+  outline-offset: 4px;
+  border-radius: 16px;
+}
+.think {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 0;
+  width: min(220px, 92%);
+  translate: -50% -38%;
+  pointer-events: none;
+  animation: thinkIn 0.6s cubic-bezier(0.34, 1.56, 0.5, 1) both;
+}
+.think p {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 22px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13.5px;
+  line-height: 1.35;
+  font-weight: 500;
+  text-align: center;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+}
+/* the little trailing circles of a thought bubble */
+.think i {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--ink);
+  animation: thinkDot 0.5s cubic-bezier(0.34, 1.56, 0.5, 1) both;
+}
+.think i:nth-child(1) {
+  width: 14px;
+  height: 14px;
+  left: 30%;
+  bottom: -14px;
+  animation-delay: 0.08s;
+}
+.think i:nth-child(2) {
+  width: 8px;
+  height: 8px;
+  left: 24%;
+  bottom: -28px;
+}
+.think.out {
+  animation: thinkOut 0.45s ease-in both;
+}
+@keyframes thinkIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.6);
+  }
+}
+@keyframes thinkDot {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+@keyframes thinkOut {
+  to {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.9);
+  }
+}
+@media (max-width: 760px) {
+  .think p {
+    font-size: 12px;
+    padding: 9px 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .think,
+  .think i,
+  .think.out {
+    animation: none;
+  }
+}
+
+/* MESO-style thought bubble: brand orange, pixel corners, block trail, a little float */
+.think p {
+  position: relative;
+  background: var(--or);
+  color: #fff;
+  border-radius: 6px;
+  padding: 12px 14px 12px 34px;
+  text-align: left;
+  font-weight: 600;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--or) 30%, transparent),
+    0 12px 30px color-mix(in srgb, var(--or) 30%, rgb(0 0 0 / 0.4));
+  /* stepped pixel corners */
+  clip-path: polygon(
+    0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0,
+    calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px,
+    100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%,
+    6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px)
+  );
+  animation: thinkFloat 2.4s ease-in-out infinite;
+}
+/* a tiny pixel spark before the words */
+.think p::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  background: #fff;
+  box-shadow:
+    0 -5px #fff, 0 5px #fff, -5px 0 #fff, 5px 0 #fff;
+  animation: thinkSpark 1.2s steps(2) infinite;
+}
+.think i {
+  border-radius: 2px;
+  background: var(--or);
+}
+.think i:nth-child(1) {
+  width: 12px;
+  height: 12px;
+  bottom: -16px;
+}
+.think i:nth-child(2) {
+  width: 7px;
+  height: 7px;
+  bottom: -29px;
+}
+@keyframes thinkFloat {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes thinkSpark {
+  50% {
+    transform: rotate(45deg) scale(0.8);
+  }
+}
+@media (max-width: 760px) {
+  .think p {
+    padding: 9px 11px 9px 28px;
+  }
+  .think p::before {
+    left: 10px;
+    transform: scale(0.8);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .think p,
+  .think p::before {
+    animation: none;
   }
 }

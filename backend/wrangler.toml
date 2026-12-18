@@ -8,6 +8,12 @@ compatibility_flags = ["nodejs_compat"]
 ALLOWED_ORIGINS = "https://studiomeso.co.in,https://www.studiomeso.co.in"
 CLAUDE_MODEL = "claude-opus-5-5"
 WA_TEMPLATE = "meso_lead_alert"
+CLAUDE_FAST_MODEL = "claude-haiku-5-5"   # enquiry triage and auto-reply line (src/ai.js)
+AI_TRIAGE = "on"
+AUTO_REPLY = "on"                       # needs RESEND_API_KEY + REPLY_FROM
+DAILY_DIGEST = "on"                     # one WhatsApp summary a day (health alerts always go)
+VOICE_AUTODIAL = "off"                  # "on": website call-backs ring the studio phone (Twilio)
+# PUBLIC_URL = "https://api.studiomeso.co.in"  # set once the custom domain is live (Twilio signatures)
 
 [[d1_databases]]
 binding = "DB"
@@ -17,6 +23,10 @@ database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
 [[r2_buckets]]
 binding = "PHOTOS"
 bucket_name = "meso-enquiry-photos"
+
+# Daily job at 9:00 IST (03:30 UTC): retry Supabase pushes, health check, digest.
+[triggers]
+crons = ["30 3 * * *"]
 
 [observability]
 enabled = true

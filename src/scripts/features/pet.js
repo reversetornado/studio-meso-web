@@ -12,6 +12,7 @@
  * there are well over a hundred in total. Anger cools down over time and
  * stroking calms him faster.
  */
+import { state } from '../core/state.js';
 import { $$, reducedMotion } from '../core/util.js';
 import { blip } from './audio.js';
 
@@ -478,23 +479,19 @@ export function initPets() {
   let ly2 = scrollY,
     lt = performance.now(),
     dz = 0;
-  addEventListener(
-    'scroll',
-    () => {
-      // sampled every ~120ms: reading scrollY on every scroll event forced a
-      // page layout each time and made scrolling stutter
-      const now = performance.now();
-      if (now - lt < 120) return;
-      const v = Math.abs(scrollY - ly2) / Math.max(1, now - lt);
-      ly2 = scrollY;
-      lt = now;
-      if (v > 6 && now - dz > 6000) {
-        dz = now;
-        all('dizzy');
-      }
-    },
-    { passive: true },
-  );
+  // sampled on a slow timer from the position main.js already read each
+  // frame: reading scrollY here forced a full page layout mid-scroll
+  setInterval(() => {
+    const now = performance.now();
+    const y = state.y;
+    const v = Math.abs(y - ly2) / Math.max(1, now - lt);
+    ly2 = y;
+    lt = now;
+    if (v > 6 && now - dz > 6000) {
+      dz = now;
+      all('dizzy');
+    }
+  }, 150);
 
   // theme and sound toggles
   new MutationObserver(() => all('light')).observe(document.documentElement, { attributeFilter: ['data-theme'] });

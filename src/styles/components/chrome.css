@@ -468,3 +468,33 @@
     pointer-events: none !important;
   }
 }
+/* home page: the menu also lists the sections of this page, so keep it on every width */
+body:not(.sub) .burger {
+  display: inline-flex;
+}
+.menu-sec {
+  margin-top: 18px;
+}
+.menu-sec > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.menu-sec a {
+  text-decoration: none;
+  font-size: 14px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--btn);
+}
+.menu-sec a:hover {
+  background: var(--btn-h);
+}
+.foot-pages ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}

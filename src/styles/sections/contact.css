@@ -80,17 +80,51 @@
   padding-top: 24px;
 }
 .big {
-  font-size: clamp(56px, 13vw, 190px);
-  font-weight: 400;
-  letter-spacing: -0.005em;
-  line-height: 0.8;
-  margin: 50px 0 0;
-  text-align: center;
-  background: linear-gradient(180deg, var(--rim-c), transparent 85%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  margin: 50px auto 0;
+  width: min(100%, 1100px);
   user-select: none;
+  pointer-events: none;
+  /* faded: strong at the top, gone at the bottom */
+  -webkit-mask: linear-gradient(180deg, #000 10%, transparent 92%);
+  mask: linear-gradient(180deg, #000 10%, transparent 92%);
+}
+.big svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.big rect {
+  fill: var(--ink);
+  opacity: 0.1;
+  animation: bigWave 6s ease-in-out infinite;
+  animation-delay: calc(var(--c) * 0.12s + var(--r) * 0.05s);
+}
+.big rect.dot {
+  fill: var(--or);
+  opacity: 0.55;
+  animation-name: bigDot;
+}
+/* a soft band of light sweeps through the letters, block by block */
+@keyframes bigWave {
+  0%,
+  70%,
+  100% {
+    opacity: 0.1;
+  }
+  20% {
+    opacity: 0.34;
+    fill: var(--or);
+  }
+}
+@keyframes bigDot {
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .big rect {
+    animation: none;
+  }
 }
 @media (max-width: 900px) {
   .foot {
@@ -1989,36 +2023,62 @@ html[data-hat='party'] .m-ant {
   font-weight: 600;
   color: var(--or);
 }
-/* a staircase of blocks climbing to the next level */
-.fin-steps {
+/* the MESO mark growing from the ground, in a loop (sections.mjs finMark) */
+.fin-mark {
   display: flex;
-  align-items: flex-end;
   justify-content: center;
-  gap: 6px;
-  height: clamp(60px, 8vw, 100px);
   margin: clamp(26px, 4vw, 44px) 0;
 }
-.fin-steps i {
-  width: clamp(14px, 2vw, 22px);
-  height: calc((var(--i) + 1) * 14%);
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--or) calc(30% + var(--i) * 10%), transparent);
+.fin-mark svg {
+  width: clamp(96px, 13vw, 170px);
+  height: auto;
+  overflow: visible;
+}
+.fin-mark rect {
+  fill: var(--or);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
   transform: scaleY(0);
-  transform-origin: bottom;
+  opacity: 0;
 }
-.finale.in .fin-steps i {
-  animation: finStep 3.6s cubic-bezier(0.34, 1.5, 0.5, 1) calc(1.6s + var(--i) * 0.1s) infinite;
+.fin-mark .fin-ground {
+  fill: var(--line);
+  transform: none;
+  opacity: 1;
 }
-@keyframes finStep {
+.finale.in .fin-mark rect:not(.fin-ground) {
+  animation: finGrow 5.2s cubic-bezier(0.34, 1.5, 0.5, 1) calc(1.4s + var(--d)) infinite;
+}
+.finale.in .fin-mark svg {
+  animation: finBreath 5.2s ease-in-out 1.4s infinite;
+}
+@keyframes finGrow {
   0% {
     transform: scaleY(0);
+    opacity: 0;
   }
-  20%,
-  80% {
-    transform: scaleY(1);
+  14%,
+  78% {
+    transform: none;
+    opacity: 1;
   }
+  92%,
   100% {
-    transform: scaleY(0);
+    transform: translateY(6%) scaleY(0);
+    opacity: 0;
+  }
+}
+@keyframes finBreath {
+  0%,
+  30% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-6px) scale(1.06);
+  }
+  70%,
+  100% {
+    transform: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2027,9 +2087,13 @@ html[data-hat='party'] .m-ant {
     transform: none;
     transition: none;
   }
-  .fin-steps i {
+  .fin-mark rect {
     transform: none;
+    opacity: 1;
     animation: none !important;
+  }
+  .finale.in .fin-mark svg {
+    animation: none;
   }
   .finale.in .fin-h em {
     animation: none;
@@ -2122,5 +2186,261 @@ html[data-hat='party'] .m-ant {
   }
   .findus-map {
     min-height: 240px;
+  }
+}
+
+/* "Priority" flag on the first inbox row */
+.ox-pri {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font: 700 10px/1.6 var(--mono, monospace);
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--or);
+  vertical-align: 1px;
+}
+/* BD team, day and night: a small sun that turns into a moon and back */
+.ox-bd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 52ch;
+  margin: -8px 0 18px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink2);
+}
+.ox-bd-ic {
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ffb547;
+  box-shadow: 0 0 14px rgb(255 181 71 / 0.6);
+  overflow: hidden;
+  animation: oxSun 6s ease-in-out infinite;
+}
+.ox-bd-ic i {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  top: -6px;
+  left: 30px;
+  background: var(--bg);
+  animation: oxMoon 6s ease-in-out infinite;
+}
+@keyframes oxSun {
+  45%,
+  95% {
+    background: #e9e4f5;
+    box-shadow: 0 0 12px rgb(233 228 245 / 0.45);
+  }
+  0%,
+  40%,
+  100% {
+    background: #ffb547;
+  }
+}
+@keyframes oxMoon {
+  45%,
+  90% {
+    left: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ox-bd-ic,
+  .ox-bd-ic i {
+    animation: none;
+  }
+}
+
+/* ---------- festive zone, compact ----------
+ * One card: greeting and countdown on the left, the playable scene on the
+ * right. The extra lines (time of day, where, next festivals) step aside. */
+.season-card {
+  min-height: 0;
+  gap: clamp(18px, 3vw, 40px);
+  align-items: center;
+  padding: clamp(22px, 3.4vw, 44px);
+  border-radius: 28px;
+}
+.season h2 {
+  margin-top: 14px;
+  font-size: clamp(32px, 4vw, 60px);
+}
+.season-t > p:not(.season-k):not(.season-tod) {
+  margin-top: 12px;
+  font-size: 15px;
+}
+.season-where,
+.season-tod,
+.season-next,
+.season-any {
+  display: none;
+}
+.season-count {
+  margin-top: 18px;
+  gap: 8px;
+}
+.season-count span {
+  min-width: 62px;
+  padding: 9px 8px 8px;
+  border-radius: 12px;
+}
+.season-count b {
+  font-size: clamp(22px, 2.2vw, 30px);
+}
+.season-scene {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+#seasonScene {
+  touch-action: pan-y;
+  cursor: grab;
+}
+.season-full {
+  gap: 8px;
+}
+.season-full .ic {
+  width: 16px;
+}
+@media (max-width: 760px) {
+  .season-card {
+    grid-template-columns: 1fr;
+  }
+  .season-scene canvas {
+    max-width: 240px;
+    height: auto;
+  }
+}
+
+/* ---------- the screensaver ---------- */
+.saver {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  background:
+    radial-gradient(120% 80% at 50% 110%, #2a1d33 0%, transparent 60%),
+    linear-gradient(#0c0a12, #15111d);
+  color: #fff;
+  overflow: hidden;
+  cursor: none;
+}
+.saver.on {
+  display: block;
+  animation: saverIn 0.8s ease both;
+}
+.saver:hover {
+  cursor: default;
+}
+.saver-snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.saver-scene {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: min(46vh, 520px);
+  width: auto;
+  aspect-ratio: 300 / 340;
+  translate: -50% 0;
+  image-rendering: pixelated;
+}
+.saver-clock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14vh;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+.saver-clock b {
+  font: 300 clamp(72px, 15vw, 220px) / 0.9 var(--sans);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.saver-clock span {
+  font: 500 clamp(13px, 1.3vw, 18px) var(--mono, monospace);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.saver-thought {
+  position: absolute;
+  left: 8vw;
+  right: 8vw;
+  top: calc(14vh + clamp(72px, 15vw, 220px) + 70px);
+  margin: 0;
+  text-align: center;
+  font: 400 clamp(18px, 2vw, 28px) / 1.35 var(--sans);
+  color: #ffd2c2;
+  opacity: 0;
+  pointer-events: none;
+}
+.saver-thought.in {
+  animation: saverThought 20s ease both;
+}
+.saver-x {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.saver:hover .saver-x,
+.saver-x:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .saver-x {
+    opacity: 0.7;
+  }
+}
+@keyframes saverIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes saverThought {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  8%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .saver-thought.in {
+    animation: none;
+    opacity: 1;
   }
 }

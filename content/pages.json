@@ -1,0 +1,448 @@
+{
+ "_readme": "Copy from the old WordPress site (www.studiomeso.co.in), imported word for word on 2026-12-18. Used by src/render/pages.mjs for /about/, /faq/ and /services/.",
+ "about": {
+  "intro": [
+   "We are a multidisciplinary design studio specializing in the field of Communication Design. We are an inspired team working towards finding design solutions for a client which includes functionality, aesthetics, communication and standardization.",
+   "We believe that design is core of all businesses making it fun, young, stimulating and appealing. Design can help you say your story and give you solutions, simply.We not only work on a project basis for specific design solutions, but if client so wishes are happy to hand hold the client in converting design solutions to product deliverable. We look forward to an opportunity to understand your design needs better and see if there is potential for us do something together."
+  ],
+  "honours": [
+   {
+    "h": "India International Garment Fair (IIGF), 2020",
+    "p": [
+     "Laxmipati Group- Bronze Award"
+    ]
+   },
+   {
+    "h": "PNB Heritage( PNB Dharohar) 2018-19, PNB HQ,Dwarka, Delhi Tender: Tender awarded by Punjab National Bank",
+    "p": [
+     "Studio MESO, won a nationwide pitch to design a corporate and heritage museum for one of India’s second-largest PSU Banks, PUNJAB NATIONAL BANK in the year 2018. Located at the bank’s Headquarters in Dwarka in Delhi, PNB Heritage (PNB Dharohar) a landmark project marking the completion of 125 years of Punjab National Bank glorious history, present and future vision was conceptualized, designed and detailed by Studio MESO over last year.",
+     "A proud moment for our team and realization for Shri Sunil Mehta’s (MD, PNB) vision, the Corporate Museum was inaugurated by the Shri Anuraag Thakur, Minister of State for Finance, on 30th September 2019 at Punjab National Bank’s Head Quarter, located in Sector 10, Dwaraka, Delhi.",
+     "This museum portrays the historical narrative related to the events leading to the establishment of the Bank and working in the past years of its banking existence depicting Bank’s legacy, adoption of financial management as per the economic policy of the GOI, modernization of banking practices and the expansion of its horizons.",
+     "Spread across three floors/ Galleries namely Sanrachna, Sankalpa & Sampada. of 100sqm area each is a narrative through time. The inception of the concept has been the state of the art portrayal, modern and technology-driven to complement the existing world-class building architecture of the new PNB corporate head office. Marked by an iconic installation called” The Growing tree”, it is an embodiment of the bank’s pre-Independence origin, evolution and vastness of the 2nd largest National bank of our country.",
+     "The Growing tree or Tree of Progression forms an integral part of PNB Heritage Museum where it not only adds to the visual highlight but it also works as ‘Sutradhar’ in narration connecting all the three levels at the museum visually and conceptually."
+    ]
+   },
+   {
+    "h": "Indian Fashion Jewellery & Accessories Show (IFJAS), 2019",
+    "p": [
+     "K Rocks- Gold award"
+    ]
+   },
+   {
+    "h": "Indian Handicrafts and Gifts Fair (Spring) 2019 , Promoted by (EPCH) Export Promotion Council for Handicrafts",
+    "p": [
+     "MONA B, Raghav Home Fashions- Bronze award",
+     "Sia Crafts- Gold award"
+    ]
+   },
+   {
+    "h": "Indian Handicrafts and Gifts Fair (Autumn) 2018 , Promoted by (EPCH) Export Promotion Council for Handicrafts",
+    "p": [
+     "Awarded Best Display in the category of Fashion and Accessories : GOLD AWARD for MONA B, Raghav Home Fashions."
+    ]
+   },
+   {
+    "h": "Ambiente India 2018",
+    "p": [
+     "Gift World – Gold award"
+    ]
+   },
+   {
+    "h": "Indian Handicrafts and Gifts Fair (Autumn) 2017, Promoted by (EPCH) Export Promotion Council for Handicrafts",
+    "p": [
+     "Awarded Best Display in the category of Fashion and Accessories : GOLD AWARD for Bag Studio, Patodia Organics."
+    ]
+   },
+   {
+    "h": "REWARI STEAM CENTRE, National Rail Museum, New Delhi July 2014 Tender Awarded by RITES & National Rail Museum",
+    "p": [
+     "This is a pioneering project with an initiative of the National Rail Museum, New Delhi, the purpose of the project was to develop a Master Plan for India’s first working museum dedicated to Steam Locomotives. A final Design proposal submitted to develop a Master Plan for major up gradation of existing working Steam Loco Shed at Rewari, Northern Railway into a modern, attractive and World Class Steam Centre as a Heritage Museum, Knowledge Centre and a functional Maintenance Depot of MG and BG Steam Locos.",
+     "Indian Railways have planned to develop Rewari Steam Centre as an important Tourist destination for Steam Rail Heritage, showcasing working full size Steam Locos of different types and makes and other related exhibits creating an environment of Steam Heritage. A Project Commissioned by National Rail Museum & RITES. This was done in collaboration with Aishwarya Tipnis Architects.",
+     "The work involved the preparation of measured drawings, condition assessment, development of design proposals (architectural, interior, way finding, museum layout and landscaping) as well as good for construction drawings as part of the masterplan was completed in October 2014"
+    ]
+   }
+  ],
+  "people": [
+   {
+    "bio": [
+     "Kajal (Jain) Gutgutia is the principal of Studio MESO and the driving force behind its incubation. Having founded Studio MESO in 2012, Kajal is driven to create human centric solutions with aesthetic appeal. With over 16 years of experience in spatial and communication design across various verticals like exhibitions, cinemas, restaurants and experiential environments, Kajal extends her vision of empowering institutions, organizations and entrepreneurs through a journey of creative interventions and resolutions. She is from the Class of ’04 of National Institute of Design, Ahmedabad and has had experience of working with prestigious clients like PVR cinemas, TATA Motors, Indo German Chamber of Commerce(IGCC), Hero Moto, Samsung, Coke, DCM Shriram CL, Nerolac etc. to name a few.",
+     "Strongly influenced by building intriguing narratives, her forte lies in creating branding stories, conceptual spaces and meaningful experiences.Her role and responsibility at Studio MESO is to look into design ideation, work methodology and implementation processes involved across four verticals of business. Beyond this she also strives and make sure each and every individual is pushed to excel and is always encouraged to walk that extra mile to deliver their best."
+    ],
+    "name": "Kajal Gutgutia",
+    "role": "Founder & Principal",
+    "photo": "img/people/kajal-gutgutia.webp",
+    "alt": "Kajal Gutgutia, Founder & Principal at Studio MESO"
+   },
+   {
+    "bio": [
+     "Mr. S.K Jain retired as Chief Engineer from EME (Electrical and Mechanical Engineers) wing of the Indian army and leads our project management and advisory work. He brings with him a wealth of experience spanning 4 decades, in getting large projects executed and build systems and processes to supervise these projects. At Studio MESO, Mr. Jain, has built a strong back-end to manage and control projects in an effective manner. His maturity, technical knowledge and integrated methods brings stability and depth in our perception of project implementation, management and fulfilment."
+    ],
+    "name": "Satish Kumar Jain",
+    "role": "Head: Project Management",
+    "photo": "img/people/satish-kumar-jain.webp",
+    "alt": "Satish Kumar Jain, Head: Project Management at Studio MESO"
+   },
+   {
+    "bio": [
+     "Aaditya is an investment banker with 16 years of experience in the domain. He has a vast exposure to multiple industries and has worked with prestigious organizations like SBI Capital Markets, Axis Capital and Edelweiss Financial Services Ltd. In his last role, he headed the North India investment banking business Edelweiss. He also brings with him a keen understanding of scaling service businesses and building organizations. In terms of his educational background, Aaditya is a Chartered Accountant and an MBA from MDI Gurgaon. He has a deep interest in understanding different business models and is also a prolific investor with an enviable track record. At Studio MESO he has brought with him a strategic long term orientation in building the business and has helped us define our business lines, areas of focus and growth strategies."
+    ],
+    "name": "Aaditya Gutgutia",
+    "role": "Strategy Advisor & Mentor",
+    "photo": "img/people/aaditya-gutgutia.webp",
+    "alt": "Aaditya Gutgutia, Strategy Advisor & Mentor at Studio MESO"
+   },
+   {
+    "bio": [
+     "Umeet is our financial and legal consultant who helps us around with our accounting, taxation, compliance and legal requirements. She is the principal of M/s Umeet Kaur & Associates which is an integrated Corporate Law and Secretarial Firm. The Firm is piloted by CS Umeet Kaur, who is a Fellow Member of ICSI and Master Degree holder in Business Policy & Corporate Governance."
+    ],
+    "name": "Umeet Kaur",
+    "role": "Financial consultant",
+    "photo": "img/people/umeet-kaur.webp",
+    "alt": "Umeet Kaur, Financial consultant at Studio MESO"
+   },
+   {
+    "bio": [
+     "Jitendra is a Microsoft certified Systems Administrator and acts as an IT infrastructure backbone for our team and helps us with all our software and hardware needs and helps us be online. He ensures us with our data security needs and enables our teams to work consistently and smoothly without any hitch."
+    ],
+    "name": "Jitender Kumar",
+    "role": "IT Infrastructure Consultant",
+    "photo": "img/people/jitender-kumar.webp",
+    "alt": "Jitender Kumar, IT Infrastructure Consultant at Studio MESO"
+   },
+   {
+    "bio": [
+     "Sonali is our Legal advisor who helps us with our contracts and legal processes.She is an advocate practicing in the High Court of Delhi and Supreme Court of India with experience in civil & commercial dispute resolution and advisory. She graduated in B.A. (Hons) English from Jesus & Mary College, University of Delhi and thereafter completed L.L.B from Faculty of Law, University of Delhi."
+    ],
+    "name": "Sonali Jain",
+    "role": "Legal Advisor",
+    "photo": "img/people/sonali-jain.webp",
+    "alt": "Sonali Jain, Legal Advisor at Studio MESO"
+   }
+  ]
+ },
+ "faq": {
+  "intro": "If you’re going to invest in your business, it’s worth spending some extra money to partner with someone who has the necessary skills, expertise, creativity, and attention to dedicate to you and your business goals.",
+  "items": [
+   {
+    "q": "What is your designing process like?",
+    "a": [
+     "In order to provide best design service to our clients across our disciplines ranging from exhibitions, experience centers, museums, retail formats, corporate offices and restaurants, understanding the need is our the first most priority. We start with basic research and finding out more about the discipline and subject matter with the help of various tools and brainstorming methods. On the basis of a benchmarking derived from it, we begin our design process of ideation, conceptualization, mood boardetc. Which is further detailed out in terms of planning, measurements and essentials fixtures or fitments. It’s very important for us to 3D visualize the thought, so our clients can see a real-time simulation of our designs into the relevant space and is able to comprehend it. Once the design idea is finalized, we detail the design into technical drawings and bill of quantities for the evaluation and estimation for the cost of the project. During this cost are aligned to meet the expectation of the client, wherever required and necessary. We keep the client in loop in terms of various finishes, materials or methods which may impact overall costing in the project. We also help in identifying the relevant vendors or contractors who can be best fit to get the project executed. These execution teams are vetted and researched out through our vast network of multiple years of experience in/ with corporates, professionals and KYC forms provided as part of our design services. We not handhold the clients in managing the execution process by monitoring and supervising the wherever required and possible. We also have a team of seasoned site managers who can also help in managing the day to day activities at site mapping out PERT Chart, entry of labour / materials and maintaining timelines for sound completion of the project."
+    ]
+   },
+   {
+    "q": "Which all design services do you offer?",
+    "a": [
+     "We are a multi-specialty B2B design studio catering to four primary lines of businesses namely, Museums, Exhibitions, Stores (Retail and Restaurants) and Office spaces. We are an integrated service provider with capabilities to give design solutions on branding, theming, space design, architectural drawing and full project management capabilities. For exhibitions and in some select cases for our regular clients we even undertake turnkey responsibilities"
+    ]
+   },
+   {
+    "q": "Can I work with studio MESO if I don’t live in Delhi?",
+    "a": [
+     "Although our services are pan India, but as of now we have our offices only in Delhi and any full time role with our Organization will need to be based out of Delhi. We also work with collaborators on specific assignment, and can look at specific project related assignments to be done from locations outside Delhi."
+    ]
+   },
+   {
+    "q": "Who will be handling my project? Do you have a team?",
+    "a": [
+     "We have a team of Designers, architects, material experts and various vertical heads, software specialists and site supervisors who work in a matrix format based on the nature of the project and industry vertical for which the work needs to be done. You can a brief of our team on “Team” Section of the website."
+    ]
+   },
+   {
+    "q": "When will you be working on my project?",
+    "a": [
+     "We are fully equipped to start as soon as you want. We have the ability to scale up and scale down and use our network of service providers, subject matter experts and others to chip in, even the work flow is higher. Once we understand the specific work requirement, we will be happy to get back to you with expected timelines on execution."
+    ]
+   },
+   {
+    "q": "What will you need from me during the process?",
+    "a": [
+     "We work with clients who want to manage every part of the design process and want the space to be an expression of the thoughts in their mind to clients who want us to come out with a completely novel concept, idea and execute it. The degree of your involvement is your choice.",
+     "Anyhow, we will seek periodic feedback at all important milestones, like approval of design, budgets, tendering process, identification of vendors etc."
+    ]
+   },
+   {
+    "q": "How can I guarantee that our project together will be success?",
+    "a": [
+     "Studio MESO is an extremely employee centric organization, and we have inculcated highest degree of ownership to serve the client in each of our employee. The team is geared and committed to fulfill client’s specific requirements, changes and will always go beyond the job brief also to get things done.",
+     "In addition we have a strong project monitoring and coordination methodology to identify bottlenecks, periodic reviews to make sure that problem areas are identified in time and suitably addressed."
+    ]
+   },
+   {
+    "q": "How do I start with you?",
+    "a": [
+     "You can reach us at hey@studiomeso.co.in and one of our team members will reach out to you. Alternatively, you may directly write to the principle Kajal Jain on kajal@studiomeso.co.in with your query and she will directly connect with you."
+    ]
+   },
+   {
+    "q": "What if I hate the result?",
+    "a": [
+     "It is an iterative process and we help you through, with sketches, 2-D drawings and 3-D visualisations to give you a complete handle of how the end product will look like before we any work on the site or ground is started. Till that time, iterations are possible to do minor and major changes to ensure that we get the solution as per your requirements.",
+     "We are one of the best design studios in Delhi and are geared to understand client requirements and convert them into visual images."
+    ]
+   },
+   {
+    "q": "What if i just need you to help me analyze my current brand?",
+    "a": [
+     "We will be very happy to interact, understand and share our views on the same. It is always fun to know about exciting businesses and exciting brands."
+    ]
+   },
+   {
+    "q": "Is your service end to end solution? And what does it entail?",
+    "a": [
+     "It is an integrated solution and we do help clients reach the end goal. From concept, to design, to visualisation, rate analysis, procurement and project management our teams are geared to take care of each part of the business.",
+     "We are also one of the leading exhibition designers and where we do turnkey solutions. We also do turnkey solutions for some of our on-going established clients on a case to case basis."
+    ]
+   },
+   {
+    "q": "Do you offer only design consultancy service?” Are there any benefits in that?",
+    "a": [
+     "We are one of the top space design company in Delhi and we do offer design consultancy services where it involves physical spaces and branding and design materials for the client. We are one of the leading retail design firm and one of the leading restaurant design firm and work with our clients in designing their menu, rate cards, promotion materials and specific client centric events."
+    ]
+   },
+   {
+    "q": "How do i check the process and progress of my project?",
+    "a": [
+     "It is an involved process and we keep the clients informed at all points of time with respect to the progress through planned presentations for agreement and consent. At any stage please feel free to contact your project lead or the principal to know the exact status. We are also in the process of getting our project management tools, technology tools and ERP integrated and very soon we will be able to provide access to project progress on a user friendly digital interface also."
+    ]
+   },
+   {
+    "q": "I need something designed as of yesterday? Can you help me?",
+    "a": [
+     "Ha ha!! Who doesn’t. Give us a call, drop a mail, let’s chat. Let’s see what we can do."
+    ]
+   }
+  ]
+ },
+ "services": [
+  {
+   "oldSlug": "museums-experiential-spaces",
+   "title": "Museums & Experiential Spaces",
+   "category": "Museums & experiential spaces",
+   "blocks": [
+    {
+     "p": "Museums & Experience Centers are a showcase of heritage, innovation, technology or even successful entrepreneurial journeys. Museums known as Cultural and educational vehicles, these institutions are of State, National and International pride & importance, which is often a repository of valuable artefacts, collections and tableau of historical events."
+    },
+    {
+     "q": "Museums like theatres and libraries are a means to freedom”—Wendy Beckett"
+    },
+    {
+     "p": "Be it government or private, Museums are institutions governed by larger interests of training, enlightening and involving patrons from all walks of life. Attracting a huge number of school children, foreign nationals, cultural enthusiasts, researchers, engineers etc., museums are an important location on a country’s orcity’s travel map and thus become hubs of tourism. Thus, becoming a hub of tourism not only for foreign tourists but for the general population as well."
+    },
+    {
+     "p": "In the Corporate world, the emerging trend of Experience Centers or Corporate Museums have become platforms to build brand equity and customer connection. These interpretative and immersive environments are permanent displays of history, achievement and innovation to reinstate trust in targeted audiences like employees, business partners, franchisee owners, sales representatives etc."
+    },
+    {
+     "q": "The heart is a museum, filled with the exhibits of lifetime’s loves”—Daine Ackerman"
+    },
+    {
+     "p": "Design Intervention in these roots at the very conception or idea of these centers, as they demand larger involvement from the management, stakeholders and decision makers, whether cultural or corporate. It influences past interpretation, current perceptions and future projections as it expands historical legacy, innovation stories from past to future, curates inspirational or successful stories and corporate social responsibility all in one. Experience Centers are strong platforms storytelling involves presenting information, facts & figures of visual, textual or anecdotal representation in a manner, that allows for better understanding and creates lasting impressions. Studio MESO is proficient in constructing concepts in Experience Centres – fusing sales, interest and education to prove visitor engagement into a multisensory spatial experience to create a company persona or even future conjecture."
+    },
+    {
+     "p": "Keeping up with the advancing times, we are moving to a Phygital (Physical + Digital) customer experience in our projects, which marries the best aspects of both online and offline environments. Going Phygitalinvolves using technology in physical environments to completely transform the user experience using the 3 I’s – ‘immersion’ with ‘immediacy’ to increase ‘interaction’. Having also been successfully implemented in our PNB Heritage Museum project, Phygital environments straddle both the brick-and-mortar and digital worlds."
+    },
+    {
+     "p": "Our methodology varies from client to client, however here are a few key points, we go by:"
+    },
+    {
+     "ul": [
+      "Research and Curation",
+      "Narrative and Conceptual Narrative",
+      "Evaluation for Conservation of artefacts or collections",
+      "Spatial Planning and Assessment",
+      "Exhibit & Display Design",
+      "Content and Graphic Integration",
+      "Branding & Communication strategy",
+      "Integration of MEP services",
+      "Integration of Interactive IT concepts"
+     ]
+    }
+   ]
+  },
+  {
+   "oldSlug": "exhibitions-events",
+   "title": "Exhibitions & Events",
+   "category": "Exhibitions & events",
+   "blocks": [
+    {
+     "p": "Exhibitions and Events are a platform for large marketing and meeting forums both locally and Internationally. Exhibitions stall solutions entails design of visual narratives in the form of Thematic Pavilion, Exposition Design or even Corporate/ Brand Showcase. It can span from visitor centers, heritage parks, themed entertainment, public venues, trade shows, corporate environments and expositions."
+    },
+    {
+     "q": "“Design is the intermediary between information and understanding”- Hans Hofmann."
+    },
+    {
+     "p": "Spanning across various creative fields, Exhibition Design requires an integration of the spatial design of the booth with an overarching concept to meet the requirements of various services and businesses. It is important to have a well-thought design strategy for exhibitions and events by planning in advance and having a unique theme/ product-based idea tailor-made to suit each client’s needs."
+    },
+    {
+     "q": "“Design is thinking made visual”- Saul Bass, graphic designer and a design thinker"
+    },
+    {
+     "p": "Empowering clients, through design thinking and planning can make sure each idea is unique, relevant to the business/ trade and realistic to implement. Bringing together a multidisciplinary repertoire of design services, Studio MESO has often shown skills to make Exhibitions and events are fruitful to embolden client’s portfolios. We bring in a fresh perspective to stand out among the loud marketing tools used at Exhibitions. Our long-standing clientele is proof of our relationship and trusted end to end service module, assisting them right from the concept to the execution stage in Delhi NCR and across India. We have also won multiple awards over years in exhibitions across India. In the post-pandemic scenario where physical exhibitions were not happening, we also extended our expertise to the Virtual Exhibitions format, wherein we offer to display our clients’ products in a virtual booth and provided clickable links within the Virtual Booth that hyperlink to the product details.This also proved to be a successful venture, where our virtual booth designs for Patodia Organics LLPwon Gold award in the category of Bags and Accessories in both IHGF Spring and AutumnVirtual Exhibitions 2020."
+    },
+    {
+     "h": "Few pointers to headway are as follows: Design Assessment:"
+    },
+    {
+     "ul": [
+      "Understanding client’s requirements",
+      "Comparative Analysis of similar brands",
+      "Study of exhibition platform and organizers guidelines",
+      "Crafting amoodboard with efficient layout for the client products along with relevant reference photos, andappropriate colour palettes"
+     ]
+    },
+    {
+     "h": "Ergonomic Environment Design:"
+    },
+    {
+     "ul": [
+      "Conceptualization and narrative building for the brand",
+      "Design visualization (Sketches,3D rendition and walkthroughs)",
+      "Ergonomic and user-friendly format & design",
+      "Adding visual elements and graphics",
+      "Integration of Services",
+      "Design Detailing",
+      "Selection of appropriate materials",
+      "Supervision and execution"
+     ]
+    }
+   ]
+  },
+  {
+   "oldSlug": "stores-restaurants",
+   "title": "Stores & Restaurants",
+   "category": "Stores & restaurants",
+   "blocks": [
+    {
+     "p": "Stores & Restaurants are truly designing, Retail Strategy! Synonymous to marketing and merchandising, Retail Strategy is pertinent for all formats whether big or small, modest or luxurious and high-street or shop in shop."
+    },
+    {
+     "q": "“To whom does design address itself: to the greatest number, to the specialist of an enlightened matter, to a privileged social class? Design addresses itself to the need.” –Charles Eames"
+    },
+    {
+     "h": "Planning stores and restaurants covers all about customer intervention and interaction andunderstanding their psychology of buying into a concept. Largely dependent on the aesthetics, it also revolves around creating remarkable customer experiences. Whether it is Hypermarkets, White goods, Fashion, Telecom, Specialty Store or F&B outlets, all are important points where the customers’ journey is extremely vital, right down to the smallest possible details of the visuals, feel, operations and service. Design thinking interlaces the Retail tactic into stores & restaurants which can help in achieving greater goals in terms of information, decision making, engagement, sales, impulse buying and even entertainment. Any retail store has to account for a complete journey of his patron, so there aren’t gaps in interpolation. Especially F&B formats like Restaurants, Cafes, QSRs see rising drift towards making conscious decisions on innovative and out of the box culinary experiences to entice patrons every now and then. The F & B Industry sees huge impact on the styling, theming and formats of concept outlets wherein aesthetics plays a paramount role in enhancing takeaways, casual dining, coffee bars and fine dining experiences. As designers with know-how in Retail including F&B of over 15years, we bring understanding of this industry looking at benchmarking, gap analysis, SWOT reports specific to formats to strengthen our research and concepts. We utilize best tools illustrating design ideas integrating research, branding, MEP services and even technology to stay relevant in the times to come. We used the Lockdown period as a fine opportunity to keep our market presence alive by hosting and curating Webinars upon various topics centred around Retail, whether it was about the Future of Retail or Automation in Retail, or Solutions for the Restaurant sector in a post-pandemic scenario. We engaged with multiple professionals in the various fields of Retail to understand and analyse their thoughts on the responses of the Retail sector to the pandemic. How we help: Design Benchmarking & Analysis:"
+    },
+    {
+     "ul": [
+      "Comparative Analysis of similar brands",
+      "Study of location and format of the outlet",
+      "Better BOH & FOH ratio",
+      "Better circulation and layout",
+      "Brand positioning as per target audience",
+      "Brand building exercise"
+     ]
+    },
+    {
+     "h": "Immersive Environment Design:"
+    },
+    {
+     "ul": [
+      "Conceptualization and Story building for the brand",
+      "Theme based design",
+      "Introducing signature and striking elements",
+      "Ergonomic and user-friendly format & design",
+      "Integration of MEP services and IT services",
+      "Achieving brand visibility with interesting visual elements",
+      "Supervision during execution"
+     ]
+    },
+    {
+     "h": "Brand Guidelines Manual:"
+    },
+    {
+     "ul": [
+      "Consistent Visual look n feel",
+      "Standardization of elements",
+      "Re-emphasizing and Reverberation of accent features",
+      "Cost efficient with control on both quality and operations."
+     ]
+    }
+   ]
+  },
+  {
+   "oldSlug": "offices-space",
+   "title": "Offices",
+   "category": "Offices",
+   "blocks": [
+    {
+     "p": "Offices or workplaces are an evolving concept in today’s context. Planning for such spaces need to involve awareness, necessity and integration. Be it corporate interiors, boutique offices or co-work formats, good office design involves the development of efficient layouts imperative for a sense of collaboration, interactivity and creative thinking. It requires optimal use of footprint without compromising on ergonomic and circulation aspects of the commercial space with high investments. Smart Studios, evolved workspaces and hyperactive lifestyles need intelligent architectural solutions and nifty interior elucidations. Not only big cities in the world like Delhi NCR, Paris, Tokyo or London but even adjacent smaller towns like Chandigarh, Birmingham, Lyon are seeing an emerging trend in switching to co-working concepts. Having worked with geometric traditional, dynamic corporate and experimental coworking concepts in Delhi and across India, Studio MESO has been consistently coming up with varied ideas and understands the essence of workspaces."
+    },
+    {
+     "q": "“Where you innovate, how you innovate, and what you innovate are design problems.” — Tim Brown, CEO and president of IDEO"
+    },
+    {
+     "p": "Our experience with different organizations sheds light on how these impressions are unique and standardized whenever required to suit the solution intended. As the organization formats evolve from the growing community of entrepreneurs, startups to progressive business models, office interiors are a space for community synergy wherein recreational spaces, libraries, daycare facilities are fast becoming an extension of the work environment emphasizing on greater work-life balance. Not conforming to the rigidity of set cultural norms, corporate interiors in today’s times, need more attention to smart space usage, visually relevant walls & corners, leisure zones, involving larger design planning and research. Often an expression of corporate identity, ethos and vision, the realm of workspaces requires attracting the most eager millennials and accommodating the most seasoned experts into your team."
+    },
+    {
+     "q": "“Design creates culture. Culture shapes values. Values determine the future.” — Robert L. Peters, designer and Author"
+    },
+    {
+     "p": "Our professionals keep themselves abreast with the latest trends, models and methods to give the most appropriate solution to the ever-embryonic work culture of today’s times. Following through with this, we kept ourselves updated even during the post-pandemic scenario,by hosting and curating a Webinar on ‘Solutions for Workplaces’ by interacting with various professionals in the field and learning from their observations and inputs on Workspacedesign. The Studio MESO team has experience in creating statement office spaces, striking interior zones and successful co-work concepts. Our process to achieve excellent results is as follows:"
+    },
+    {
+     "h": "Design Benchmarking & Analysis:"
+    },
+    {
+     "ul": [
+      "Understanding the client’s requirements",
+      "Analyzing the site",
+      "Comparative Analysis of similar brands",
+      "Study of location and format of the workplace",
+      "Achieving Better circulation and layout with larger covers"
+     ]
+    },
+    {
+     "h": "Ergonomic Environment Design:"
+    },
+    {
+     "ul": [
+      "Conceptualization and Story building for the brand",
+      "Design visualization (3D rendition and walkthroughs)",
+      "Ergonomic and user-friendly format & design",
+      "Adding visual elements, break out and utility zones",
+      "Integration of MEP and IT services",
+      "Design Detailing",
+      "Supervision during execution"
+     ]
+    }
+   ]
+  },
+  {
+   "oldSlug": "branding-communication-strategy",
+   "title": "Branding & Communication Strategy",
+   "category": "Branding & communication strategy",
+   "blocks": [
+    {
+     "p": "Branding forms the backbone of an organization in whether its catering to other businesses or consumers directly. A well thought out branding is a first stepping stone towards creating and integrating organizational identity with its mission, vision and philosophy. Setting the tone right with your unique identity and getting a distinctive story in place can work wonders."
+    },
+    {
+     "p": "Your brand is the single most important investment you can make in your business — STEVE FORBES, EDITOR IN CHIEF OF FORBES MAGAZINE"
+    },
+    {
+     "p": "Designing brands entails various levels of intervention, as it’s an assurance of quality, consistency, competency and reliability to the clients or end customer. Getting it correct is a process of connecting good strategy with honest intention of an industry and its working. Branding and associating the right communication system makes for strong foundation in any vertical or direction a company may want to foray in, short-term or even permanent. Essentially why we associate great power in the Brand and its system, as it can lend itself heavily on the spaces and environments we design. Be it Exhibitions & Events, Experience Centre & Museums, Stores or corporate interiors, these are all reflections of the company’s brand and its principles. Comprehending an end to end association with an organization means translation of its brand into the best possible way for stronger communication with the help of well deliberated tactic."
+    },
+    {
+     "q": "Every great design begins with an even better story.- Lorinda Mamo, Designer"
+    },
+    {
+     "p": "We at Studio MESO, help in brewing an idea for the brand and further translating it into a realistic visualization and composition in line with your vision and mission. As part of handholding the brand into appropriate and authentic direction, we ensure its visually and aesthetically aligned to what the brand stands for. Communication Strategy for applications should be methodic and streamlined as per defined guidelines for smooth implementation. As an overarching concept of getting the communication strategy right makes a case for stronger marketing campaigns, reinstated trust in stakeholders, employees, sales team and good recall with the end customers."
+    },
+    {
+     "p": "We are proud of working on end to end solutions for various companies to see culmination into projects of varied scale and sizes to strengthen and empower their communication strategy with stimulating outcomes. These can be incubating a brand’s idea to application into collaterals and extending it into larger comprehensive spatial concepts and narratives. Services under this vertical are as follows:"
+    },
+    {
+     "ul": [
+      "Brand Benchmarking",
+      "Brand positioning as per target audience",
+      "Brand building exercise with Naming options and signifier",
+      "Logo design",
+      "Logo adaptation into Collaterals",
+      "Brand Extension into Spatial Design",
+      "A Brand Manual with guidelines"
+     ]
+    },
+    {
+     "p": "For a better understanding of these services please view our projects."
+    }
+   ]
+  }
+ ]
+}

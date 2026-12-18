@@ -160,9 +160,40 @@ export async function initGlobe() {
   const ray = new THREE.Raycaster(),
     m = new THREE.Vector2();
 
+  // a city's details pop out as a bubble right at its name; the bubble floats
+  // over the list, so opening a city never changes the page height
+  const card = $('#plCard');
+  let shown = -1;
+  function fill(i) {
+    if (!card) return;
+    if (i < 0) {
+      card.classList.toggle('show', false);
+      shown = -1;
+      return;
+    }
+    if (i === shown) return;
+    shown = i;
+    const li = $$('#places li')[i];
+    const src = li?.querySelector('.pl-more > div');
+    if (!src) return;
+    const d = document.createElement('div');
+    d.className = 'pl-in';
+    d.innerHTML = src.innerHTML;
+    card.replaceChildren(d);
+    card.classList.toggle('show', false);
+    card.classList.toggle('up', false);
+    const host = card.offsetParent;
+    const top = li.offsetTop + li.offsetHeight + 4;
+    const up = host && top + card.offsetHeight > host.clientHeight + 40;
+    card.style.top = (up ? li.offsetTop - card.offsetHeight - 4 : top) + 'px';
+    card.classList.toggle('up', !!up);
+    void card.offsetWidth; // restart the pop
+    card.classList.toggle('show', true);
+  }
   function show(i) {
     active = i;
     $$('#places li').forEach((li, k) => li.classList.toggle('on', k === i));
+    fill(i);
     if (i < 0) {
       tip.hidden = true;
       return;
@@ -225,6 +256,14 @@ export async function initGlobe() {
   $('#places')?.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-i]');
     if (b) flyTo(+b.dataset.i);
+  });
+  // hover a city (mouse only): the globe turns to it and its card pops in
+  $('#places')?.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const b = e.target.closest('button[data-i]');
+    if (!b || +b.dataset.i === active) return;
+    touched = performance.now();
+    flyTo(+b.dataset.i);
   });
 
   const resize = () => {
@@ -303,5 +342,9 @@ export async function initGlobe() {
     }
     renderer.render(scene, camera);
   }
+  // compile the shaders now, not on the first visible frame
+  try {
+    renderer.compile(scene, camera);
+  } catch {}
   requestAnimationFrame(frame);
 }

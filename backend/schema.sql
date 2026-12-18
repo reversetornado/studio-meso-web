@@ -59,3 +59,28 @@ CREATE TABLE IF NOT EXISTS rate (
   count    INTEGER NOT NULL,
   reset_at INTEGER NOT NULL
 );
+
+-- Applications, call-backs, service tickets, voicemails and incoming emails (src/intake.js).
+CREATE TABLE IF NOT EXISTS intake (
+  id         TEXT PRIMARY KEY,
+  kind       TEXT NOT NULL,              -- application | callback | service | voicemail | email
+  ref        TEXT,                       -- service ticket number (MESO-XXXXX)
+  name TEXT, email TEXT, phone TEXT,
+  summary    TEXT,
+  data       TEXT,                       -- JSON: role, portfolio, best_time, urgency, ai note...
+  files      TEXT,                       -- JSON array of R2 keys
+  status     TEXT NOT NULL DEFAULT 'new',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS intake_kind ON intake(kind, created_at);
+CREATE INDEX IF NOT EXISTS intake_ref ON intake(ref);
+
+-- Supabase pushes that failed; retried by the daily job.
+CREATE TABLE IF NOT EXISTS outbox (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  table_name TEXT NOT NULL,
+  row        TEXT NOT NULL,
+  tries      INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);

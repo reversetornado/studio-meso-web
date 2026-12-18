@@ -26,6 +26,8 @@ const r = (...p) => join(ROOT, ...p);
 async function build() {
   const t0 = Date.now();
   const content = JSON.parse(readFileSync(r('content/site.json'), 'utf8'));
+  // events on the radar live in their own file so the BD team (or the backend) can refresh them alone
+  if (existsSync(r('content/events.json'))) content.radar = JSON.parse(readFileSync(r('content/events.json'), 'utf8'));
   const problems = validate(content, ROOT);
   if (problems.length) {
     console.error('\nContent errors in content/site.json:\n  - ' + problems.join('\n  - ') + '\n');
@@ -34,7 +36,11 @@ async function build() {
   // fresh import each build so `npm run dev` picks up renderer edits
   const S = await import(`../src/render/sections.mjs?t=${Date.now()}`);
   const SEO = await import(`../src/render/seo.mjs?t=${Date.now()}`);
-  const version = Date.now().toString(36);
+  const PG = await import(`../src/render/pages.mjs?t=${Date.now()}`);
+  const pagesCopy = JSON.parse(readFileSync(r('content/pages.json'), 'utf8'));
+  const blog = JSON.parse(readFileSync(r('content/blog.json'), 'utf8'));
+  const version = process.env.BUILD_VERSION || Date.now().toString(36);
+  PG.setVersion(version);
 
   rmSync(DIST, { recursive: true, force: true });
   mkdirSync(join(DIST, 'css'), { recursive: true });
@@ -53,7 +59,7 @@ async function build() {
     if (!(k in slots)) throw new Error(`layout.html uses unknown slot {{${k}}}`);
     return slots[k];
   });
-  writeFileSync(join(DIST, 'index.html'), phoneImages(html));
+  writeFileSync(join(DIST, 'index.html'), asyncImages(phoneImages(html)));
 
   const order = readFileSync(r('src/styles/index.txt'), 'utf8')
     .split('\n')
@@ -64,18 +70,23 @@ async function build() {
 
   cpSync(r('src/scripts'), join(DIST, 'js'), { recursive: true });
   cpSync(r('public'), DIST, { recursive: true });
+  // the page re-reads this to redraw the events carousel when it changes, no rebuild needed
+  if (content.radar) {
+    mkdirSync(join(DIST, 'data'), { recursive: true });
+    const { _readme, ...radar } = content.radar;
+    writeFileSync(join(DIST, 'data/events.json'), JSON.stringify(radar));
+  }
   linkModules(version);
 
-  // service landing pages + their stylesheet (tokens and buttons are shared with the main site)
-  const pageCss = ['tokens.css', 'components/buttons.css', 'page.css']
-    .map((f) => `/* ==== ${f} ==== */\n` + readFileSync(r('src/styles', f), 'utf8'))
-    .join('\n');
-  writeFileSync(join(DIST, 'css/page.css'), pageCss);
+  // every other page (projects, about, team, services, blog, faq, contact, posts,
+  // service landing pages, insights) shares site.css plus a small sub.css
+  writeFileSync(join(DIST, 'css/sub.css'), readFileSync(r('src/styles/sub.css'), 'utf8'));
   const landing = SEO.servicePages(content);
   const studies = SEO.insightPages(content);
-  for (const pg of [...landing, ...studies]) {
+  const own = PG.sitePages(content, pagesCopy, blog, version);
+  for (const pg of [...landing, ...studies, ...own]) {
     mkdirSync(dirname(join(DIST, pg.path)), { recursive: true });
-    writeFileSync(join(DIST, pg.path), pg.html);
+    writeFileSync(join(DIST, pg.path), asyncImages(pg.html));
   }
 
   const s = content.site;
@@ -88,6 +99,13 @@ async function build() {
         .map(
           (it) =>
             `  <url><loc>${SEO.serviceUrl(content, it)}</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>\n`,
+        )
+        .join('') +
+      own
+        .filter((pg) => !pg.redirect)
+        .map(
+          (pg) =>
+            `  <url><loc>${new URL(pg.path.replace(/index\.html$/, ''), s.url).href}</loc><lastmod>${pg.lastmod || today}</lastmod><priority>${pg.pri}</priority></url>\n`,
         )
         .join('') +
       studies
@@ -120,7 +138,7 @@ async function build() {
   );
 
   console.log(
-    `Built dist/ in ${Date.now() - t0} ms (${(html.length / 1024).toFixed(0)} KB HTML, ${(css.length / 1024).toFixed(0)} KB CSS, ${landing.length} service pages, ${studies.length} insight pages)`,
+    `Built dist/ in ${Date.now() - t0} ms (${(html.length / 1024).toFixed(0)} KB HTML, ${(css.length / 1024).toFixed(0)} KB CSS, ${landing.length} service pages, ${studies.length} insight pages, ${own.length} site pages)`,
   );
 }
 
@@ -195,6 +213,11 @@ function linkModules(version) {
  * originals): same look on a phone screen, a fraction of the decoded memory.
  * <img src="img/projects/x.webp"> becomes a <picture> with a phone source.
  */
+/** Images decode off the main thread: a sync decode mid-scroll was a visible hitch the first time each photo appeared. */
+function asyncImages(html) {
+  return html.replace(/<img(?![^>]*\bdecoding=)/g, '<img decoding="async"');
+}
+
 function phoneImages(html) {
   return html.replace(/<img src="img\/(projects|team|insights)\/([^"]+\.webp)"([^>]*)>/g, (m, dir, file, rest) =>
     existsSync(join(ROOT, 'public/img/sm', dir, file))

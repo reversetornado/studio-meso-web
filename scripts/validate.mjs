@@ -39,7 +39,7 @@ export function validate(c, root) {
     /^\d{8,15}$/.test(c.contact?.whatsapp || ''),
     'contact.whatsapp must be digits only with country code, e.g. 919891503409',
   );
-  if (c.contact?.uploadEndpoint) url(c.contact.uploadEndpoint, 'contact.uploadEndpoint');
+  if (c.contact?.enquiryEndpoint) url(c.contact.enquiryEndpoint, 'contact.enquiryEndpoint');
 
   (c.social || []).forEach((s, i) => {
     need(s.id && s.label, `social[${i}] needs id and label`);
@@ -136,15 +136,49 @@ export function validate(c, root) {
     ),
   );
 
+  // content/events.json (loaded into c.radar by the build)
+  if (c.radar) {
+    const R = c.radar,
+      ids = new Set(),
+      iso = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d));
+    need(iso(R.updated || ''), 'events.json: "updated" must be a date, YYYY-MM-DD');
+    (R.items || []).forEach((e, i) => {
+      const w = `events.json items[${i}] (${e.id || e.name})`;
+      need(
+        /^[a-z0-9-]+$/.test(e.id || '') && !ids.has(e.id),
+        `${w}: id must be unique, lowercase letters, digits or dashes`,
+      );
+      ids.add(e.id);
+      need(e.name && e.city && e.note, `${w}: name, city and note are required`);
+      need(!e.start || iso(e.start), `${w}: start must be YYYY-MM-DD, or empty when not announced`);
+      need(!e.end || (iso(e.end) && e.end >= e.start), `${w}: end must be YYYY-MM-DD, on or after start`);
+      need(
+        (e.sectors || []).length && e.sectors.every((s) => R.sectors?.[s]),
+        `${w}: sectors must be keys of "sectors"`,
+      );
+      if (e.image) file(e.image, `${w}.image`);
+      if (e.photo) {
+        if (/^https?:/.test(e.photo)) url(e.photo, `${w}.photo`);
+        else file(e.photo, `${w}.photo`);
+        need(e.photoCredit, `${w}: photoCredit is required with photo (licensed images only)`);
+      }
+      if (e.url) url(e.url, `${w}.url`);
+      if (e.source) url(e.source, `${w}.source`);
+    });
+  }
+
   return errs;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-  const errs = validate(JSON.parse(readFileSync(join(root, 'content/site.json'), 'utf8')), root);
+  const c = JSON.parse(readFileSync(join(root, 'content/site.json'), 'utf8'));
+  if (existsSync(join(root, 'content/events.json')))
+    c.radar = JSON.parse(readFileSync(join(root, 'content/events.json'), 'utf8'));
+  const errs = validate(c, root);
   if (errs.length) {
     console.error('Content errors:\n  - ' + errs.join('\n  - '));
     process.exit(1);
   }
-  console.log('content/site.json is valid.');
+  console.log('content/site.json and content/events.json are valid.');
 }
