@@ -36,7 +36,11 @@ async function build() {
   // fresh import each build so `npm run dev` picks up renderer edits
   const S = await import(`../src/render/sections.mjs?t=${Date.now()}`);
   const SEO = await import(`../src/render/seo.mjs?t=${Date.now()}`);
+  const PG = await import(`../src/render/pages.mjs?t=${Date.now()}`);
+  const pagesCopy = JSON.parse(readFileSync(r('content/pages.json'), 'utf8'));
+  const blog = JSON.parse(readFileSync(r('content/blog.json'), 'utf8'));
   const version = process.env.BUILD_VERSION || Date.now().toString(36);
+  PG.setVersion(version);
 
   rmSync(DIST, { recursive: true, force: true });
   mkdirSync(join(DIST, 'css'), { recursive: true });
@@ -74,16 +78,15 @@ async function build() {
   }
   linkModules(version);
 
-  // service landing pages + their stylesheet (tokens and buttons are shared with the main site)
-  const pageCss = ['tokens.css', 'components/buttons.css', 'page.css']
-    .map((f) => `/* ==== ${f} ==== */\n` + readFileSync(r('src/styles', f), 'utf8'))
-    .join('\n');
-  writeFileSync(join(DIST, 'css/page.css'), pageCss);
+  // every other page (projects, about, team, services, blog, faq, contact, posts,
+  // service landing pages, insights) shares site.css plus a small sub.css
+  writeFileSync(join(DIST, 'css/sub.css'), readFileSync(r('src/styles/sub.css'), 'utf8'));
   const landing = SEO.servicePages(content);
   const studies = SEO.insightPages(content);
-  for (const pg of [...landing, ...studies]) {
+  const own = PG.sitePages(content, pagesCopy, blog, version);
+  for (const pg of [...landing, ...studies, ...own]) {
     mkdirSync(dirname(join(DIST, pg.path)), { recursive: true });
-    writeFileSync(join(DIST, pg.path), pg.html);
+    writeFileSync(join(DIST, pg.path), asyncImages(pg.html));
   }
 
   const s = content.site;
@@ -96,6 +99,13 @@ async function build() {
         .map(
           (it) =>
             `  <url><loc>${SEO.serviceUrl(content, it)}</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>\n`,
+        )
+        .join('') +
+      own
+        .filter((pg) => !pg.redirect)
+        .map(
+          (pg) =>
+            `  <url><loc>${new URL(pg.path.replace(/index\.html$/, ''), s.url).href}</loc><lastmod>${pg.lastmod || today}</lastmod><priority>${pg.pri}</priority></url>\n`,
         )
         .join('') +
       studies
@@ -128,7 +138,7 @@ async function build() {
   );
 
   console.log(
-    `Built dist/ in ${Date.now() - t0} ms (${(html.length / 1024).toFixed(0)} KB HTML, ${(css.length / 1024).toFixed(0)} KB CSS, ${landing.length} service pages, ${studies.length} insight pages)`,
+    `Built dist/ in ${Date.now() - t0} ms (${(html.length / 1024).toFixed(0)} KB HTML, ${(css.length / 1024).toFixed(0)} KB CSS, ${landing.length} service pages, ${studies.length} insight pages, ${own.length} site pages)`,
   );
 }
 

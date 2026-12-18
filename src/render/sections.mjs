@@ -69,18 +69,22 @@ export const gate = (c) => `
   </div>
 </div>`;
 
-export const nav = (c) => `
-<nav class="nav glass hide" id="nav" aria-label="Main">
-  <a class="nav-logo" href="#hero" aria-label="Studio MESO, back to top"><canvas class="nav-mark" data-mark-loop aria-hidden="true"></canvas><span class="nav-word" aria-hidden="true"><small>Studio</small><b>MESO<i>.</i></b></span></a>
-  <div class="nav-links" id="links">${map(c.nav, (n) => `<a href="${esc(n.href)}">${esc(n.label)}</a>`)}</div>
+export const nav = (c, { home = true, cur = '' } = {}) => {
+  const link = (p) =>
+    `<a href="${p.href}"${p.href === cur ? ' class="cur" aria-current="page"' : ''}>${esc(p.label)}</a>`;
+  return `
+<nav class="nav glass${home ? ' hide' : ''}" id="nav" aria-label="Main">
+  <a class="nav-logo" href="${home ? '#hero' : './'}" aria-label="Studio MESO, ${home ? 'back to top' : 'home'}"><canvas class="nav-mark" data-mark-loop aria-hidden="true"></canvas><span class="nav-word" aria-hidden="true"><small>Studio</small><b>MESO<i>.</i></b></span></a>
+  <div class="nav-links" id="links">${map(PAGES, link)}</div>
   <button class="btn btn-icon" id="mode" type="button" aria-label="Switch to day mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path id="modeP" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-  <button class="btn btn-icon btn-snd" id="snd" type="button" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-l">Sound off</span></button>
-  ${btn('#enquire', "Let's talk", 'btn-primary btn-sm')}
+  ${home ? `<button class="btn btn-icon btn-snd" id="snd" type="button" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-l">Sound off</span></button>` : ''}
+  ${btn(home ? '#enquire' : 'contact/', "Let's talk", 'btn-primary btn-sm')}
   <button class="btn btn-icon burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span aria-hidden="true"><i></i><i></i><i></i></span></button>
 </nav>
 <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
   <div class="menu-in">
-    <ol class="menu-links">${map(c.nav, (n, i) => `<li style="--i:${i}"><a href="${esc(n.href)}"><span class="mono">${String(i + 1).padStart(2, '0')}</span>${esc(n.label)}</a></li>`)}</ol>
+    <ol class="menu-links">${map([{ href: home ? '#hero' : './', label: 'Home' }, ...PAGES], (n, i) => `<li style="--i:${i}"><a href="${esc(n.href)}"${n.href === cur ? ' aria-current="page"' : ''}><span class="mono">${String(i + 1).padStart(2, '0')}</span>${esc(n.label)}</a></li>`)}</ol>
+    ${home ? `<div class="menu-sec"><p class="mono">On this page</p><div>${map(c.nav.filter((n) => n.href !== '#projects'), (n) => `<a href="${esc(n.href)}">${esc(n.label)}</a>`)}</div></div>` : ''}
     <div class="menu-foot">
       <p>Got a project, a show coming up, or just an idea?</p>
       ${connectTags(c)}
@@ -88,6 +92,7 @@ export const nav = (c) => `
   </div>
 </div>
 <button class="to-top" id="toTop" type="button" aria-label="Back to the top" hidden>${icon('arrow')}<span>Top</span></button>`;
+};
 
 /** Little "mail / message / connect" tags, reused wherever a nudge to get in touch fits. */
 export const connectTags = (c, cls = '') => {
@@ -863,14 +868,7 @@ export const contact = (c) => {
     ${outreach(c)}
     ${finale(c)}
     ${findUs(c)}
-    <footer class="foot">
-      <div class="foot-logo">${logo()}</div>
-      <div><h4>Come say hi</h4><address>${esc(addr(a))}</address></div>
-      <div><h4>Write anytime</h4><p><a href="mailto:${esc(k.email)}">${esc(k.email)}</a></p><h4>Ring us</h4><p><a href="tel:${esc(k.phone)}">${esc(k.phoneDisplay)}</a></p></div>
-      <div><h4>We’re in</h4><p>${esc(k.hours)}, Mon to Sat. Replies usually within the hour.</p></div>
-      <div><h4>Follow</h4>${socials(c)}</div>
-      <div class="legal"><span>© ${c.site.copyrightYear} ${esc(c.site.legalName)}. All rights reserved.</span><span>Made with care (and a lot of chai) in Noida.</span></div>
-    </footer>
+    ${siteFooter(c)}
     ${bigMeso()}
   </div>
 </section>`;
@@ -1190,3 +1188,31 @@ export const runtimeData = (c) => ({
   play: c.play,
   chat: { hello: c.quickContact.chatHello, chips: c.quickContact.chatChips, photoTitle: c.quickContact.photoTitle },
 });
+
+/** Pages of the site, in menu order. Paths are relative to the site root
+ *  (sub-pages set <base href> to the root, so these work from any depth). */
+export const PAGES = [
+  { href: 'projects/', label: 'Projects' },
+  { href: 'about/', label: 'About' },
+  { href: 'team/', label: 'Team' },
+  { href: 'services/', label: 'Services' },
+  { href: 'blog/', label: 'Blog' },
+  { href: 'faq/', label: 'FAQ' },
+  { href: 'contact/', label: 'Contact' },
+];
+
+/** The footer every page shares. */
+export const siteFooter = (c) => {
+  const k = c.contact,
+    a = k.address;
+  return `<footer class="foot">
+      <div class="foot-logo"><a href="./" aria-label="Studio MESO home">${logo()}</a></div>
+      <nav class="foot-pages" aria-label="Site"><h4>Explore</h4><ul>${map(PAGES, (p) => `<li><a href="${p.href}">${esc(p.label)}</a></li>`)}</ul></nav>
+      <div><h4>Come say hi</h4><address>${esc(addr(a))}</address><h4>We’re in</h4><p>${esc(k.hours)}, Mon to Sat.</p></div>
+      <div><h4>Write anytime</h4><p><a href="mailto:${esc(k.email)}" data-ev="email">${esc(k.email)}</a></p><h4>Ring us</h4><p><a href="tel:${esc(k.phone)}" data-ev="call">${esc(k.phoneDisplay)}</a></p><h4>WhatsApp</h4><p><a href="https://wa.me/${esc(k.whatsapp)}" target="_blank" rel="noopener" data-ev="whatsapp">Message the studio</a></p></div>
+      <div><h4>Follow</h4>${socials(c)}</div>
+      <div class="legal"><span>© ${c.site.copyrightYear} ${esc(c.site.legalName)}. All rights reserved.</span><span>Made with care (and a lot of chai) in Noida.</span></div>
+    </footer>`;
+};
+
+export { btn, arrow, markBg, socials, addr, bigMeso, findUs, member, lbl };
