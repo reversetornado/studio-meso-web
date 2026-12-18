@@ -39,7 +39,7 @@ export function validate(c, root) {
     /^\d{8,15}$/.test(c.contact?.whatsapp || ''),
     'contact.whatsapp must be digits only with country code, e.g. 919891503409',
   );
-  if (c.contact?.uploadEndpoint) url(c.contact.uploadEndpoint, 'contact.uploadEndpoint');
+  if (c.contact?.enquiryEndpoint) url(c.contact.enquiryEndpoint, 'contact.enquiryEndpoint');
 
   (c.social || []).forEach((s, i) => {
     need(s.id && s.label, `social[${i}] needs id and label`);

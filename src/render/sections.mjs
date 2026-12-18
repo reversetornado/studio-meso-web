@@ -1038,16 +1038,7 @@ export const pages = (c) => {
     ${pageTop('Start a project', 'Tell us about your <em>space.</em>', 'Best decision you’ll make today.')}
     <p class="body">Every great collaboration starts with a conversation. Or write to ${esc(k.email)}, or call ${esc(k.phoneDisplay)}, ${esc(k.hours)}.</p>
     <button type="button" class="brief-cta glass" data-brief><span><b>Planning something big?</b> Fill our detailed project brief, the same sheet our designers start with.</span><i>Open the brief ${arrow}</i></button>
-    <form class="form" id="form">
-      <label>Your name<input id="fName" required autocomplete="name"></label>
-      <label>Company or brand<input id="fCo" autocomplete="organization"></label>
-      <label>Email<input id="fMail" type="email" required autocomplete="email"></label>
-      <label>Phone<input id="fPh" type="tel" autocomplete="tel"></label>
-      <label class="full">What are you planning?<select id="fType">${map(c.enquiry.types, (t) => `<option>${esc(t)}</option>`)}</select></label>
-      <label class="full">A few lines about the project<textarea id="fMsg" placeholder="Timeline, location, size, budget range"></textarea></label>
-      <div class="full"><button class="btn btn-primary" type="submit">Prepare my enquiry ${arrow}</button></div>
-    </form>
-    <div class="done glass" id="done"><h3>Your enquiry is ready.</h3><p>It has not been sent yet. Copy it and email it to ${esc(k.email)}, or open it in your mail app.</p><pre id="dText"></pre><div class="btn-row"><button class="btn btn-primary" type="button" id="copyB">Copy enquiry</button><a class="btn" id="mailB" href="mailto:${esc(k.email)}">Open in mail app</a></div></div>
+    ${enquiryForm(c, 'home')}
   </div>
 </section>`;
 };
@@ -1216,3 +1207,46 @@ export const siteFooter = (c) => {
 };
 
 export { btn, arrow, markBg, socials, addr, bigMeso, findUs, member, lbl };
+
+/** The enquiry form (home page pop-up and contact page share it; src/scripts/features/enquiry.js).
+ *  Until contact.enquiryEndpoint is set, nothing is sent from the page: the visitor
+ *  gets a ready-made message to send by WhatsApp or email instead. */
+export const enquiryForm = (c, source) => {
+  const k = c.contact,
+    live = !!k.enquiryEndpoint;
+  const err = (id) => `<span class="enq-err" id="${id}Err" aria-live="polite"></span>`;
+  return `<form class="enq" data-enq data-source="${esc(source)}" novalidate>
+  <p class="enq-sum" role="alert" hidden></p>
+  <div class="enq-grid">
+    <label>Your name *<input name="name" required autocomplete="name" maxlength="120" aria-describedby="${source}NameErr">${err(source + 'Name')}</label>
+    <label>Company or brand<input name="company" autocomplete="organization" maxlength="120"></label>
+    <label>Email *<input name="email" type="email" required autocomplete="email" maxlength="160" aria-describedby="${source}EmailErr">${err(source + 'Email')}</label>
+    <label>Phone<input name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="+91" aria-describedby="${source}PhoneErr">${err(source + 'Phone')}</label>
+    <label class="full">What are you planning?<select name="type">${map(c.enquiry.types, (t) => `<option>${esc(t)}</option>`)}</select></label>
+    <label class="full">A few lines about the project *<textarea name="message" required minlength="10" maxlength="2000" placeholder="Timeline, location, size, budget range" aria-describedby="${source}MessageErr"></textarea>${err(source + 'Message')}</label>
+    <div class="full enq-files">
+      <label class="enq-pick">${icon('camera')}<span><b>Add photos of your space</b> <small>Optional. Up to 8 images, 10 MB each.</small></span><input name="photos" type="file" accept="image/*" multiple class="sr" aria-describedby="${source}PhotosErr"></label>
+      <div class="enq-prev" aria-live="polite"></div>${err(source + 'Photos')}
+    </div>
+    <input name="website" class="enq-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="full enq-actions">
+      <button class="btn btn-primary" type="submit">${live ? 'Send enquiry' : 'Continue'} ${arrow}</button>
+      <a class="btn" href="https://wa.me/${esc(k.whatsapp)}?text=${encodeURIComponent('Hello Studio MESO, I would like to discuss a project.')}" target="_blank" rel="noopener" data-ev="whatsapp">${icon('whatsapp')} WhatsApp us instead</a>
+    </div>
+    <p class="full enq-note">${live ? 'We reply within working hours, usually the same day.' : 'Next, you choose how to send it: WhatsApp or email.'} Fields marked * are required.</p>
+  </div>
+  <div class="enq-ready" hidden tabindex="-1">
+    <h3>Almost there. <em>Your enquiry has not been sent yet.</em></h3>
+    <p>Choose how to send it. Everything you wrote is filled in for you.</p>
+    <div class="enq-actions">
+      <a class="btn btn-primary" data-send="wa" target="_blank" rel="noopener">${icon('whatsapp')} Send on WhatsApp</a>
+      <a class="btn" data-send="mail">${icon('mail')} Send by email</a>
+      <button class="btn" type="button" data-send="copy">Copy text</button>
+    </div>
+    <p class="enq-photos" hidden>Your photos can’t travel inside a link: attach them in WhatsApp or email after it opens.</p>
+    <pre class="enq-text"></pre>
+    <p class="enq-alt">Or call <a href="tel:${esc(k.phone)}" data-ev="call">${esc(k.phoneDisplay)}</a> · ${esc(k.email)}</p>
+    <button class="btn btn-sm" type="button" data-edit>Edit my enquiry</button>
+  </div>
+</form>`;
+};

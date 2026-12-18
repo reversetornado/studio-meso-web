@@ -75,12 +75,12 @@ Scroll pacing lives in `scene/story.js` (`readTimeline`) and in the section heig
 
 ## Backend (`backend/`)
 
-A Cloudflare Worker serves the chat, enquiries, photo uploads and WhatsApp alerts. Setup, costs and tests are in [`backend/README.md`](../backend/README.md). The site works without it: with `contact.chatEndpoint` and `contact.uploadEndpoint` empty, the chat runs as a guided brief that ends in a pre-filled WhatsApp message, and photos go out by share sheet or email.
+A Cloudflare Worker serves the chat, enquiries, photo uploads and WhatsApp alerts. Setup, costs and tests are in [`backend/README.md`](../backend/README.md). The site works without it: with `contact.chatEndpoint` and `contact.enquiryEndpoint` empty, the chat runs as a guided brief that ends in a pre-filled WhatsApp message, and photos go out by share sheet or email.
 
 ```
 POST {chatEndpoint}/v1/chat                 { conversationId?, message, page } -> { conversationId, reply, cursor }
 GET  {chatEndpoint}/v1/chat/:id/updates     ?after=cursor -> { messages: [{ id, role: 'staff', text }], cursor, mode }
-POST {uploadEndpoint}  (= /v1/enquiries)    multipart: name, phone, email?, message?, source, photos[] (images, max 8 x 10 MB)
+POST {enquiryEndpoint}  (= /v1/enquiries)    multipart: name, phone, email?, message?, source, photos[] (images, max 8 x 10 MB)
 ```
 
 ## Service landing pages

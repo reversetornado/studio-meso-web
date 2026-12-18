@@ -354,16 +354,7 @@ function contactPage(c, v) {
 <section class="band sp-band"><div class="wrap sp-contact">
   <div class="panel glass sp-form-wrap" data-rv id="enquiry">
     <h2>Send an enquiry</h2>
-    <p class="sp-note">Fields marked * are required.</p>
-    <form class="sp-form" id="enqForm" novalidate>
-      <label>Your name *<input id="fName" name="name" required autocomplete="name"></label>
-      <label>Company or brand<input id="fCo" name="company" autocomplete="organization"></label>
-      <label>Email *<input id="fMail" name="email" type="email" required autocomplete="email"></label>
-      <label>Phone<input id="fPh" name="phone" type="tel" autocomplete="tel"></label>
-      <label class="full">What are you planning?<select id="fType" name="type">${map(c.enquiry.types, (t) => `<option>${esc(t)}</option>`)}</select></label>
-      <label class="full">A few lines about the project *<textarea id="fMsg" name="message" required placeholder="Timeline, location, size, budget range"></textarea></label>
-      <div class="full"><button class="btn btn-primary" type="submit">Prepare my enquiry ${arrow}</button></div>
-    </form>
+    ${S.enquiryForm(c, 'contact')}
   </div>
   <div class="sp-reach">
     <a class="rc glass" href="tel:${esc(k.phone)}" data-ev="call"><span class="rc-k">Call</span><b>${esc(k.phoneDisplay)}</b><p>${esc(k.hours)}, Monday to Saturday.</p></a>
@@ -464,6 +455,28 @@ ${cta(c, 'Planning a space like this?', `Tell us about yours. Write to ${k.email
   });
 }
 
+/* ---------- /thank-you/ (only opened after the server confirms an enquiry arrived) ---------- */
+function thankYouPage(c, v) {
+  const k = c.contact;
+  return frame(c, {
+    path: 'thank-you/index.html',
+    version: v,
+    source: 'content/site.json contact',
+    noindex: true,
+    title: 'Thank you for your enquiry | Studio MESO',
+    description: 'Your enquiry reached Studio MESO. Someone from our team will contact you soon.',
+    body: `${head('Enquiry received', 'Thanks for getting <em>in touch.</em>', 'Someone from our team will contact you soon, usually within working hours on the same day.', [{ name: 'Thank you' }])}
+<section class="band sp-band"><div class="wrap panel glass sp-cta">
+  <div><h2>Anything to add?</h2><p>Send drawings or more photos on WhatsApp, or call us on ${esc(k.phoneDisplay)}. You can also write to ${esc(k.email)}.</p></div>
+  <div class="btn-row">
+    ${btn(`https://wa.me/${k.whatsapp}?text=${encodeURIComponent('Hello Studio MESO, I just sent an enquiry from your website.')}`, `${icon('whatsapp')} WhatsApp us`, 'btn-primary', 'target="_blank" rel="noopener" data-ev="whatsapp"')}
+    ${btn(`tel:${k.phone}`, `${icon('phone')} Call`, '', 'data-ev="call"')}
+    ${btn('projects/', 'Browse our projects')}
+  </div>
+</div></section>`,
+  });
+}
+
 /* ---------- old addresses: send visitors (and search engines) to the new page ---------- */
 export const REDIRECTS = {
   'service/museums-experiential-spaces/': 'services/#museums-experiential-spaces',
@@ -496,6 +509,7 @@ export function sitePages(c, P, B, v) {
     { path: 'blog/index.html', html: blogIndex(c, B, v), pri: 0.7 },
     { path: 'faq/index.html', html: faqPage(c, P, v), pri: 0.6 },
     { path: 'contact/index.html', html: contactPage(c, v), pri: 0.8 },
+    { path: 'thank-you/index.html', html: thankYouPage(c, v), redirect: true },
     ...B.posts.map((p, i) => ({ path: `${p.slug}/index.html`, html: blogPost(c, B, p, i, v), pri: 0.5, lastmod: p.modified.slice(0, 10) })),
     ...Object.entries(REDIRECTS).map(([from, to]) => ({ path: `${from}index.html`, html: redirectPage(c, from, to), redirect: true })),
   ];

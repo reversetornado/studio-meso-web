@@ -150,25 +150,5 @@ export function initRouter() {
     setTimeout(() => openDetail(c.dataset.k), 80);
   });
 
-  const { contact } = siteData;
-  $('#form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const v = (id) => $(id).value.trim();
-    const txt = `Hello Studio MESO,\n\nName: ${v('#fName')}\nCompany: ${v('#fCo') || '-'}\nEmail: ${v('#fMail')}\nPhone: ${v('#fPh') || '-'}\nProject: ${v('#fType')}\n\n${v('#fMsg') || ''}`;
-    $('#dText').textContent = txt;
-    $('#mailB').href =
-      `mailto:${contact.email}?subject=${encodeURIComponent('Project enquiry: ' + v('#fType'))}&body=${encodeURIComponent(txt)}`;
-    $('#form').style.display = 'none';
-    $('#done').classList.add('show');
-    blip(660, 1, 0.05);
-  });
-  $('#copyB').addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText($('#dText').textContent);
-      $('#copyB').textContent = 'Copied';
-    } catch {
-      $('#copyB').textContent = 'Select the text above to copy';
-    }
-  });
   return route;
 }

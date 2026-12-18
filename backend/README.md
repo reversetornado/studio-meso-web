@@ -98,7 +98,7 @@ Finally:
    `api.studiomeso.co.in`.
 3. In `content/site.json`:
    - set `contact.chatEndpoint` to the Worker URL
-   - set `contact.uploadEndpoint` to `<worker-url>/v1/enquiries`
+   - set `contact.enquiryEndpoint` to `<worker-url>/v1/enquiries`
    - rebuild the site
 
 Until step 3, the website chat runs as a guided form that hands the brief to

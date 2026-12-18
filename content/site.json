@@ -41,8 +41,8 @@
       "postalCode": "201301",
       "country": "IN"
     },
-    "uploadEndpoint": "",
-    "_uploadEndpointNote": "Leave empty until a backend exists. When set (e.g. https://api.studiomeso.co.in/v1/enquiries), the 'Send photos of your space' sheet POSTs multipart/form-data there. See docs/ARCHITECTURE.md#upload-endpoint.",
+    "enquiryEndpoint": "",
+    "_enquiryEndpointNote": "THE SENDING ADDRESS. One setting for every enquiry form and photo upload on the site. Leave empty until the backend is live: visitors are then never told a message was sent; instead they get a ready-made message to send by WhatsApp or email. When set (e.g. https://api.studiomeso.co.in/v1/enquiries) forms POST multipart/form-data there (name, email, phone, company, type, message, source, photos[]) and open the thank-you page on success. See docs/ARCHITECTURE.md#sending-address.",
     "chatEndpoint": "",
     "_chatEndpointNote": "Base URL of the backend in backend/ (e.g. https://api.studiomeso.co.in). Empty = the chat runs as a guided form that hands the lead to WhatsApp.",
     "mapQuery": "Studio MESO, World Trade Tower, Sector 16, Noida, Uttar Pradesh 201301",
