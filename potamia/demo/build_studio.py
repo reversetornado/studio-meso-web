@@ -1,6 +1,6 @@
 """Build the one-file design preview: python demo/build_studio.py out.html [team.json]
 
-team.json holds [name, title, team, short name] rows in the same order as TEAM. Keep it out of this public repository."""
+team.json holds [name, title, team, sees admin, face image, portrait image] rows in the same order as TEAM. Keep it out of this public repository."""
 import base64
 import json
 import re
