@@ -6,6 +6,7 @@ dir=/backups keep_days=14
 
 backup() {
   local name="portal-$(date +%F-%H%M%S)"
+  while [ -e "$dir/$name.dump" ]; do sleep 1; name="portal-$(date +%F-%H%M%S)"; done  # never overwrite a backup
   trap 'rm -f "$dir"/.part-*' RETURN
   pg_dump -Fc -f "$dir/.part-db" && pg_restore -l "$dir/.part-db" >/dev/null &&
     tar czf "$dir/.part-files" -C /data . &&
@@ -17,7 +18,8 @@ backup() {
 
 case "${1:-now}" in
   now) backup ;;
-  loop) while true; do
+  loop) trap "exit 0" TERM INT
+    while true; do
       compgen -G "$dir/portal-$(date +%F)-*.dump" >/dev/null || backup || echo "BACKUP FAILED, trying again in an hour" >&2
       sleep 3600 & wait $!
     done ;;

@@ -12,9 +12,9 @@ ask() { # ask VAR "question" "current value"
   local v; read -rp "$2${3:+ [$3]}: " v || die "No answer given"; printf -v "$1" '%s' "${v:-$3}"
 }
 need_setup() { [ -f .env ] || die "Run ./portal setup first"; }
-start() {
+start() { # start --build for setup and update; a restore never rebuilds, so it works without internet
   mkdir -p inbox backups; chmod 700 backups
-  dc up -d --build --wait --wait-timeout 240 db app backup || { dc logs --tail 30 app backup; die "The portal did not start. The messages above say why."; }
+  dc up -d "${1:---no-build}" --wait --wait-timeout 240 db app backup || { dc logs --tail 30 app backup; die "The portal did not start. The messages above say why."; }
   dc up -d --no-deps --force-recreate web backup  # so changes to their mounted files are picked up
 }
 newest() { ls -1 backups/portal-*.dump 2>/dev/null | tail -1; }
@@ -47,7 +47,7 @@ setup() {
     echo "DB_PASSWORD=${db:-$(openssl rand -hex 24)}"; } > .env.new )
   mv .env.new .env
   say "Building and starting. The first time takes a few minutes..."
-  start
+  start --build
   dc exec -T app potamia user add "$email" "$name" --roles gm,approver
   say "Done. Open https://$domain and sign in with $email. Add everyone else on the Team desk."
 }
@@ -83,7 +83,7 @@ case "${1:-help}" in
   backup) need_setup; dc exec -T backup bash /backup.sh now ;;
   test-restore) need_setup; test_restore ;;
   restore) need_setup; restore "${2:-}" ;;
-  update) need_setup; dc exec -T backup bash /backup.sh now; git pull --ff-only; start; say "Updated." ;;
+  update) need_setup; dc exec -T backup bash /backup.sh now; git pull --ff-only; start --build; say "Updated." ;;
   import) need_setup; ls inbox/* >/dev/null 2>&1 || die "Put the Excel or PDF files in the inbox folder first"; dc exec -T app potamia import /inbox ;;
   logs) need_setup; dc logs --tail 100 app web backup ;;
   *) cat <<'H'
