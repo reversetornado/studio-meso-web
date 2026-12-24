@@ -5,7 +5,7 @@ compatibility_flags = ["nodejs_compat"]
 
 # Public, non-secret settings. Secrets are set with `npx wrangler secret put NAME` (see README.md).
 [vars]
-ALLOWED_ORIGINS = "https://studiomeso.co.in,https://www.studiomeso.co.in"
+ALLOWED_ORIGINS = "https://studiomeso.ai,https://www.studiomeso.ai,https://studiomeso.co.in,https://www.studiomeso.co.in"
 CLAUDE_MODEL = "claude-opus-5-5"
 WA_TEMPLATE = "meso_lead_alert"
 CLAUDE_FAST_MODEL = "claude-haiku-5-5"   # enquiry triage and auto-reply line (src/ai.js)
