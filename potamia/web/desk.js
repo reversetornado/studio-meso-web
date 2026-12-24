@@ -318,7 +318,7 @@ function draw() {
   const n = {today: waiting().length, tasks: openT().filter(t => t.assignee_id === ME.id).length};
   $("#nav").innerHTML = NAV.filter(([k]) => k !== "finance" || DB.invoices).map(([k, l]) => `<a href="#${k}" class="${k === d ? "on" : ""}" ${k === d ? `aria-current="page"` : ""}>${l}${n[k] ? `<i>${n[k]}</i>` : ""}</a>`).join("");
   $("#who").textContent = ME.name;
-  $("#foot").innerHTML = demo ? `<label>See it as<select id="as">${opts(active().map(p => [p.id, `${p.name}, ${p.title}`]), mock.who)}</select></label><span>Sample names and numbers. Changes last until you refresh.</span>` : `<a class="link" href="index.html">Goal and charts</a>`;
+  $("#foot").innerHTML = demo ? `<label>See it as<select id="as">${opts(active().map(p => [p.id, `${p.name}, ${p.title}`]), mock.who)}</select></label><span>Sample names and numbers. Changes last until you refresh.</span>` : `<a class="link" href="index.html">Goal and charts</a><button class="btn alt" id="out">Sign out</button>`;
   const y = $(".board")?.scrollLeft; $("#view").innerHTML = V[d](sub); if (y) { const b = $(".board"); if (b) b.scrollLeft = y; }
 }
 async function signIn() {
@@ -335,6 +335,7 @@ async function signIn() {
   document.head.append(s);
 }
 document.addEventListener("click", ev => {
+  if (ev.target.id === "out") { TOKEN = ME = null; DB = {}; try { localStorage.removeItem("potamia_token"); } catch {} $("#who").textContent = ""; return signIn(); }
   const t = ev.target.closest("[data-close],[data-done],[data-set],[data-new],[data-edit],[data-open]"); if (!t) return; const d = t.dataset;
   if ("close" in d) return dlg.close();
   if (d.done) return save("tasks", +d.done, {status: "done"}, "Done");

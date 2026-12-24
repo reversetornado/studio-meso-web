@@ -1,0 +1,19 @@
+# HTTPS certificates are fetched and renewed automatically for this name.
+{$PORTAL_DOMAIN} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+	request_body {
+		max_size 25MB
+	}
+	redir / /desk.html
+	@internal path /docs* /redoc* /openapi.json /healthz
+	respond @internal 404
+	reverse_proxy app:8000
+}

@@ -1,0 +1,11 @@
+.env*
+.git
+*.db
+backups
+inbox
+files
+web/data
+tests
+demo
+__pycache__
+.v

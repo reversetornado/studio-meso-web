@@ -363,6 +363,8 @@ async def website_lead(request: Request, x_signature: str = Header(default="")):
 
 @app.get("/healthz")
 def health():
+    with session() as s:
+        s.execute(select(1))  # healthy means the database answers too
     return {"ok": True}
 
 

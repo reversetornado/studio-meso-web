@@ -95,10 +95,19 @@ def run(job: str, today: str = typer.Option(None)):
 def user_add(email: str, name: str, roles: str = typer.Option("designer", help="comma list: founder,gm,bd,designer,finance,admin")):
     from sqlalchemy import select
     from . import models as m
+    from .api import ROLES
+    from .config import settings
+    email, name, role_list = email.strip().lower(), name.strip(), [r.strip() for r in roles.split(",") if r.strip()]
+    domain = settings().allowed_email_domain
+    if not name or not email.endswith("@" + domain) or email.startswith("@"):
+        raise typer.BadParameter(f"Give a name and an email ending in @{domain}")
+    if not role_list or set(role_list) - ROLES:
+        raise typer.BadParameter(f"Roles can be: {', '.join(sorted(ROLES))}")
     init_db()
     with session() as s:
-        p = s.scalar(select(m.Person).where(m.Person.name == name)) or m.Person(name=name)
-        p.email, p.roles, p.active = email.lower(), roles.split(","), True
+        p = (s.scalar(select(m.Person).where(m.Person.email == email)) or s.scalar(select(m.Person).where(m.Person.name == name))
+             or m.Person())
+        p.name, p.email, p.roles, p.active = name, email, role_list, True
         s.add(p)
     typer.echo(f"{name} can sign in with {email}")
 

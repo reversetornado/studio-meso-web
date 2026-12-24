@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# One command for running the live portal. See LAUNCH.md.
+set -euo pipefail
+cd "$(dirname "$0")"
+umask 077
+
+say() { printf '\n%s\n' "$*"; }
+die() { printf '\nSTOPPED: %s\n' "$*" >&2; exit 1; }
+dc() { docker compose "$@"; }
+saved() { [ -f .env ] && sed -n "s/^$1=//p" .env | head -1 || true; }
+ask() { # ask VAR "question" "current value"
+  local v; read -rp "$2${3:+ [$3]}: " v || die "No answer given"; printf -v "$1" '%s' "${v:-$3}"
+}
+need_setup() { [ -f .env ] || die "Run ./portal setup first"; }
+start() {
+  mkdir -p inbox backups; chmod 755 inbox
+  dc up -d --build --wait --wait-timeout 240 db app backup || { dc logs --tail 30 app backup; die "The portal did not start. The messages above say why."; }
+  dc up -d web
+}
+newest() { ls -1 backups/portal-*.dump 2>/dev/null | tail -1; }
+
+setup() {
+  [ "$(id -u)" = 0 ] || die "Run this as root: sudo ./portal setup"
+  if ! docker compose version >/dev/null 2>&1; then
+    say "Installing Docker..."; apt-get update -q && apt-get install -yq docker.io docker-compose-v2
+  fi
+  local domain client email name role secret db keep
+  say "Four questions. Press Enter to keep a value shown in [brackets]."
+  ask domain "Portal address" "$(saved PORTAL_DOMAIN)"
+  domain=${domain#https://}; domain=${domain%%/*}
+  [[ $domain =~ ^[a-z0-9.-]+$ ]] || die "That does not look like an address. Example: portal.studiomeso.co.in"
+  getent ahosts "$domain" >/dev/null || die "$domain does not lead anywhere yet. Add the A record at BigRock, wait 30 minutes, then run this again."
+  ask client "Google client ID (ends in .apps.googleusercontent.com)" "$(saved POTAMIA_GOOGLE_CLIENT_ID)"
+  [[ $client =~ ^[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$ ]] || die "That is not a Google client ID. It is not the 'client secret'."
+  ask name "Your full name" ""
+  ask email "Your work email" ""
+  # Kept on every later run: changing the database password would lock the portal out of its own data.
+  secret=$(saved POTAMIA_JWT_SECRET); db=$(saved DB_PASSWORD)
+  if [ -z "$db" ] && docker volume ls -q | grep -qx "$(basename "$PWD" | tr 'A-Z' 'a-z')_pgdata"; then
+    die "There is already portal data on this server but .env is missing. Put the old .env back instead of making new passwords."
+  fi
+  keep=$(grep -vE '^(PORTAL_DOMAIN|POTAMIA_GOOGLE_CLIENT_ID|POTAMIA_JWT_SECRET|DB_PASSWORD)=' .env 2>/dev/null || sed -E '/^#/d; s/[[:space:]]+#.*$//' .env.example | grep -vE '^(POTAMIA_GOOGLE_CLIENT_ID|POTAMIA_JWT_SECRET)=')
+  { echo "$keep"
+    echo "PORTAL_DOMAIN=$domain"
+    echo "POTAMIA_GOOGLE_CLIENT_ID=$client"
+    echo "POTAMIA_JWT_SECRET=${secret:-$(openssl rand -hex 32)}"
+    echo "DB_PASSWORD=${db:-$(openssl rand -hex 24)}"; } > .env.new
+  mv .env.new .env
+  say "Building and starting. The first time takes a few minutes..."
+  start
+  dc exec -T app potamia user add "$email" "$name" --roles gm,approver
+  say "Done. Open https://$domain and sign in with $email. Add everyone else on the Team desk."
+}
+
+test_restore() {
+  local f; f=$(newest); [ -n "$f" ] || die "No backup yet. Run ./portal backup"
+  dc exec -T db sh -c 'dropdb -U potamia --if-exists restore_test && createdb -U potamia restore_test'
+  if dc exec -T db pg_restore -U potamia -d restore_test --no-owner --exit-on-error < "$f"; then
+    say "Backup works: $f"
+    dc exec -T db psql -U potamia -d restore_test -At -F ': ' -c \
+      "select 'people', count(*) from people union all select 'companies', count(*) from companies union all select 'projects', count(*) from projects union all select 'tasks', count(*) from tasks"
+    dc exec -T db dropdb -U potamia restore_test
+  else dc exec -T db dropdb -U potamia restore_test; die "This backup could not be read: $f"; fi
+}
+
+restore() {
+  local f=${1:-}; [ -f "$f" ] || die "Name the backup to go back to, for example: ./portal restore $(newest)"
+  [[ $f == *.dump ]] || die "Choose the file ending in .dump"
+  say "This replaces everything in the portal with: $f"
+  local yes; read -rp "Type RESTORE to go ahead: " yes || true; [ "$yes" = RESTORE ] || die "Nothing was changed"
+  dc exec -T backup bash /backup.sh now   # so this restore can itself be undone
+  dc stop app
+  if dc exec -T db sh -c 'pg_restore -U potamia -d potamia --clean --if-exists --no-owner --single-transaction --exit-on-error' < "$f"; then
+    local t=${f%.dump}.files.tgz
+    [ ! -f "$t" ] || dc run --rm -T --no-deps app tar xzf - -C /data --no-same-owner --no-overwrite-dir < "$t"
+    start; say "Restored. The portal is running again."
+  else start; die "The restore failed, so your data was left as it was. The portal is running again."; fi
+}
+
+case "${1:-help}" in
+  setup) setup ;;
+  status) need_setup; dc ps --format 'table {{.Service}}\t{{.Status}}'; say "Newest backup: $(newest || true)"; df -h --output=pcent,avail . | sed '1s/.*/Disk used, free:/' ;;
+  backup) need_setup; dc exec -T backup bash /backup.sh now ;;
+  test-restore) need_setup; test_restore ;;
+  restore) need_setup; restore "${2:-}" ;;
+  update) need_setup; dc exec -T backup bash /backup.sh now; git pull --ff-only; start; say "Updated." ;;
+  import) need_setup; ls inbox/* >/dev/null 2>&1 || die "Put the Excel or PDF files in the inbox folder first"; dc exec -T app potamia import /inbox ;;
+  logs) need_setup; dc logs --tail 100 app web backup ;;
+  *) cat <<'H'
+./portal setup          first-time setup, or change the address or Google ID
+./portal status         is it running, and when was the last backup
+./portal backup         make a backup now (one is made every day anyway)
+./portal test-restore   prove the newest backup works, without touching live data
+./portal restore FILE   go back to a backup
+./portal update         get the newest version (backs up first)
+./portal import         load the files in the inbox folder
+./portal logs           recent messages, for when something is wrong
+H
+  ;;
+esac

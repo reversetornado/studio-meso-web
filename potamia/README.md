@@ -61,10 +61,8 @@ Against a remote server: `curl -H "X-API-Key: $KEY" -F file=@tracker.xlsx https:
 
 ## Put it on a server
 
-1. A small VPS (2 GB RAM) with Docker. `git clone`, `cp .env.example .env`, fill in secrets.
-2. `docker compose up -d` (Postgres + app). Put Caddy or Nginx in front for HTTPS on e.g. `portal.studiomeso.co.in`.
-3. `docker compose exec app potamia user add ...` for each teammate.
-4. On phones: open the site, "Add to Home Screen". Push notifications need the VAPID keys in `.env`.
+Follow [LAUNCH.md](LAUNCH.md). `./portal setup` installs everything with HTTPS and daily backups; `./portal` lists the other commands.
+On phones: open the site, then "Add to Home Screen".
 
 ## Rules built in
 
