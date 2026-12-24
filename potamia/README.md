@@ -23,6 +23,16 @@ end on demo data. Sample numbers (invoices, deals, project stages, tasks, call l
 | Event radar | `potamia/radar.py` + `radar_sources.yaml` | Finds upcoming fairs on public organiser pages, suggests them for review |
 | Portal UI | `web/` | Installable app (PWA): Overview, My day, BD, Design, Events, People & tasks, Automations, CRM 101 |
 
+## The desks (`web/desk.html`)
+
+Where the team adds and updates work: Today, Tasks, Sales, Projects, Design, Purchases, Site, Finance, Team.
+It replaces the older "Studio MESO OS" site and saves everything through the API above.
+
+- Purchase orders go draft, approved, ordered, received. Only the founder or GM can approve.
+- Leave requests are seen by the person who asked, the founder and the GM. Only those two approve.
+- Invoices are for finance, the GM and the founder. Project value is also shown to BD.
+- `python demo/build.py out.html` makes a one-file demo with invented names. The live page never shows sample data.
+
 ## Run it on a laptop
 
 ```bash

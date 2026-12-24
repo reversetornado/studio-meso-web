@@ -235,6 +235,67 @@ class Invoice(Stamped, Base):
     due_on: Mapped[date | None] = mapped_column(Date)
 
 
+class Vendor(Stamped, Base):
+    __tablename__ = "vendors"
+    name: Mapped[str] = mapped_column(String(250), unique=True)
+    category: Mapped[str | None] = mapped_column(String(120))  # carpentry, lighting, print, marble...
+    contact_name: Mapped[str | None] = mapped_column(String(200))
+    phone: Mapped[str | None] = mapped_column(String(60))
+    email: Mapped[str | None] = mapped_column(String(200))
+    gstin: Mapped[str | None] = mapped_column(String(20))
+    notes: Mapped[str | None] = mapped_column(Text)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class PurchaseOrder(Stamped, Base):
+    """draft -> approved (founder or GM only) -> ordered -> received. Or cancelled."""
+    __tablename__ = "purchase_orders"
+    number: Mapped[str] = mapped_column(String(60), unique=True)
+    vendor_id: Mapped[int] = mapped_column(ForeignKey("vendors.id"))
+    project_id: Mapped[int | None] = mapped_column(ForeignKey("projects.id"))
+    items: Mapped[str] = mapped_column(Text)
+    amount_inr: Mapped[int] = mapped_column(Integer, default=0)  # before GST
+    gst_inr: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(20), default="draft")
+    expected_on: Mapped[date | None] = mapped_column(Date)
+    ordered_on: Mapped[date | None] = mapped_column(Date)
+    received_on: Mapped[date | None] = mapped_column(Date)
+    approved_by_id: Mapped[int | None] = mapped_column(ForeignKey("people.id"))
+
+
+class SiteLog(Stamped, Base):
+    """One daily report from a site."""
+    __tablename__ = "site_logs"
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"))
+    person_id: Mapped[int | None] = mapped_column(ForeignKey("people.id"))
+    log_on: Mapped[date] = mapped_column(Date)
+    progress: Mapped[int] = mapped_column(Integer, default=0)  # percent of site work done
+    workers: Mapped[int] = mapped_column(Integer, default=0)
+    work_done: Mapped[str] = mapped_column(Text)
+    issues: Mapped[str | None] = mapped_column(Text)
+
+
+class Snag(Stamped, Base):
+    __tablename__ = "snags"
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"))
+    title: Mapped[str] = mapped_column(String(300))
+    owner_id: Mapped[int | None] = mapped_column(ForeignKey("people.id"))
+    status: Mapped[str] = mapped_column(String(20), default="open")  # open, fixed
+    due_on: Mapped[date | None] = mapped_column(Date)
+    fixed_on: Mapped[date | None] = mapped_column(Date)
+
+
+class Leave(Stamped, Base):
+    __tablename__ = "leaves"
+    person_id: Mapped[int] = mapped_column(ForeignKey("people.id"))
+    kind: Mapped[str] = mapped_column(String(20), default="casual")
+    starts_on: Mapped[date] = mapped_column(Date)
+    ends_on: Mapped[date] = mapped_column(Date)
+    reason: Mapped[str | None] = mapped_column(String(300))
+    status: Mapped[str] = mapped_column(String(20), default="pending")  # pending, approved, declined
+    decided_by_id: Mapped[int | None] = mapped_column(ForeignKey("people.id"))
+
+
 class Document(Stamped, Base):
     __tablename__ = "documents"
     filename: Mapped[str] = mapped_column(String(300))

@@ -51,9 +51,15 @@ def current_user(authorization: str = Header(default=""), x_api_key: str = Heade
         return User(sub="api-key", pid=None, roles=["admin"])
     if authorization.startswith("Bearer "):
         try:
-            return User(jwt.decode(authorization[7:], settings().jwt_secret, algorithms=["HS256"]))
+            claims = jwt.decode(authorization[7:], settings().jwt_secret, algorithms=["HS256"])
         except jwt.PyJWTError:
             raise HTTPException(401, "Session expired, sign in again")
+        # Roles come from the database each time, so removing someone works at once, not after 12 hours.
+        with session() as s:
+            p = s.get(m.Person, claims.get("pid") or 0)
+            if not p or not p.active:
+                raise HTTPException(401, "This account is no longer active")
+            return User(sub=claims["sub"], pid=p.id, name=p.name, roles=list(p.roles or []))
     raise HTTPException(401, "Sign in required")
 
 
