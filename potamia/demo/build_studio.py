@@ -1,8 +1,17 @@
-"""Build the one-file design preview of the people-first dashboard: python demo/build_studio.py out.html"""
+"""Build the one-file design preview: python demo/build_studio.py out.html [team.json]
+
+team.json holds [name, title, team, short name] rows in the same order as TEAM. Keep it out of this public repository."""
 import base64
+import json
+import re
 import sys
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
 glyph = base64.b64encode((here.parent / "web/icons/glyph.png").read_bytes()).decode()
-Path(sys.argv[1]).write_text((here / "studio.html").read_text().replace("GLYPH", "data:image/png;base64," + glyph))
+page = (here / "studio.html").read_text().replace("GLYPH", "data:image/png;base64," + glyph)
+if len(sys.argv) > 2:
+    team = json.dumps(json.loads(Path(sys.argv[2]).read_text()), ensure_ascii=False).replace("<", "\\u003c")
+    page, n = re.subn(r"const TEAM=\[.*?\]\];", lambda _: f"const TEAM={team};", page, count=1)
+    assert n == 1
+Path(sys.argv[1]).write_text(page)
