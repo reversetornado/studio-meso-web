@@ -12,6 +12,7 @@ CLAUDE_FAST_MODEL = "claude-haiku-5-5"   # enquiry triage and auto-reply line (s
 AI_TRIAGE = "on"
 AUTO_REPLY = "on"                       # needs RESEND_API_KEY + REPLY_FROM
 DAILY_DIGEST = "on"                     # one WhatsApp summary a day (health alerts always go)
+FOLLOWUPS = "off"                       # "on": WhatsApp follow-ups to people who ticked the box (needs approved templates, see README.md)
 VOICE_AUTODIAL = "off"                  # "on": website call-backs ring the studio phone (Twilio)
 # PUBLIC_URL = "https://api.studiomeso.co.in"  # set once the custom domain is live (Twilio signatures)
 
@@ -26,7 +27,8 @@ bucket_name = "meso-enquiry-photos"
 
 # Daily job at 9:00 IST (03:30 UTC): retry Supabase pushes, health check, digest.
 [triggers]
-crons = ["30 3 * * *"]
+# Every 15 minutes: WhatsApp follow-ups that are due (does nothing while FOLLOWUPS is "off").
+crons = ["30 3 * * *", "*/15 * * * *"]
 
 [observability]
 enabled = true

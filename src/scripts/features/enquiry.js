@@ -21,6 +21,7 @@ function check(f, files) {
   if (!v('email')) errs.email = 'Please add your email so we can reply.';
   else if (!EMAIL.test(v('email'))) errs.email = 'That email looks incomplete. Check for a typo, like name@company.com.';
   if (v('phone') && !PHONE.test(v('phone'))) errs.phone = 'Use digits only, with the country code, like +91 98915 03409.';
+  else if (!v('phone') && f.elements.whatsapp_ok?.checked) errs.phone = 'Add your WhatsApp number, or untick the WhatsApp box.';
   if (!v('message')) errs.message = 'A few lines about the project help us reply properly.';
   else if (v('message').length < 10) errs.message = 'Please write a little more, at least 10 characters.';
   if (files.length > MAX_FILES) errs.photos = `Up to ${MAX_FILES} photos, please. You picked ${files.length}.`;
@@ -138,6 +139,7 @@ export function initEnquiry() {
       for (const n of ['name', 'email', 'phone', 'type']) fd.append(n, f.elements[n].value.trim());
       const co = f.elements.company.value.trim();
       fd.append('message', (co ? `Company: ${co}\n\n` : '') + f.elements.message.value.trim());
+      if (f.elements.whatsapp_ok?.checked) fd.append('whatsapp_ok', 'yes');
       fd.append('source', `website-${f.dataset.source}`);
       files.forEach((x) => fd.append('photos[]', x, x.name));
       try {

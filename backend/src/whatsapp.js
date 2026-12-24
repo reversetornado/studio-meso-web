@@ -23,6 +23,26 @@ async function send(env, body) {
   return d.messages?.[0]?.id || null;
 }
 
+/** Send to a customer. { id } when Meta accepted it, { error, code } when refused, { unknown } when there was no clear answer. */
+export async function sendTo(env, to, body) {
+  if (!env.WA_TOKEN || !env.WA_PHONE_ID) return { error: 'not configured' };
+  try {
+    const r = await fetch(`${graph(env)}/${env.WA_PHONE_ID}/messages`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.WA_TOKEN}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ messaging_product: 'whatsapp', to, ...body }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.messages?.[0]?.id) return { id: d.messages[0].id };
+    const error = `${r.status} ${d.error?.code || ''} ${d.error?.message || ''}`.trim().slice(0, 300);
+    console.error('whatsapp customer send failed', error);
+    return r.ok || r.status >= 500 ? { unknown: true, error } : { error, code: d.error?.code };
+  } catch (e) {
+    console.error('whatsapp customer send failed', e?.message);
+    return { unknown: true, error: String(e?.message).slice(0, 300) };
+  }
+}
+
 const clip = (s, n) =>
   String(s || '-')
     .replace(/\s+/g, ' ')

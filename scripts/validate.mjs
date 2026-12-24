@@ -41,6 +41,11 @@ export function validate(c, root) {
   );
   if (c.contact?.enquiryEndpoint) url(c.contact.enquiryEndpoint, 'contact.enquiryEndpoint');
 
+  if (c.contact?.whatsappFollowups) {
+    need(c.contact.enquiryEndpoint, 'contact.whatsappFollowups needs contact.enquiryEndpoint');
+    need(/STOP/.test(c.enquiry?.whatsappConsent || ''), 'enquiry.whatsappConsent must say how to stop (reply STOP)');
+  }
+
   (c.social || []).forEach((s, i) => {
     need(s.id && s.label, `social[${i}] needs id and label`);
     url(s.url, `social[${i}] (${s.label})`);

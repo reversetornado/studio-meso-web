@@ -8,7 +8,7 @@
  */
 import http from 'node:http';
 import crypto from 'node:crypto';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { writeFileSync, rmSync } from 'node:fs';
 
 const ORIGIN = 'http://localhost:8766';
@@ -149,10 +149,14 @@ writeFileSync(
     'TWILIO_API_URL=http://127.0.0.1:8898',
     'STUDIO_PHONE=+919999999999',
     'VOICE_AUTODIAL=on',
+    'FOLLOWUPS=on',
   ].join('\n'),
 );
+// the local database keeps the hourly limits of earlier runs; start each run fresh
+execFileSync('npx', ['wrangler', 'd1', 'execute', 'meso', '--local', '--command', 'DELETE FROM rate'], { stdio: 'ignore' });
 const dev = spawn('npx', ['wrangler', 'dev', '--local', '--port', '8787', '--ip', '127.0.0.1', '--test-scheduled'], {
   stdio: ['ignore', 'pipe', 'pipe'],
+  detached: true, // own process group, so the end of the test stops the server too, not only npx
 });
 let log = '';
 dev.stdout.on('data', (d) => (log += d));
@@ -379,6 +383,42 @@ try {
   r = await fetch(`${API}/v1/admin/intake.json?kind=service`, { headers: { authorization: 'Bearer admintoken' } });
   check(r.ok && (await r.json()).length >= 1, 'admin intake list');
 
+  // WhatsApp follow-ups: form with the box ticked -> first message, then STOP
+  const num = `+9198${String(Date.now()).slice(-8)}`;
+  const to = num.slice(1);
+  const form = (ok) => {
+    const x = new FormData();
+    x.append('name', 'Isha Sen');
+    x.append('phone', num);
+    x.append('type', 'Store or restaurant');
+    x.append('message', 'New cafe in Noida.');
+    if (ok) x.append('whatsapp_ok', 'yes');
+    return fetch(`${API}/v1/enquiries`, { method: 'POST', headers: { origin: ORIGIN }, body: x });
+  };
+  const hook = (value) => {
+    const b = JSON.stringify({ entry: [{ changes: [{ value }] }] });
+    const s = 'sha256=' + crypto.createHmac('sha256', SECRET).update(b).digest('hex');
+    return fetch(`${API}/v1/whatsapp`, { method: 'POST', headers: { 'x-hub-signature-256': s }, body: b });
+  };
+  const toCustomer = () => seen.wa.filter((m) => m.to === to);
+  await form(false);
+  await wait(500);
+  check(toCustomer().length === 0, 'box not ticked: customer gets no WhatsApp');
+  await form(true);
+  await wait(500);
+  check(toCustomer().length === 1 && toCustomer()[0].template.name === 'meso_enquiry_received', 'box ticked: first WhatsApp sent');
+  r = await hook({ contacts: [{ wa_id: to, profile: { name: 'Isha' } }], messages: [{ id: `wamid.c.${RUN}`, from: to, type: 'text', text: { body: 'STOP' } }] });
+  check(r.ok && toCustomer().at(-1).text?.body.startsWith('Done.'), 'STOP confirmed to the customer');
+  check(seen.wa.some((m) => m.to === '919999999999' && JSON.stringify(m).includes('WhatsApp STOP')), 'studio told about the STOP');
+  r = await fetch(`${API}/v1/admin/followups.json`, { headers: { authorization: 'Bearer admintoken' } });
+  d = (await r.json()).find((x) => x.phone === to);
+  check(d?.status === 'stopped' && d.log.length === 1 && d.consent_text.includes('STOP'), 'admin list shows it stopped, with the consent wording');
+  check((await fetch(`${API}/v1/admin/followups.json`)).status === 401, 'follow-up list needs the admin token');
+  const nWa = seen.wa.length;
+  r = await fetch(`${API}/cdn-cgi/handler/scheduled?cron=${encodeURIComponent('*/15 * * * *')}`);
+  await wait(300);
+  check(r.ok && seen.wa.length === nWa, '15-minute job runs, sends nothing after STOP, and no daily digest');
+
   // daily job
   r = await fetch(`${API}/cdn-cgi/handler/scheduled`);
   await wait(500);
@@ -387,7 +427,9 @@ try {
   console.log('ERROR', e);
   failures++;
 } finally {
-  dev.kill();
+  try {
+    process.kill(-dev.pid);
+  } catch {}
   fakeClaude.close();
   fakeWa.close();
   rmSync('.dev.vars', { force: true });

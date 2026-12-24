@@ -146,6 +146,56 @@ Form fields (multipart unless noted):
 The phone and voice parts use Twilio. Exotel (common in India) offers the
 same flow with its own API; swapping it means changing `src/voice.js` only.
 
+## WhatsApp follow-ups (src/followup.js)
+
+For people who send the enquiry form **and tick the WhatsApp box**. Off by default.
+
+| When | Template | Category |
+| --- | --- | --- |
+| At once | `meso_enquiry_received` | Utility |
+| Day 1 | `meso_followup_work` | Marketing |
+| Day 3 | `meso_followup_question` | Marketing |
+| Day 7 | `meso_followup_projects` | Marketing |
+| Day 14 | `meso_followup_last` | Marketing |
+
+- Days 1 to 14 go out Monday to Saturday, 10:00 to 18:00 India time.
+- Any reply ends the sequence and alerts the studio phone.
+- `STOP` blocks the number for good. WhatsApp's own "stop" button does the same.
+- **Called the lead already?** Swipe-reply `/stop` to their alert.
+- **Answer a customer:** swipe-reply to their "WhatsApp reply" alert. This works for
+  24 hours after they last wrote; after that the studio is told to call instead.
+- One sequence per number in 30 days. Chat, call-back and photo leads never get one.
+- See everything: `GET /v1/admin/followups.json` with the admin token.
+
+### Switch it on
+
+1. Finish the WhatsApp setup above, and add a payment method in WhatsApp Manager.
+2. Create the five templates in WhatsApp Manager (language **English**, code `en`)
+   and wait for approval. Meta decides the final category and may change it.
+
+   `meso_enquiry_received`
+   > Hello {{1}}, this is Studio MESO. We have received your enquiry about {{2}}. Someone from our team will contact you during studio hours, 9 am to 6 pm, Monday to Saturday. You can reply here with any questions. Reply STOP if you do not want messages.
+
+   `meso_followup_work`
+   > Hello {{1}}, this is Studio MESO. Here is how we work on projects like {{2}}: {{3}} . If you would like to talk it through, reply with a good time and we will call you. Reply STOP to end these messages.
+
+   `meso_followup_question`
+   > Hello {{1}}, one quick question from Studio MESO about {{2}}: is there a date you need it ready by? Reply here and we will tell you what is realistic. Reply STOP to end these messages.
+
+   `meso_followup_projects`
+   > Hello {{1}}, here are some projects Studio MESO has completed: {{2}} . If one is close to what you have in mind, reply with its name. Reply STOP to end these messages.
+
+   `meso_followup_last`
+   > Hello {{1}}, this is our last automatic message about {{2}}. If the plan is still on, reply any time and a person from Studio MESO will pick it up. Reply STOP to end these messages.
+
+   Sample values for the review: `Asha`, `your store or restaurant`, and a real link to the site.
+3. In the Meta app's webhook settings, subscribe to `messages` and `user_preferences`.
+4. `npm run db:init`, set `FOLLOWUPS = "on"` in `wrangler.toml`, then `npm run deploy`.
+5. In `content/site.json` set `contact.whatsappFollowups` to `true` and rebuild the site.
+6. Send yourself a test enquiry, reply to it, then send another number a test and reply STOP.
+
+Turning `FOLLOWUPS` off stops all sending at once.
+
 ## Test without any accounts
 
 ```bash
@@ -154,6 +204,7 @@ npx wrangler d1 execute meso --local --file=schema.sql
 npm test
 ```
 
+`test/followup.test.mjs` checks the follow-up timing and stop rules with a fake clock.
 `test/smoke.mjs` starts fake Claude and WhatsApp servers and runs the Worker
 locally. It covers the following:
 
@@ -180,6 +231,7 @@ locally. It covers the following:
 | `src/prompt.js` | System prompt built from `content/site.json`; edit `RULES` to change tone |
 | `src/whatsapp.js` | Sending alerts, forwarding, and webhook signature checks |
 | `src/intake.js` | Applications, call-backs, service care, phone line, incoming email, health, daily job |
+| `src/followup.js` | WhatsApp follow-ups, STOP, customer replies |
 | `src/supabase.js` | Pushes rows and files to Supabase |
 | `src/ai.js` | Claude triage note for alerts and auto-replies |
 | `src/mail.js` | Automatic email replies |

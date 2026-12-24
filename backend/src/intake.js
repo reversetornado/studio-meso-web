@@ -20,6 +20,7 @@ import { alertLead, forwardText } from './whatsapp.js';
 import { push, upload, ping as pingSupabase, supabaseOn } from './supabase.js';
 import { autoReply, autoReplyOn, isAutomated } from './mail.js';
 import { triage, ping as pingClaude, aiOn } from './ai.js';
+import { CRON as FOLLOWUP_CRON, runDue, followupsOn, followupStats } from './followup.js';
 import { voiceOn, verifyTwilio, incoming, afterDial, hangup, autodial } from './voice.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -277,6 +278,7 @@ export async function healthReport(env) {
   checks.ai_triage = { configured: aiOn(env) };
   checks.voice = { configured: voiceOn(env), autodial: env.VOICE_AUTODIAL === 'on' };
   checks.inbound_email = { configured: !!env.INBOX_FORWARD };
+  checks.whatsapp_followups = { configured: followupsOn(env), ...(await followupStats(env, now() - 24 * 3600_000).catch((e) => ({ ok: false, error: e.message }))) };
   const pending = await env.DB.prepare('SELECT COUNT(*) AS n FROM outbox').first().catch(() => ({ n: null }));
   checks.supabase_retry_queue = { pending: pending?.n ?? null };
   const since = now() - 24 * 3600_000;
@@ -297,6 +299,7 @@ export async function healthReport(env) {
 
 /* ---------------- daily job (wrangler.toml [triggers]) ---------------- */
 export async function scheduled(event, env, ctx) {
+  if (event.cron === FOLLOWUP_CRON) return void (await runDue(env)); // every 15 minutes; the rest is once a day
   // 1. retry Supabase pushes that failed
   const rows = (await env.DB.prepare('SELECT id, table_name, row, tries FROM outbox ORDER BY id LIMIT 200').all()).results;
   for (const r of rows) {
@@ -309,7 +312,8 @@ export async function scheduled(event, env, ctx) {
   // 3. health: tell the owner when something is broken, plus a short daily digest
   const rep = await healthReport(env);
   const d = rep.last24h;
-  const digest = `Studio MESO website, last 24 h: ${d.leads || 0} leads, ${d.application || 0} applications, ${d.callback || 0} call-backs, ${d.service || 0} service requests, ${d.voicemail || 0} voicemails, ${d.email || 0} emails.`;
+  const fu = rep.checks.whatsapp_followups;
+  const digest = `Studio MESO website, last 24 h: ${d.leads || 0} leads, ${d.application || 0} applications, ${d.callback || 0} call-backs, ${d.service || 0} service requests, ${d.voicemail || 0} voicemails, ${d.email || 0} emails.${fu.configured ? ` Follow-ups: ${fu.sent24h} sent, ${fu.failed24h} failed.` : ''}`;
   const msg = rep.ok ? digest : `Website backend needs attention: ${rep.broken.join(', ')} not working.\n\n${digest}`;
   if (!rep.ok || env.DAILY_DIGEST === 'on')
     await alertLead(env, { name: 'Website backend', summary: msg }, rep.ok ? 'daily digest' : 'health alert');

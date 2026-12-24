@@ -1255,6 +1255,7 @@ export const enquiryForm = (c, source) => {
       <label class="enq-pick">${icon('camera')}<span><b>Add photos of your space</b> <small>Optional. Up to 8 images, 10 MB each.</small></span><input name="photos" type="file" accept="image/*" multiple class="sr" aria-describedby="${source}PhotosErr"></label>
       <div class="enq-prev" aria-live="polite"></div>${err(source + 'Photos')}
     </div>
+    ${live && k.whatsappFollowups ? `<label class="full enq-ok"><input name="whatsapp_ok" type="checkbox" value="yes"><span>${esc(c.enquiry.whatsappConsent)}</span></label>` : ''}
     <input name="website" class="enq-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="full enq-actions">
       <button class="btn btn-primary" type="submit">${live ? 'Send enquiry' : 'Continue'} ${arrow}</button>

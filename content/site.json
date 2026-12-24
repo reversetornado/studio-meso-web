@@ -43,6 +43,8 @@
     },
     "enquiryEndpoint": "",
     "_enquiryEndpointNote": "THE SENDING ADDRESS. One setting for every enquiry form and photo upload on the site. Leave empty until the backend is live: visitors are then never told a message was sent; instead they get a ready-made message to send by WhatsApp or email. When set (e.g. https://api.studiomeso.co.in/v1/enquiries) forms POST multipart/form-data there (name, email, phone, company, type, message, source, photos[]) and open the thank-you page on success. See docs/ARCHITECTURE.md#sending-address.",
+    "whatsappFollowups": false,
+    "_whatsappFollowupsNote": "true shows the WhatsApp tick-box on the enquiry form. Turn on together with FOLLOWUPS in backend/wrangler.toml (see backend/README.md, WhatsApp follow-ups). Needs enquiryEndpoint.",
     "chatEndpoint": "",
     "_chatEndpointNote": "Base URL of the backend in backend/ (e.g. https://api.studiomeso.co.in). Empty = the chat runs as a guided form that hands the lead to WhatsApp.",
     "mapQuery": "Studio MESO, World Trade Tower, Sector 16, Noida, Uttar Pradesh 201301",
@@ -1376,6 +1378,8 @@
     "bye": "Thanks for walking all the way through our studio. Whatever you’re dreaming up, a stall, a store or a home, we’d love to hear about it over a cup of chai."
   },
   "enquiry": {
+    "whatsappConsent": "Send me updates about my enquiry and related Studio MESO work on WhatsApp. I can reply STOP at any time.",
+    "_whatsappConsentNote": "Wording of the WhatsApp tick-box on the enquiry form. The backend stores it with every yes, so redeploy the backend when you change it.",
     "types": [
       "Exhibition or event",
       "Museum or experience centre",

@@ -84,3 +84,48 @@ CREATE TABLE IF NOT EXISTS outbox (
   tries      INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL
 );
+
+-- WhatsApp follow-ups (src/followup.js). A row exists only if the person ticked the WhatsApp box.
+CREATE TABLE IF NOT EXISTS followups (
+  lead_id      TEXT PRIMARY KEY,
+  phone        TEXT NOT NULL,              -- digits with country code
+  name         TEXT,
+  project_type TEXT,
+  consent_text TEXT NOT NULL,              -- the wording they agreed to; created_at is when
+  step         INTEGER NOT NULL DEFAULT 0, -- next step to send
+  next_at      INTEGER NOT NULL,
+  tries        INTEGER NOT NULL DEFAULT 0,
+  status       TEXT NOT NULL,              -- active | done | replied | stopped | failed | off
+  created_at   INTEGER NOT NULL,
+  updated_at   INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS followups_due ON followups(status, next_at);
+CREATE INDEX IF NOT EXISTS followups_phone ON followups(phone);
+
+CREATE TABLE IF NOT EXISTS followup_log (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  lead_id    TEXT NOT NULL,
+  step       INTEGER NOT NULL,
+  template   TEXT NOT NULL,
+  wamid      TEXT,
+  status     TEXT NOT NULL,                -- sent | delivered | read | failed | unknown
+  error      TEXT,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS followup_log_wamid ON followup_log(wamid);
+CREATE INDEX IF NOT EXISTS followup_log_lead ON followup_log(lead_id);
+
+-- Numbers that said STOP. Never messaged automatically again.
+CREATE TABLE IF NOT EXISTS wa_optouts (
+  phone      TEXT PRIMARY KEY,
+  created_at INTEGER NOT NULL
+);
+
+-- Customer messages (inbound = 1) and the studio alerts about them (0), so a swipe-reply finds the customer.
+CREATE TABLE IF NOT EXISTS wa_customers (
+  wamid      TEXT PRIMARY KEY,
+  phone      TEXT NOT NULL,
+  inbound    INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS wa_customers_phone ON wa_customers(phone, inbound, created_at);

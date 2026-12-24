@@ -6,6 +6,7 @@
  *   POST /v1/enquiries                  enquiry form / photos (multipart)
  *   GET  /v1/whatsapp                   Meta webhook verification
  *   POST /v1/whatsapp                   studio replies arriving from WhatsApp
+ *   GET  /v1/admin/followups.json       WhatsApp follow-ups and their delivery (Bearer ADMIN_TOKEN)
  *   GET  /v1/admin/leads.csv            all leads (Bearer ADMIN_TOKEN)
  *   GET  /v1/admin/conversations/:id    one transcript (Bearer ADMIN_TOKEN)
  *   GET  /v1/admin/photo/<key>          an uploaded photo (Bearer ADMIN_TOKEN)
@@ -20,6 +21,7 @@ import { runTurn } from './agent.js';
 import { alertLead, forwardText, verifySignature } from './whatsapp.js';
 
 import { saveFiles, application, callback, service, serviceStatus, voice, email, healthReport, scheduled, mirror } from './intake.js';
+import { enrol, customerMessage, studioReply, deliveryStatus, preference, followupList } from './followup.js';
 import { triage } from './ai.js';
 import { autoReply } from './mail.js';
 import { now, uid, cors, json, fail, sha, limited, safeEq, isAdmin, digits, clean } from './util.js';
@@ -259,7 +261,10 @@ async function enquiry(env, req, h, ctx) {
       files.length ? 'photos' : 'form',
     );
     await linkWa(env, wamid, null, id);
-    if (note?.intent !== 'spam') await autoReply(env, 'enquiry', lead, note?.reply_line);
+    if (note?.intent !== 'spam') {
+      await autoReply(env, 'enquiry', lead, note?.reply_line);
+      await enrol(env, { ...lead, id, consent: form.get('whatsapp_ok') === 'yes' });
+    }
   })().catch((e) => console.error('enquiry follow-up failed', e?.message));
   if (ctx?.waitUntil) ctx.waitUntil(after);
   else await after;
@@ -274,9 +279,15 @@ async function whatsapp(env, req) {
   const body = JSON.parse(raw || '{}');
   const owner = digits(env.OWNER_WHATSAPP);
   for (const entry of body.entry || [])
-    for (const ch of entry.changes || [])
+    for (const ch of entry.changes || []) {
+      for (const s of ch.value?.statuses || []) await deliveryStatus(env, s);
+      for (const u of ch.value?.user_preferences || []) await preference(env, u);
       for (const m of ch.value?.messages || []) {
-        if (digits(m.from) !== owner || m.type !== 'text') continue;
+        if (digits(m.from) !== owner) {
+          await customerMessage(env, m, ch.value.contacts?.find((c) => c.wa_id === m.from)?.profile?.name);
+          continue;
+        }
+        if (m.type !== 'text') continue;
         const text = clean(m.text?.body, 3000);
         const link = m.context?.id
           ? await env.DB.prepare('SELECT conversation_id, lead_id FROM wa_links WHERE wamid = ?')
@@ -284,6 +295,7 @@ async function whatsapp(env, req) {
               .first()
           : null;
         if (!link?.conversation_id) {
+          if (await studioReply(env, m.context?.id, link?.lead_id, text)) continue;
           if (!link)
             await forwardText(
               env,
@@ -305,6 +317,7 @@ async function whatsapp(env, req) {
           .run();
         await linkWa(env, m.id, cid);
       }
+    }
   return new Response('ok');
 }
 
@@ -384,6 +397,7 @@ export default {
       if (p.startsWith('/v1/admin/')) {
         if (!isAdmin(env, req)) return new Response('unauthorized', { status: 401 });
         if (p === '/v1/admin/leads.csv') return await leadsCsv(env);
+        if (p === '/v1/admin/followups.json') return json({}, await followupList(env));
         if (p === '/v1/admin/health') return json({}, await healthReport(env));
         if (p === '/v1/admin/intake.json') {
           const kind = url.searchParams.get('kind');
