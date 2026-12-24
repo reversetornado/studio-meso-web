@@ -62,14 +62,16 @@ let DB = {}, ME = null, TOKEN = null;
 try { TOKEN = localStorage.getItem("potamia_token"); } catch {}
 const demo = window.DESK_DEMO;
 const ENT = Object.keys(F).filter(e => e !== "activities");
+const HOLD = ["projects", "site_logs", "snags", "purchase_orders", "invoices", "deliverables", "tasks"];  // things that can carry photos, PDFs and links
 class ApiError extends Error {}
 async function http(path, opt = {}) {
   let r;
-  try { r = await fetch("api/v1/" + path, {...opt, headers: {"content-type": "application/json", ...(TOKEN && {Authorization: "Bearer " + TOKEN})}}); }
+  try { r = await fetch("api/v1/" + path, {...opt, headers: {...(!(opt.body instanceof FormData) && {"content-type": "application/json"}), ...(TOKEN && {Authorization: "Bearer " + TOKEN})}}); }
   catch { throw new ApiError("No connection. Nothing was saved; try again."); }
   if (r.status === 401) { signIn(); throw new ApiError("Please sign in again."); }
+  if (r.ok && opt.blob) return r.blob();
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new ApiError(typeof d.detail === "string" ? d.detail : "Could not save. Try again.");
+  if (!r.ok) throw new ApiError(typeof d.detail === "string" ? d.detail : r.status === 413 ? "This file is too big. The limit is 20 MB." : "Could not save. Try again.");
   return d;
 }
 const live = {
@@ -77,7 +79,16 @@ const live = {
   async all(e) { const out = []; for (let o = 0; ; o += 1000) { const p = await http(`${e}?limit=1000&offset=${o}`); out.push(...p); if (p.length < 1000) return out; } },
   history: id => http(`activities?limit=1000&company_id=${id}`),
   save: (e, id, d) => http(id ? `${e}/${id}` : e, {method: id ? "PATCH" : "POST", body: JSON.stringify(d)}),
+  files: q => http("files?" + new URLSearchParams(q)),
+  addFile(e, id, f) { const b = new FormData(); b.append("entity", e); b.append("entity_id", id); b.append("file", f, f.name || "photo.jpg"); return http("files", {method: "POST", body: b}); },
+  addLink: (e, id, url) => http("links", {method: "POST", body: JSON.stringify({entity: e, entity_id: id, url})}),
+  dropFile: id => http(`files/${id}`, {method: "DELETE"}),
+  async src(f, thumb) { const k = `${f.id}${thumb ? "t" : ""}`; return SRC.get(k) || (SRC.set(k, http(`files/${f.id}/content${thumb ? "?thumb=1" : ""}`, {blob: true}).then(b => URL.createObjectURL(b)).catch(x => { SRC.delete(k); throw x; })), SRC.get(k)); },
+  alerts: () => http("notifications"),
+  readAlerts: upto => http("notifications/read", {method: "POST", body: JSON.stringify({upto})}),
+  load(f) { const b = new FormData(); b.append("file", f); return http("imports", {method: "POST", body: b}); },
 };
+const SRC = new Map();
 const mock = {
   rows: demo, who: 1,
   async me() { return demo.me(mock.who, mock.rows); },
@@ -93,18 +104,79 @@ const mock = {
     if (e === "site_logs" && !id) d.person_id = mock.who;
     Object.assign(o, d); if (!id) t.push(o); return o;
   },
+  async files(q) { return mock.rows.files.filter(f => !f.removed && (f.entity !== "invoices" || ME.read.includes("invoices")) && Object.entries(q).every(([k, v]) => k === "limit" || f[k] == v)).sort((a, b) => b.id - a.id).slice(0, q.limit || 200).map(f => ({...f, mine: ME.leader || f.person_id === mock.who})); },
+  put(e, id, x) { const t = mock.rows.files, o = mock.rows[e].find(r => r.id === id); t.push({id: Math.max(0, ...t.map(f => f.id)) + 1, entity: e, entity_id: id, project_id: e === "projects" ? id : o.project_id, person_id: mock.who, created_at: today(), ...x}); },
+  async addFile(e, id, f) { const img = f.type.startsWith("image/"); if (!img && f.type !== "application/pdf") throw new ApiError("Only photos (JPG, PNG) and PDF files can be added"); mock.put(e, id, {kind: img ? "image" : "pdf", name: f.name, src: URL.createObjectURL(f)}); },
+  async addLink(e, id, url) { let h; try { h = new URL(url); if (h.protocol !== "https:") throw 0; } catch { throw new ApiError("Paste the full link, starting with https://"); }
+    mock.put(e, id, {kind: "link", url, name: /canva\./.test(h.host) ? "Canva design" : /spreadsheets/.test(url) ? "Google Sheet" : /drive\.google/.test(h.host) ? "Google Drive" : h.host.replace(/^www\./, "")}); },
+  async dropFile(id) { mock.rows.files.find(f => f.id === id).removed = true; },
+  async src(f) { return f.src; },
+  async alerts() { return (mock.rows.alerts || []).filter(a => a.person_id === mock.who); },
+  async readAlerts() { mock.rows.alerts.forEach(a => { if (a.person_id === mock.who) a.read = true; }); },
+  async load() { throw new ApiError("This works on the live dashboard. The demo keeps its sample companies."); },
 };
 const api = demo ? mock : live;
 const rows = e => DB[e] || [];
 const get = (e, id) => rows(e).find(x => x.id === id);
 const nm = (e, id) => (get(e, id) || {}).name || "";
 const can = e => ME.write.includes(e);
+let ALERTS = [], FILES = new Map();
+const filesOf = q => { const k = JSON.stringify(q); if (!FILES.has(k)) FILES.set(k, api.files(q)); return FILES.get(k); };
 async function load() {
-  ME = await api.me();
+  ME = await api.me(); FILES = new Map();
   const want = ENT.filter(e => ME.read.includes(e));
   const got = await Promise.all(want.map(e => api.all(e)));
   DB = Object.fromEntries(want.map((e, i) => [e, got[i]]));
+  ALERTS = await api.alerts().catch(() => []);
 }
+
+/* ---------- photos, PDFs and links ---------- */
+const filesBox = (q, none = "", imagesOnly = "") => `<div data-files="${esc(JSON.stringify(q))}" data-none="${esc(none)}" data-only="${imagesOnly}"></div>`;
+let SHOWN = new Map();
+const lazy = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; lazy.unobserve(e.target); const f = SHOWN.get(+e.target.dataset.src);
+  if (f) api.src(f, true).then(u => { const i = new Image(); i.alt = f.name; i.src = u; e.target.replaceChildren(i); }).catch(() => { e.target.textContent = "Could not load"; }); }), {rootMargin: "300px"});
+function hydrate(root = document) {
+  root.querySelectorAll("[data-files]").forEach(async box => {
+    let a; try { a = await filesOf(JSON.parse(box.dataset.files)); } catch { box.innerHTML = empty("Could not load the photos and files."); return; }
+    if (!box.isConnected) return;
+    a.forEach(f => SHOWN.set(f.id, f));
+    const im = a.filter(f => f.kind === "image"), rest = a.filter(f => f.kind !== "image");
+    const from = f => [esc((get("people", f.person_id) || {}).name), day(f.created_at)].filter(Boolean).join(", ");
+    box.innerHTML = !a.length ? (box.dataset.none ? empty(box.dataset.none) : "") : (im.length ? `<div class="files">${im.map(f => `<button type="button" class="ph" data-view="${f.id}" aria-label="Open photo ${esc(f.name)}"><span class="im" data-src="${f.id}"></span><small>${box.dataset.only ? esc(nm("projects", f.project_id) || f.name) : from(f)}</small></button>`).join("")}</div>` : "")
+      + (rest.length ? `<div class="docs">${rest.map(f => `<div class="item">${f.kind === "link" ? `<span><b><a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.name)}</a></b><small>Link · ${from(f)}</small></span>` : `<button type="button" class="t" data-view="${f.id}"><b>${esc(f.name)}</b><small>PDF · ${from(f)}</small></button>`}${f.mine ? `<button type="button" class="btn alt" data-drop-file="${f.id}" aria-label="Remove ${esc(f.name)}">Remove</button>` : ""}</div>`).join("")}</div>` : "");
+    box.querySelectorAll("[data-src]").forEach(x => lazy.observe(x));
+  });
+}
+async function viewFile(id) {
+  const f = SHOWN.get(id); if (!f) return;
+  const back = FORM && FORM.id ? [FORM.e, FORM.id] : null; if (FORM && unsaved()) return toast("Save or close this form first."); FORM = null;
+  const where = f.entity === "projects" ? "" : ` · ${(F[f.entity] || [""])[0]}`;
+  show(`<button class="x" data-close aria-label="Close">✕</button><h2>${esc(f.name)}</h2><p style="color:var(--dim)">${esc([nm("projects", f.project_id), nm("people", f.person_id), day(f.created_at)].filter(Boolean).join(" · ") + where)}</p><div id="vf"><p class="empty" style="margin-top:12px">Loading…</p></div>
+    <div class="row" style="margin-top:12px">${f.mine ? `<button class="btn alt" data-drop-file="${id}">Remove</button>` : ""}${back ? `<button class="btn alt" data-edit="${back.join(":")}">Back</button>` : `<button class="btn alt" data-close>Close</button>`}</div>`);
+  try { const u = await api.src(f), v = $("#vf"); if (!v) return;
+    v.innerHTML = f.kind === "image" ? `<img class="big" src="${u}" alt="${esc(f.name)}">` : demo ? `<p class="empty" style="margin-top:12px">PDFs open on the live dashboard.</p>` : `<p style="margin:16px 0"><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${u}" target="_blank" download="${esc(f.name)}">Open the PDF</a></p>`;
+  } catch (x) { const v = $("#vf"); if (v) v.innerHTML = empty(esc(x.message)); }
+}
+/* shrink photos on the phone first, so they go up fast on site internet */
+async function shrink(f) {
+  if (!f.type.startsWith("image/")) return f;
+  try { const b = await createImageBitmap(f, {imageOrientation: "from-image"}), k = Math.min(1, 2000 / Math.max(b.width, b.height)), c = document.createElement("canvas");
+    c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(b, 0, 0, c.width, c.height); b.close?.();
+    const o = await new Promise(r => c.toBlob(r, "image/jpeg", .82)); return o && new File([o], f.name.replace(/\.\w+$/, "") + ".jpg", {type: "image/jpeg"}); } catch { return f; }
+}
+let STAGE = [];
+const picker = () => `<div class="pick w"><div class="acts"><label class="btn alt">Add photos or PDF<input type="file" id="f_files" multiple accept="image/*,application/pdf"></label></div><ul id="staged"></ul><label>Link to Canva, Drive or a Sheet (optional)<input id="f_link" type="text" inputmode="url" placeholder="https://" autocomplete="off"></label></div>`;
+const stageList = () => { const u = $("#staged"); if (u) u.innerHTML = STAGE.map((f, i) => `<li><span>${esc(f.name)}</span><button type="button" data-unstage="${i}" aria-label="Take off ${esc(f.name)}">Take off</button></li>`).join(""); };
+const unsaved = () => STAGE.length || $("#f_link")?.value.trim() || (FORM && $("#form") && (() => { try { return Object.keys(read()).length; } catch { return 1; } })());
+/* sends what was picked; returns a message if something did not go up, and keeps only those */
+async function sendFiles(e, id) {
+  const link = $("#f_link")?.value.trim(); let bad = "";
+  const btn = $("#form .btn:not(.alt):not(label)");
+  while (STAGE.length) { if (btn) btn.textContent = `Sending, ${STAGE.length} left`; try { await api.addFile(e, id, await shrink(STAGE[0])); STAGE.shift(); stageList(); } catch (x) { bad = `${STAGE[0].name}: ${x.message}`; break; } }
+  if (link && !bad) try { await api.addLink(e, id, link); $("#f_link").value = ""; } catch (x) { bad = x.message; }
+  if (btn) btn.textContent = "Save"; return bad;
+}
+
 
 /* ---------- small pieces ---------- */
 const active = () => rows("people").filter(p => p.active !== false);
@@ -142,12 +214,27 @@ const dealsOpen = () => rows("opportunities").filter(o => !["won", "lost"].inclu
 const lastLog = p => rows("site_logs").filter(l => l.project_id === p).sort(by("log_on", -1))[0];
 const unpaid = i => i.amount_inr + i.gst_inr - i.paid_inr;
 const V = {
+  overview() {
+    const g = ME.goal || {}, inv = rows("invoices"), fy = inv.filter(i => i.issued_on >= g.from && i.issued_on <= g.to), billed = sum(fy, i => i.amount_inr), od = inv.filter(i => unpaid(i) > 0 && late(i.due_on));
+    const t0 = +new Date(g.from), t1 = +new Date(g.to), pace = Math.max(0, Math.min(1, (Date.now() - t0) / (t1 - t0))), w = waiting();
+    const why = p => [p.health === "red" ? "Needs help" : p.health === "amber" ? "Watch" : "", late(p.due_on) ? `handover was ${day(p.due_on)}` : "", (n => n ? `${n} late task${n > 1 ? "s" : ""}` : "")(openT().filter(t => t.project_id === p.id && late(t.due_on)).length), (n => n ? `${n} stuck` : "")(openT().filter(t => t.project_id === p.id && t.status === "blocked").length)].filter(Boolean);
+    const risk = rows("projects").filter(p => p.stage !== "handover" && (p.health !== "green" || late(p.due_on))).sort((a, b) => (b.health === "red") - (a.health === "red") || by("due_on")(a, b));
+    const load = active().map(p => { const t = openT().filter(x => x.assignee_id === p.id); return {p, n: t.length, l: t.filter(x => late(x.due_on)).length}; }).filter(x => x.n).sort((a, b) => b.l - a.l || b.n - a.n), max = Math.max(1, ...load.map(x => x.n));
+    const snags = rows("snags").filter(s => s.status === "open"), red = risk.filter(p => p.health === "red").length;
+    return head("How the studio is doing", new Date().toLocaleDateString("en-IN", {weekday: "long", day: "numeric", month: "long"}))
+      + `<div class="hero"><p>${inr(billed) || "₹0"} billed this year, of a ${inr(g.target)} goal.</p><div class="goal"><i style="width:${Math.min(100, 100 * billed / g.target)}%"></i><u style="left:${100 * pace}%"></u></div><small>${billed >= g.target * pace ? "On pace." : `An even pace would be ${inr(Math.round(g.target * pace))} by today, shown by the white line.`} Before GST.</small></div>`
+      + `<div class="nums">${num(inr(sum(inv, unpaid)) || "₹0", "clients still owe us, with GST", "#finance")}${num(inr(sum(od, unpaid)) || "₹0", `of that is overdue, on ${od.length} invoice${od.length === 1 ? "" : "s"}`, "#finance", od.length)}${num(inr(sum(dealsOpen(), d => d.value_inr)) || "₹0", `in ${dealsOpen().length} open deals`, "#sales")}${num(red, "projects need help", "#projects", red)}${num(snags.length, "open snags on site", "#site-snags")}</div>`
+      + sec("Waiting for your approval", list(w, approval, "Nothing is waiting for you."))
+      + sec("Latest photos", filesBox({kind: "image", limit: 12}, "No photos yet. They appear here when the team adds them to a site log or project.", "1"))
+      + `<div class="two">${sec("Projects to look at", list(risk, p => `<button class="item" data-open="projects:${p.id}"><span><b>${esc(p.name)}</b><small>${esc([...why(p).slice(p.health === "green" ? 0 : 1), nm("people", p.lead_designer_id) && `Lead: ${nm("people", p.lead_designer_id)}`].filter(Boolean).join(" · "))}</small></span>${tag(p.health === "green" ? "Late" : L.health[p.health], p.health === "green" ? "bad" : HC[p.health])}</button>`, "Every project is on track."))}
+        ${sec("Who has how much open", load.length ? load.map(x => `<button class="load" data-open="people:${x.p.id}"><span>${esc(x.p.name)}</span><span class="trk"><i class="l" style="width:${100 * x.l / max}%"></i><i style="width:${100 * (x.n - x.l) / max}%"></i></span><span>${x.n} open${x.l ? `, <span style="color:var(--bad)">${x.l} late</span>` : ""}</span></button>`).join("") : empty("No open tasks."))}</div>`;
+  },
   today() {
     const mine = openT().filter(t => t.assignee_id === ME.id).sort(by("due_on")), w = waiting();
     const calls = rows("companies").filter(c => c.next_action_on && c.next_action_on <= today() && !c.do_not_contact && c.lead_status !== "declined" && (ME.leader || c.owner_id === ME.id)).sort(by("next_action_on"));
     const lateAll = openT().filter(t => late(t.due_on)), red = rows("projects").filter(p => p.health === "red" && p.stage !== "handover"), snags = rows("snags").filter(s => s.status === "open");
     const h = new Date().getHours();
-    return head(`Good ${h < 12 ? "morning" : h < 17 ? "afternoon" : "evening"}, ${esc((ME.name || "").split(" ")[0])}`, new Date().toLocaleDateString("en-IN", {weekday: "long", day: "numeric", month: "long"}), add("tasks", "Add task", {assignee_id: ME.id}))
+    return head(`Good ${h < 12 ? "morning" : h < 17 ? "afternoon" : "evening"}, ${esc((ME.name || "").split(" ")[0])}`, new Date().toLocaleDateString("en-IN", {weekday: "long", day: "numeric", month: "long"}), add("tasks", "Add task", {assignee_id: ME.id})) + alertTip()
       + `<div class="nums">${num(lateAll.length, "late tasks in the team", "#tasks", lateAll.length)}${num(inr(sum(dealsOpen(), d => d.value_inr)) || "₹0", `in ${dealsOpen().length} open deals`, "#sales")}${num(red.length, "projects need help", "#projects", red.length)}${num(snags.length, "open snags on site", "#site-snags")}</div>`
       + (w.length ? sec("Waiting for your approval", list(w, approval)) : "")
       + `<div class="two">${sec("Your tasks", list(mine, taskItem, "Nothing on your list."))}${sec(ME.leader ? "Calls and follow-ups due" : "Your calls and follow-ups due", list(calls.slice(0, 12), c => `<button class="item" data-open="companies:${c.id}"><span><b>${esc(c.name)}</b><small>${esc(c.next_action || "Follow up")} · ${due(c.next_action_on)}</small></span>${tag(nm("people", c.owner_id) || "No owner")}</button>`, "No calls due today.") + (calls.length > 12 ? `<p style="margin-top:8px"><a href="#sales-companies">See all ${calls.length}</a></p>` : ""))}</div>`;
@@ -160,7 +247,7 @@ const V = {
       + board("tasks", "status", cols, a.filter(t => t.status !== "done" || t.done_on >= wk).sort(by("due_on")), t => `<button class="t" data-edit="tasks:${t.id}">${esc(t.title)}</button><small>${esc(nm("people", t.assignee_id)) || "Nobody yet"}</small><small>${t.status === "done" ? "" : due(t.due_on)}</small>${t.status === "blocked" && t.blocked_reason ? `<small>${esc(t.blocked_reason)}</small>` : ""}`);
   },
   sales(sub = "deals") {
-    const top = head("Sales", `${inr(sum(dealsOpen(), d => d.value_inr)) || "₹0"} in open deals`, add("companies", "Add company", {owner_id: ME.id}).replace('"btn"', '"btn alt"') + add("opportunities", "Add deal", {owner_id: ME.id})) + tabs("sales", sub, [["deals", "Deals"], ["companies", "Companies"]]);
+    const top = head("Sales", `${inr(sum(dealsOpen(), d => d.value_inr)) || "₹0"} in open deals`, (can("companies") ? `<button class="btn alt" data-load="companies">Load from Excel</button>` : "") + add("companies", "Add company", {owner_id: ME.id}).replace('"btn"', '"btn alt"') + add("opportunities", "Add deal", {owner_id: ME.id})) + tabs("sales", sub, [["deals", "Deals"], ["companies", "Companies"]]);
     if (sub === "companies") {
       const a = rows("companies").filter(c => (!S.who || c.owner_id === +S.who) && match(c.name, c.city, c.notes)).sort(by("next_action_on"));
       return top + `<div class="tools">${search("Search companies")}<select id="f-who" aria-label="Owner">${opts(active().map(p => [p.id, p.name]), S.who, "Every owner")}</select></div>`
@@ -193,8 +280,8 @@ const V = {
   },
   finance() {
     const a = rows("invoices").sort(by("issued_on", -1)), od = a.filter(i => unpaid(i) > 0 && late(i.due_on));
-    return head("Finance", "Invoices and money still to come in.", add("invoices", "Add invoice", {issued_on: today()}))
-      + `<div class="nums">${num(inr(sum(a, i => i.amount_inr)) || "₹0", "invoiced, before GST")}${num(inr(sum(a, i => i.paid_inr)) || "₹0", "received, with GST")}${num(inr(sum(a, unpaid)) || "₹0", "still to come, with GST")}${num(inr(sum(od, unpaid)) || "₹0", `overdue on ${od.length} invoices`, "", od.length)}</div><div class="tools">${search("Search invoices")}</div>`
+    return head("Finance", "Invoices and money still to come in.", (can("invoices") ? `<button class="btn alt" data-load="invoices">Load from Excel</button>` : "") + add("invoices", "Add invoice", {issued_on: today()}))
+      + `<div class="nums">${num(inr(sum(a, i => i.amount_inr)) || "₹0", "invoiced, before GST")}${num(inr(sum(a, i => i.paid_inr)) || "₹0", "received, with GST")}${num(inr(sum(a, unpaid)) || "₹0", "still to come, with GST")}${num(inr(sum(od, unpaid)) || "₹0", `overdue on ${od.length} invoice${od.length === 1 ? "" : "s"}`, "", od.length)}</div><div class="tools">${search("Search invoices")}</div>`
       + invoices(a.filter(i => match(i.number, i.client)));
   },
   team(sub = "people") {
@@ -217,6 +304,7 @@ function project(id) {
   const f = e => rows(e).filter(x => x.project_id === id), l = lastLog(id), pre = {project_id: id};
   return `<p style="margin-bottom:12px"><a href="#projects" style="color:var(--act)">All projects</a></p>` + head(esc(p.name), [p.code, p.category, nm("companies", p.company_id), nm("people", p.lead_designer_id) && `Lead: ${nm("people", p.lead_designer_id)}`].filter(Boolean).map(esc).join(" · "), can("projects") ? `<button class="btn alt" data-edit="projects:${id}">Edit project</button>` : "")
     + `<div class="nums">${num(L.stage[p.stage], "stage")}${num(L.health[p.health], "how it is going", "", p.health === "red")}${num(day(p.due_on) || "Not set", "handover", "", late(p.due_on) && p.stage !== "handover")}${num(l ? l.progress + "%" : "No log", "site work done")}${"value_inr" in p ? num(inr(p.value_inr), "value, before GST") : ""}</div>`
+    + sec("Photos, bills and links", filesBox({project_id: id}, "Nothing yet. Add site photos, bill scans, or links to Canva and Drive."), `<button class="btn" data-attach="${id}">Add photos or links</button>`)
     + `<div class="two">${sec("Tasks", list(f("tasks").filter(t => t.status !== "cancelled").sort((a, b) => (a.status === "done") - (b.status === "done")), taskItem, "No tasks yet."), add("tasks", "Add task", pre))}${sec("Design items", list(f("deliverables"), d => `<button class="item" data-edit="deliverables:${d.id}"><span><b>${esc(d.title)}, v${d.version}</b><small>${esc(L.kind[d.kind] || d.kind)}</small></span>${tag(L.deliv[d.status], {approved: "ok", changes: "warn"}[d.status])}</button>`, "Nothing yet."), add("deliverables", "Add item", pre))}</div>`
     + sec("Purchases", orders(f("purchase_orders")), add("purchase_orders", "New order", {...pre, number: nextPo()}))
     + `<div class="two">${sec("Site logs", logList(f("site_logs")), add("site_logs", "Add log", {...pre, log_on: today()}))}${sec("Snags", snagList(f("snags")), add("snags", "Add snag", pre))}</div>`
@@ -225,7 +313,7 @@ function project(id) {
 
 /* ---------- pop-ups ---------- */
 const dlg = $("#dlg"); let FORM = null;
-const show = html => { dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; };
+const show = html => { STAGE = []; dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; hydrate(dlg); };
 async function company(id) {
   const c = get("companies", id); if (!c) return;
   const h = await api.history(id), k = rows("contacts").filter(x => x.company_id === id), d = rows("opportunities").filter(o => o.company_id === id);
@@ -264,8 +352,8 @@ function openForm(e, id, pre = {}, draft) {
   const may = can(e) && !(e === "leaves" && !ME.leader && id && row.status !== "pending");
   FORM = {e, id, pre, row, fs};
   const extra = !id || !may ? "" : e === "purchase_orders" && row.status !== "received" ? (row.status === "cancelled" ? `<button type="button" class="btn alt" data-set="${e}:${id}:draft">Reopen as draft</button>` : `${row.status === "approved" ? `<button type="button" class="btn alt" data-set="${e}:${id}:draft">Back to draft</button>` : ""}<button type="button" class="btn alt" data-set="${e}:${id}:cancelled">Cancel this order</button>`) : e === "tasks" && row.status !== "cancelled" ? `<button type="button" class="btn alt" data-set="tasks:${id}:cancelled">Cancel this task</button>` : "";
-  show(`<form id="form" novalidate><h2>${id ? (may ? "Edit " : "") : e === "leaves" ? "Ask for leave" : "Add "}${!id && e === "leaves" ? "" : name}</h2>${lock ? `<p class="w">This order is ${L.po[row.status].toLowerCase()}. Only the date it is needed by and the project can change.</p>` : ""}${fs.map(f => field(f, row[f[0]], e)).join("")}<p class="err" role="alert"></p>
-    <div class="row">${extra}<button type="button" class="btn alt" data-close>${may ? "Close" : "Back"}</button>${may ? `<button class="btn">Save</button>` : ""}</div></form>`);
+  show(`<form id="form" novalidate><h2>${id ? (may ? "Edit " : "") : e === "leaves" ? "Ask for leave" : "Add "}${!id && e === "leaves" ? "" : name}</h2>${lock ? `<p class="w">This order is ${L.po[row.status].toLowerCase()}. Only the date it is needed by and the project can change.</p>` : ""}${fs.map(f => field(f, row[f[0]], e)).join("")}${HOLD.includes(e) ? `${id ? `<div class="w">${filesBox({entity: e, entity_id: id})}</div>` : ""}${picker()}` : ""}<p class="err" role="alert"></p>
+    <div class="row">${extra}<button type="button" class="btn alt" data-close>${may ? "Close" : "Back"}</button>${may || HOLD.includes(e) ? `<button class="btn">Save</button>` : ""}</div></form>`);
   const el = $("#form").elements;
   if (lock) for (const k of ["number", "vendor_id", "amount_inr", "gst_inr", "items"]) el[k].disabled = true;
   if (!may) for (const x of el) if (x.name || x.dataset.role) x.disabled = true;
@@ -295,9 +383,15 @@ let tt; const toast = m => { const t = $("#toast"); t.textContent = m; t.classNa
 let busy = false;
 async function save(e, id, d, msg = "Saved") {
   if (busy) return false; busy = true;
-  try { const r = await api.save(e, id, d); const back = e === "activities" || e === "contacts" ? r.company_id : 0; await load(); dlg.close(); draw(); toast(msg); if (e === "activities") nextStep(back); else if (back) company(back); return true; }
+  try { const r = Object.keys(d).length || !id ? await api.save(e, id, d) : {id};
+    if (HOLD.includes(e) && FORM && FORM.e === e) { const bad = await sendFiles(e, r.id); if (bad) { const left = STAGE, link = $("#f_link")?.value; await load(); draw(); openForm(e, r.id); STAGE = left; stageList(); $("#f_link").value = link; $("#form .err").textContent = `Saved, but this did not go up. ${bad}`; return false; } }
+    const back = e === "activities" || e === "contacts" ? r.company_id : 0; await load(); dlg.close(); draw(); toast(msg); if (e === "activities") nextStep(back); else if (back) company(back); return true; }
   catch (x) { const box = dlg.open && $("#form .err"); if (box) box.textContent = x.message; else toast(x.message); draw(); return false; }
   finally { busy = false; }
+}
+function openAttach(id) {
+  FORM = {e: "projects", id, pre: {}, row: get("projects", id), fs: []};
+  show(`<form id="form" novalidate><h2>Add to ${esc(nm("projects", id))}</h2>${picker()}<p class="err" role="alert"></p><div class="row"><button type="button" class="btn alt" data-close>Close</button><button class="btn">Save</button></div></form>`);
 }
 /* after logging a call, set the next step straight away so nothing is forgotten */
 function nextStep(id) { if (can("companies")) { openForm("companies", id); const h = $("#form h2"); h.textContent = "Logged. What is the next step?"; $("#f_next_action").focus(); } else company(id); }
@@ -309,17 +403,53 @@ function move(e, f, id, to) {
 }
 
 /* ---------- page ---------- */
-const NAV = [["today", "Today"], ["tasks", "Tasks"], ["sales", "Sales"], ["projects", "Projects"], ["design", "Design"], ["purchases", "Purchases"], ["site", "Site"], ["finance", "Finance"], ["team", "Team"]];
+const NAV = [["overview", "Overview"], ["today", "Today"], ["tasks", "Tasks"], ["sales", "Sales"], ["projects", "Projects"], ["design", "Design"], ["purchases", "Purchases"], ["site", "Site"], ["finance", "Finance"], ["team", "Team"]];
 let last = "";
-const route = () => { const [d, ...r] = location.hash.slice(1).split("-"); return [NAV.some(n => n[0] === d) && (d !== "finance" || DB.invoices) ? d : "today", r.join("-") || undefined]; };
+const allowed = k => k === "finance" ? DB.invoices : k === "overview" ? ME.leader : true;
+const route = () => { const [d, ...r] = location.hash.slice(1).split("-"); return [NAV.some(n => n[0] === d) && allowed(d) ? d : ME.roles.includes("founder") ? "overview" : "today", r.join("-") || undefined]; };
 function draw() {
   const [d, sub] = route();
   if (location.hash !== last) { S.q = ""; last = location.hash; }
   const n = {today: waiting().length, tasks: openT().filter(t => t.assignee_id === ME.id).length};
-  $("#nav").innerHTML = NAV.filter(([k]) => k !== "finance" || DB.invoices).map(([k, l]) => `<a href="#${k}" class="${k === d ? "on" : ""}" ${k === d ? `aria-current="page"` : ""}>${l}${n[k] ? `<i>${n[k]}</i>` : ""}</a>`).join("");
+  $("#nav").innerHTML = NAV.filter(([k]) => allowed(k)).map(([k, l]) => `<a href="#${k}" class="${k === d ? "on" : ""}" ${k === d ? `aria-current="page"` : ""}>${l}${n[k] ? `<i>${n[k]}</i>` : ""}</a>`).join("");
   $("#who").textContent = ME.name;
+  const un = ALERTS.filter(a => !a.read).length, bell = $("#bell"); bell.hidden = false; bell.textContent = un ? `Alerts ${un}` : "Alerts";
   $("#foot").innerHTML = demo ? `<label>See it as<select id="as">${opts(active().map(p => [p.id, `${p.name}, ${p.title}`]), mock.who)}</select></label><span>Sample names and numbers. Changes last until you refresh.</span>` : `<a class="link" href="index.html">Goal and charts</a><button class="btn alt" id="out">Sign out</button>`;
   const y = $(".board")?.scrollLeft; $("#view").innerHTML = V[d](sub); if (y) { const b = $(".board"); if (b) b.scrollLeft = y; }
+  hydrate($("#view"));
+}
+
+/* ---------- alerts on this phone ---------- */
+const canPush = () => !demo && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && ME.vapid;
+const iphoneTab = () => /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone;
+let PUSH = null;  // null until checked, then true or false
+const keyBytes = k => Uint8Array.from(atob(k.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const alertTip = () => demo || !ME.vapid || PUSH ? "" : iphoneTab() ? `<div class="tip"><p>To get alerts on this iPhone, tap Share, then <b>Add to Home Screen</b>, and open it from there.</p></div>`
+  : PUSH === false && Notification.permission !== "denied" ? `<div class="tip"><p>Get told about new tasks and approvals on this device.</p><button class="btn" data-push="on">Turn on alerts</button></div>` : "";
+async function checkPush() {
+  if (!canPush()) return; const r = await navigator.serviceWorker.ready, s = await r.pushManager.getSubscription();
+  const was = PUSH; PUSH = !!s && Notification.permission === "granted"; if (PUSH) await sendSub(s).catch(() => {});
+  if (was !== PUSH && route()[0] === "today" && !dlg.open) draw();
+}
+const sendSub = s => { const j = s.toJSON(); return http("push/subscribe", {method: "POST", body: JSON.stringify({endpoint: j.endpoint, keys: j.keys})}); };
+async function pushOn() {
+  try { if (await Notification.requestPermission() !== "granted") return toast("Alerts are blocked. Allow them in this browser's settings for this site.");
+    const r = await navigator.serviceWorker.ready, s = await r.pushManager.getSubscription() || await r.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: keyBytes(ME.vapid)});
+    await sendSub(s); PUSH = true; const t = await http("push/test", {method: "POST"}); toast(t.sent ? "Alerts are on. A test is on its way." : "Alerts are set up, but the test did not send. Try again later."); await load(); if (!dlg.open) draw(); else alertsBox();
+  } catch (x) { toast(x instanceof ApiError ? x.message : "This device did not allow alerts."); }
+}
+async function pushOff() { try { const r = await navigator.serviceWorker.ready, s = await r.pushManager.getSubscription(); if (s) { await http("push/unsubscribe", {method: "POST", body: JSON.stringify({endpoint: s.endpoint})}).catch(() => {}); await s.unsubscribe(); } } catch {} PUSH = false; }
+function alertsBox() {
+  FORM = null;
+  show(`<button class="x" data-close aria-label="Close">✕</button><h2 style="margin-bottom:14px">Alerts</h2>${canPush() && !iphoneTab() ? `<div class="tip"><p>${PUSH ? "Alerts are on for this device." : Notification.permission === "denied" ? "Alerts are blocked. Allow them in this browser's settings for this site." : "Alerts are off for this device."}</p>${PUSH ? `<button class="btn alt" data-push="off">Turn off</button>` : Notification.permission === "denied" ? "" : `<button class="btn" data-push="on">Turn on</button>`}</div>` : demo ? `<div class="tip"><p>On the live dashboard these also pop up on your phone.</p></div>` : alertTip()}
+    ${list(ALERTS, a => `<button class="item" data-go="${esc((a.link || "").split("#")[1] || "today")}"><span><b>${esc(a.title)}</b><small style="white-space:pre-line">${esc(a.body)}</small><br><small>${day(a.at)}</small></span>${a.read ? "" : tag("New", "warn")}</button>`, "No alerts yet.")}`);
+  const n = ALERTS.filter(a => !a.read); if (n.length) api.readAlerts(ALERTS[0].id).then(() => { ALERTS.forEach(a => a.read = true); $("#bell").textContent = "Alerts"; }).catch(() => {});
+}
+/* ---------- bring in a sheet ---------- */
+function loadBox(kind) {
+  FORM = null;
+  show(`<button class="x" data-close aria-label="Close">✕</button><h2 style="margin-bottom:10px">Load ${kind} from Excel</h2><p style="margin-bottom:10px">${kind === "invoices" ? "Headings in the first row: number, client, date, amount (before GST), gst, paid. The file name must contain the word invoice." : "Headings in the first row: Company Name, Contact Person, Email, Phone, Remarks. One tab for each type of client."}</p><p style="margin-bottom:16px;color:var(--dim)">From Google Sheets: File, Download, Microsoft Excel (.xlsx). Loading the same file again does not make copies.</p>
+    <div class="pick"><label class="btn">Choose the file<input type="file" id="xl" data-kind="${kind}" accept=".xlsx${kind === "invoices" ? ",.csv" : ""}"></label><p id="xlr" role="status"></p></div>`);
 }
 async function signIn() {
   dlg.open && dlg.close(); $("#nav").innerHTML = $("#foot").innerHTML = "";
@@ -335,9 +465,17 @@ async function signIn() {
   document.head.append(s);
 }
 document.addEventListener("click", ev => {
-  if (ev.target.id === "out") { TOKEN = ME = null; DB = {}; try { localStorage.removeItem("potamia_token"); } catch {} $("#who").textContent = ""; return signIn(); }
-  const t = ev.target.closest("[data-close],[data-done],[data-set],[data-new],[data-edit],[data-open]"); if (!t) return; const d = t.dataset;
+  if (ev.target.id === "out") { return pushOff().then(() => { TOKEN = ME = null; ALERTS = []; $("#bell").hidden = true; SRC.forEach(p => p.then(URL.revokeObjectURL, () => {})); SRC.clear(); SHOWN.clear(); DB = {}; try { localStorage.removeItem("potamia_token"); } catch {} $("#who").textContent = ""; signIn(); }); }
+  if (ev.target.id === "bell") return alertsBox();
+  const t = ev.target.closest("[data-close],[data-done],[data-set],[data-new],[data-edit],[data-open],[data-view],[data-drop-file],[data-attach],[data-unstage],[data-push],[data-go],[data-load]"); if (!t) return; const d = t.dataset;
   if ("close" in d) return dlg.close();
+  if (d.view) return viewFile(+d.view);
+  if (d.attach) return openAttach(+d.attach);
+  if (d.unstage) { STAGE.splice(+d.unstage, 1); return stageList(); }
+  if (d.push) return d.push === "on" ? pushOn() : pushOff().then(alertsBox);
+  if (d.go) { dlg.close(); location.hash = d.go; return; }
+  if (d.load) return loadBox(d.load);
+  if (d.dropFile) { if (t.dataset.sure) return api.dropFile(+d.dropFile).then(async () => { const f = FORM && [FORM.e, FORM.id]; FILES = new Map(); if (!f || !f[1]) dlg.close(); draw(); if (f && f[1]) hydrate(dlg); toast("Removed"); }).catch(x => toast(x.message)); t.dataset.sure = 1; t.textContent = "Tap again to remove"; return; }
   if (d.done) return save("tasks", +d.done, {status: "done"}, "Done");
   if (d.set) { const [e, id, v] = d.set.split(":"); return save(e, +id, {status: v}, v === "approved" ? "Approved" : "Updated"); }
   if (d.new) return openForm(d.new, 0, JSON.parse(d.pre));
@@ -346,8 +484,12 @@ document.addEventListener("click", ev => {
   if (e === "projects") { dlg.open && dlg.close(); location.hash = `projects-${id}`; scrollTo(0, 0); } else e === "companies" ? company(+id).catch(x => toast(x.message)) : person(+id);
 });
 document.addEventListener("submit", ev => { ev.preventDefault(); if (ev.target.id !== "form") return;
-  try { const d = read(); if (FORM.id && !Object.keys(d).length) return dlg.close(); save(FORM.e, FORM.id, d); } catch (x) { if (!(x instanceof ApiError)) throw x; $("#form .err").textContent = x.message; } });
+  try { const d = read(); if (FORM.id && !Object.keys(d).length && !STAGE.length && !$("#f_link")?.value.trim()) return dlg.close(); save(FORM.e, FORM.id, d); } catch (x) { if (!(x instanceof ApiError)) throw x; $("#form .err").textContent = x.message; } });
 document.addEventListener("change", async ev => { const t = ev.target;
+  if (t.id === "f_files") { for (const f of t.files) if (f.size > 40e6) $("#form .err").textContent = `${f.name} is too big.`; else STAGE.push(f); t.value = ""; return stageList(); }
+  if (t.id === "xl" && t.files[0]) { const f = t.files[0], r = $("#xlr"); t.value = ""; r.className = "";
+    if (t.dataset.kind === "invoices" && !/invoice/i.test(f.name)) { r.className = "err"; r.textContent = "Rename the file so its name contains the word invoice, then choose it again."; return; }
+    r.textContent = "Loading…"; try { const a = await api.load(f); await load(); draw(); r.textContent = "Done. " + a.join(". "); } catch (x) { r.className = "err"; r.textContent = x.message; } return; }
   if (t.dataset.move) { const [e, f, id] = t.dataset.move.split(":"); move(e, f, +id, t.value); }
   if (t.id === "f-who" || t.id === "f-area") { S[t.id.slice(2)] = t.value; draw(); }
   if (t.id === "as") { mock.who = +t.value; await load(); draw(); } });
@@ -367,10 +509,10 @@ const refresh = () => idle() && load().then(() => idle() && draw()).catch(() => 
 setInterval(refresh, 60000); document.addEventListener("visibilitychange", refresh);
 async function start(d = {}) {
   if (demo && d.rows) { mock.rows = Object.assign(d.rows, {me: demo.me}); mock.who = d.who; }
-  try { await load(); draw(); if (d.form) openForm(d.form.e, d.form.id, d.form.pre, d.form.vals); }
+  try { await load(); draw(); if (!demo && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(checkPush).catch(() => {}); if (d.form && d.form.vals) openForm(d.form.e, d.form.id, d.form.pre, d.form.vals); }
   catch (x) { if (x instanceof ApiError) { if (!$(".signin")) $("#view").innerHTML = empty(esc(x.message)); } else throw x; }
 }
 const hot = window.claude?.hot;
-hot?.snapshot(() => ({rows: demo && JSON.parse(JSON.stringify(mock.rows)), who: mock.who, form: FORM && {e: FORM.e, id: FORM.id, pre: FORM.pre, vals: [...$("#form").elements].filter(x => x.id).map(x => [x.id, x.type === "checkbox" ? x.checked : x.value])}}));
+hot?.snapshot(() => ({rows: demo && JSON.parse(JSON.stringify({...mock.rows, files: mock.rows.files.filter(f => !f.src?.startsWith("blob:"))})), who: mock.who, form: FORM && {e: FORM.e, id: FORM.id, pre: FORM.pre, vals: [...$("#form").elements].filter(x => x.id && x.type !== "file").map(x => [x.id, x.type === "checkbox" ? x.checked : x.value])}}));
 hot?.ready ? hot.ready(start) : start();
 }

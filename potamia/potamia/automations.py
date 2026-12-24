@@ -38,7 +38,7 @@ def daily_brief(s, today: date):
         body = "\n".join(f"- {t['title']}" + (" (late)" if t["overdue"] else "") for t in mine) or "No tasks due."
         if {"founder", "gm"} & set(person.roles or []):
             body = lead_body + "\n\nYour tasks:\n" + body
-        notify(s, person, f"Your day, {today:%a %d %b}", body, link="/#today", whatsapp_template="daily_brief")
+        notify(s, person, f"Your day, {today:%a %d %b}", body, link="/desk.html#today", whatsapp_template="daily_brief")
         n += 1
     return f"brief sent to {n} people"
 
@@ -53,7 +53,7 @@ def call_lists(s, today: date):
     calls = sorted(cs, key=lambda c: (c.country != "IN", not named(c), c.next_action_on or date.max))
     for person in _people(s, "bd"):
         notify(s, person, f"Calling round: {len(calls)} companies",
-               "\n".join(f"- {c.name} ({c.vertical.name if c.vertical else ''})" for c in calls[:25]), link="/#bd")
+               "\n".join(f"- {c.name} ({c.vertical.name if c.vertical else ''})" for c in calls[:25]), link="/desk.html#sales-companies")
     return f"{len(calls)} calls listed"
 
 
@@ -65,7 +65,7 @@ def followup_chaser(s, today: date):
         if c.owner:
             by_owner.setdefault(c.owner, []).append(c)
     for owner, cs in by_owner.items():
-        notify(s, owner, f"{len(cs)} follow-ups overdue", "\n".join(f"- {c.name}: {c.next_action}" for c in cs), link="/#bd")
+        notify(s, owner, f"{len(cs)} follow-ups overdue", "\n".join(f"- {c.name}: {c.next_action}" for c in cs), link="/desk.html#sales-companies")
     return f"{len(late)} overdue follow-ups"
 
 
@@ -78,7 +78,7 @@ def approval_chaser(s, today: date):
         pr = s.get(m.Project, d.project_id)
         for person in {pr.lead_designer, *gms} - {None}:
             notify(s, person, f"Approval pending: {pr.name}", f"{d.title} v{d.version} sent {d.sent_on:%d %b}, no decision yet.",
-                   link="/#design")
+                   link="/desk.html#design")
     return f"{len(waiting)} approvals waiting"
 
 

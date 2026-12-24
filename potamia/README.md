@@ -31,6 +31,8 @@ It replaces the older "Studio MESO OS" site and saves everything through the API
 - Purchase orders go draft, approved, ordered, received. Only the founder or GM can approve.
 - Leave requests are seen by the person who asked, the founder and the GM. Only those two approve.
 - Invoices are for finance, the GM and the founder. Project value is also shown to BD.
+- Photos, PDFs and links can go on projects, site logs, snags, purchases, invoices, design items and tasks. Photos are shrunk and lose hidden data such as location. Files on an invoice are only for finance, the GM and the founder.
+- Alerts go out at once for new tasks, approvals, decisions, snags and problems on site.
 - `python demo/build.py out.html` makes a one-file demo with invented names. The live page never shows sample data.
 
 ## Run it on a laptop

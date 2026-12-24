@@ -46,6 +46,12 @@ setup() {
     echo "POTAMIA_JWT_SECRET=${secret:-$(openssl rand -hex 32)}"
     echo "DB_PASSWORD=${db:-$(openssl rand -hex 24)}"; } > .env.new )
   mv .env.new .env
+  if [ -z "$(saved POTAMIA_VAPID_PRIVATE_KEY)" ]; then # keys for phone alerts; new ones would switch every phone's alerts off
+    local der pub priv b64='s/+/-/g; s#/#_#g; s/=//g'
+    der=$(mktemp); openssl ecparam -name prime256v1 -genkey -noout -outform DER > "$der"
+    priv=$(tail -c +8 "$der" | head -c 32 | base64 -w0 | sed "$b64"); pub=$(openssl ec -inform DER -in "$der" -pubout -outform DER 2>/dev/null | tail -c 65 | base64 -w0 | sed "$b64"); rm -f "$der"
+    ( umask 077; { grep -vE '^POTAMIA_VAPID_(PRIVATE|PUBLIC)_KEY=' .env; echo "POTAMIA_VAPID_PRIVATE_KEY=$priv"; echo "POTAMIA_VAPID_PUBLIC_KEY=$pub"; } > .env.new ); mv .env.new .env
+  fi
   say "Building and starting. The first time takes a few minutes..."
   start --build
   dc exec -T app potamia user add "$email" "$name" --roles gm,approver
@@ -71,15 +77,18 @@ restore() {
   dc exec -T backup bash /backup.sh now   # so this restore can itself be undone
   dc stop app
   if dc exec -T db sh -c 'pg_restore -U potamia -d potamia --clean --if-exists --no-owner --single-transaction --exit-on-error' < "$f"; then
-    local t=${f%.dump}.files.tgz
-    [ ! -f "$t" ] || dc run --rm -T --no-deps app tar xzf - -C /data --no-same-owner --no-overwrite-dir < "$t"
+    # Photos and PDFs never change, so only missing ones are put back.
+    local photos=ok
+    [ ! -d backups/files ] || (cd backups/files && find . -type f -print0 | tar cf - --null -T -) |
+      dc run --rm -T --no-deps app tar xf - -C /data --no-same-owner --skip-old-files || photos=failed
     start; say "Restored. The portal is running again."
+    [ "$photos" = ok ] || die "The records are back, but some photos may be missing. They are still safe in backups/files."
   else start; die "The restore failed, so your data was left as it was. The portal is running again."; fi
 }
 
 case "${1:-help}" in
   setup) setup ;;
-  status) need_setup; dc ps --format 'table {{.Service}}\t{{.Status}}'; say "Newest backup: $(newest || true)"; df -h --output=pcent,avail . | sed '1s/.*/Disk used, free:/' ;;
+  status) need_setup; dc ps --format 'table {{.Service}}\t{{.Status}}'; say "Newest backup: $(newest || true)"; echo "Photos and files: $(du -sh backups/files 2>/dev/null | cut -f1)"; df -h --output=pcent,avail . | sed '1s/.*/Disk used, free:/' ;;
   backup) need_setup; dc exec -T backup bash /backup.sh now ;;
   test-restore) need_setup; test_restore ;;
   restore) need_setup; restore "${2:-}" ;;

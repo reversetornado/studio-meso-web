@@ -261,6 +261,7 @@ class PurchaseOrder(Stamped, Base):
     ordered_on: Mapped[date | None] = mapped_column(Date)
     received_on: Mapped[date | None] = mapped_column(Date)
     approved_by_id: Mapped[int | None] = mapped_column(ForeignKey("people.id"))
+    requested_by_id: Mapped[int | None] = mapped_column(ForeignKey("people.id"))
 
 
 class SiteLog(Stamped, Base):
@@ -294,6 +295,21 @@ class Leave(Stamped, Base):
     reason: Mapped[str | None] = mapped_column(String(300))
     status: Mapped[str] = mapped_column(String(20), default="pending")  # pending, approved, declined
     decided_by_id: Mapped[int | None] = mapped_column(ForeignKey("people.id"))
+
+
+class Attachment(Stamped, Base):
+    """A photo, PDF or link on any row. `removed` hides it; the file itself stays, so a mistake can be undone."""
+    __tablename__ = "attachments"
+    entity: Mapped[str] = mapped_column(String(40), index=True)
+    entity_id: Mapped[int] = mapped_column(Integer, index=True)
+    project_id: Mapped[int | None] = mapped_column(ForeignKey("projects.id"), index=True)
+    person_id: Mapped[int | None] = mapped_column(ForeignKey("people.id"))
+    kind: Mapped[str] = mapped_column(String(10))  # image, pdf, link
+    name: Mapped[str] = mapped_column(String(200))
+    path: Mapped[str | None] = mapped_column(String(100))
+    url: Mapped[str | None] = mapped_column(String(1000))
+    size: Mapped[int] = mapped_column(Integer, default=0)
+    removed: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
 class Document(Stamped, Base):
