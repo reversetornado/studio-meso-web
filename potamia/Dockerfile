@@ -7,7 +7,7 @@ COPY web ./web
 COPY radar_sources.yaml ./
 # Run the code in /app, which sits next to web/, not the copy pip installed elsewhere.
 ENV PYTHONPATH=/app PYTHONUNBUFFERED=1 POTAMIA_FILES_DIR=/data/files
-RUN useradd -m app && mkdir -p /data/files && chown -R app:app /data
+RUN chmod -R a+rX /app && useradd -m app && mkdir -p /data/files && chown -R app:app /data
 USER app
 VOLUME /data
 EXPOSE 8000

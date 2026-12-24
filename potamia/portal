@@ -2,7 +2,7 @@
 # One command for running the live portal. See LAUNCH.md.
 set -euo pipefail
 cd "$(dirname "$0")"
-umask 077
+umask 022  # files from git must stay readable by the app, which does not run as root
 
 say() { printf '\n%s\n' "$*"; }
 die() { printf '\nSTOPPED: %s\n' "$*" >&2; exit 1; }
@@ -13,9 +13,9 @@ ask() { # ask VAR "question" "current value"
 }
 need_setup() { [ -f .env ] || die "Run ./portal setup first"; }
 start() {
-  mkdir -p inbox backups; chmod 755 inbox
+  mkdir -p inbox backups; chmod 700 backups
   dc up -d --build --wait --wait-timeout 240 db app backup || { dc logs --tail 30 app backup; die "The portal did not start. The messages above say why."; }
-  dc up -d web
+  dc up -d --no-deps --force-recreate web backup  # so changes to their mounted files are picked up
 }
 newest() { ls -1 backups/portal-*.dump 2>/dev/null | tail -1; }
 
@@ -40,11 +40,11 @@ setup() {
     die "There is already portal data on this server but .env is missing. Put the old .env back instead of making new passwords."
   fi
   keep=$(grep -vE '^(PORTAL_DOMAIN|POTAMIA_GOOGLE_CLIENT_ID|POTAMIA_JWT_SECRET|DB_PASSWORD)=' .env 2>/dev/null || sed -E '/^#/d; s/[[:space:]]+#.*$//' .env.example | grep -vE '^(POTAMIA_GOOGLE_CLIENT_ID|POTAMIA_JWT_SECRET)=')
-  { echo "$keep"
+  ( umask 077; { echo "$keep"
     echo "PORTAL_DOMAIN=$domain"
     echo "POTAMIA_GOOGLE_CLIENT_ID=$client"
     echo "POTAMIA_JWT_SECRET=${secret:-$(openssl rand -hex 32)}"
-    echo "DB_PASSWORD=${db:-$(openssl rand -hex 24)}"; } > .env.new
+    echo "DB_PASSWORD=${db:-$(openssl rand -hex 24)}"; } > .env.new )
   mv .env.new .env
   say "Building and starting. The first time takes a few minutes..."
   start
