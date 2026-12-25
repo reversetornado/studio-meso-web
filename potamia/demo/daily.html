@@ -21,7 +21,7 @@ header>*{padding:12px 14px;display:flex;align-items:center;gap:10px}
 h1,h2{margin:0;font-size:28px;line-height:1.05;font-weight:500;letter-spacing:-.03em}header small{font-size:15px;font-weight:400;letter-spacing:0;margin-left:6px;white-space:nowrap}
 #cp{font-size:14px;font-weight:500;padding:0 14px;min-height:36px;border-radius:99px;background:var(--deep);color:#fff;flex:none}
 .r{border-top:1px solid var(--line)}.r:first-of-type{border-top:0}
-.p{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;font-weight:500}.p img,.p i{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none;background:var(--ye);color:var(--deep);display:grid;place-items:center;font-style:normal}
+.p{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;font-weight:500}.p{text-align:left}.me .p span{color:light-dark(#b83a13,#ff9a76)}.p img,.p i{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none;background:var(--ye);color:var(--deep);display:grid;place-items:center;font-style:normal}
 .c{padding:6px 10px;display:flex;flex-direction:column;justify-content:center}.c1{background:var(--tm)}
 ul{list-style:none;margin:0;padding:0}
 li{display:flex;align-items:flex-start;border-radius:10px;padding-right:4px}
@@ -45,7 +45,7 @@ form input:focus{outline:0;box-shadow:0 0 0 2px var(--or);background-color:var(-
 header{grid-template-columns:auto 1fr 1fr;background:var(--bg)}header>*{padding:10px 12px}#nav{padding:6px 4px}#nav img{display:none}#nav button{width:30px}
 .h0,.h1{cursor:pointer;display:block;opacity:.45}#g[data-v="0"] .h0,#g[data-v="1"] .h1{opacity:1;box-shadow:inset 0 -4px var(--deep)}h1,h2{font-size:20px}header small{display:block;margin:3px 0 0;font-size:13px}
 #cp{position:fixed;right:12px;bottom:14px;min-height:44px;z-index:4;box-shadow:0 4px 18px #0004}
-.r{grid-template-columns:62px 1fr}.p{flex-direction:column;gap:3px;font-size:13px;padding:10px 4px;align-self:start}.c{padding:8px 8px 8px 0;justify-content:start}#g[data-v="0"] .c1,#g[data-v="1"] .c0{display:none}#g[data-v="1"] .r{background:var(--tm)}
+.r{grid-template-columns:62px 1fr}.p{text-align:center;flex-direction:column;gap:3px;font-size:13px;padding:10px 4px;align-self:start}.c{padding:8px 8px 8px 0;justify-content:start}#g[data-v="0"] .c1,#g[data-v="1"] .c0{display:none}#g[data-v="1"] .r{background:var(--tm)}
 form input{height:44px}.k,.m,.x{height:42px}.t{padding-block:10px}.o{padding-top:13px}.e input::placeholder,form input::placeholder{opacity:1}#s{bottom:70px;width:max-content}}
 @media(prefers-reduced-motion:no-preference){li{animation:a .22s ease-out}@keyframes a{from{opacity:0;transform:translateY(-5px)}}}
 </style></head><body>
@@ -66,13 +66,17 @@ const items=w=>Object.entries(merge(merge({...w.base},w.fly),w.pend)).filter(([,
 const list=(w,c)=>items(w).filter(i=>D===now?(c?!i.done&&i.day>now:i.done===now||!i.done&&i.day<=now):c?i.day===nxt(D)&&i.done!==D:i.done===D||i.day===D);
 /* saving: one write at a time for each person, only the changed lines */
 let st=0;const say=(t,l,fn,ms=5000)=>{const s=$("#s");clearTimeout(st);s.replaceChildren();if(!t)return;s.append(el("span","",t));if(l){const b=el("button","",l);b.onclick=()=>{say("");fn()};s.append(b)}if(ms)st=setTimeout(()=>s.replaceChildren(),ms)};
-async function flush(w){if(w.fly||!w.pend||!db)return;w.fly=w.pend;w.pend=null;let ok=false;for(let n=0;n<3&&!ok;n++)try{const r=db.doc("people/"+w.id);if(w.has)await r.update({items:w.fly});else{const g=await r.get();if(g.exists)await r.update({items:w.fly});else await r.set({items:w.fly});w.has=true}ok=true}catch(e){if(e?.code==="invalid_argument"){if(!w.has||n)break;w.has=false}else await new Promise(r=>setTimeout(r,600+Math.random()*900))}
- if(ok){merge(w.base,w.fly);w.fly=null;flush(w)}else{w.pend=merge(w.fly,w.pend);w.fly=null;say("Not saved yet","Try again",()=>flush(w),0)}}
+async function flush(w){if(w.fly||!w.pend||!db)return;w.fly=w.pend;w.pend=null;let ok=false,ro=0;for(let n=0;n<3&&!ok;n++)try{const r=db.doc("people/"+w.id);if(w.has)await r.update({items:w.fly});else{const g=await r.get();if(g.exists)await r.update({items:w.fly});else await r.set({items:w.fly});w.has=true}ok=true}catch(e){if(e?.code==="invalid_argument"){if(!w.has||n){ro=1;break}w.has=false}else await new Promise(r=>setTimeout(r,600+Math.random()*900))}
+ if(ok){merge(w.base,w.fly);w.fly=null;flush(w)}else if(ro){w.fly=w.pend=null;draw(w);G.classList.add("off");say("You can read this, but not type yet. Ask for edit access","",0,0)}else{w.pend=merge(w.fly,w.pend);w.fly=null;say("Not saved yet","Try again",()=>flush(w),0)}}
 const put=(w,id,v)=>{w.pend=merge(w.pend||{},{[id]:v});draw(w);flush(w)};
-const rows=W.map((w,i)=>{const r=el("section","r");r.setAttribute("aria-label",w.n);const p=el("div","p");if(w.img){const m=el("img");m.src=w.img;m.alt="";p.append(m)}else p.append(el("i","",w.f[0]));p.append(el("span","",w.f));r.append(p);
+const rows=W.map((w,i)=>{const r=el("section","r");r.setAttribute("aria-label",w.n);const p=el("button","p");w.r=r;p.title="This is me: keep my row on top";p.onclick=()=>mine(me()===w.id?"":w.id,1);if(w.img){const m=el("img");m.src=w.img;m.alt="";p.append(m)}else p.append(el("i","",w.f[0]));p.append(el("span","",w.f));r.append(p);
  w.c=[0,1].map(c=>{const d=el("div","c c"+c),u=el("ul"),o=el("form"),q=el("input");q.id=`a-${w.id}-${c}`;q.autocomplete="off";q.maxLength=300;q.placeholder=c?"What's next?":"Working on?";q.setAttribute("aria-label",`${w.f}, ${c?"tomorrow":"today"}`);q.enterKeyHint="done";o.append(q);d.append(u,o);r.append(d);
   o.onsubmit=e=>{e.preventDefault();const t=q.value.trim();if(!t){const a=[...G.querySelectorAll("form input")].filter(x=>x.offsetParent);a[a.indexOf(q)+1]?.focus();return}q.value="";put(w,Date.now().toString(36)+Math.random().toString(36).slice(2,6),{t,day:c?nxt(now):now,done:null,at:Date.now()})};return{d,u,m:new Map}});return r});
-G.append(...rows);G.style.setProperty("--n",W.length);
+G.append(...rows);
+/* each person can keep their own row on top, on their own device */
+function me(){try{return localStorage.studioMe||""}catch{return""}}
+function mine(id,tell){try{localStorage.studioMe=id}catch{}const w=W.find(x=>x.id===id),a=document.activeElement;G.append(...W.filter(x=>x!==w).map(x=>x.r));if(w)$("header").after(w.r);W.forEach(x=>x.r.classList.toggle("me",x===w));a?.focus?.({preventScroll:true});if(tell){scrollTo(0,0);say(w?`${w.f}, your row stays on top here`:"Back to the usual order")}}
+mine(me());G.style.setProperty("--n",W.length);
 function line(w,id){const l=el("li"),k=el("button","k"),t=el("span","t"),o=el("span","o"),m=el("button","m"),x=el("button","x","✕"),get=()=>items(w).find(i=>i.id===id);t.contentEditable="true";t.setAttribute("role","textbox");t.spellcheck=false;x.setAttribute("aria-label","Remove");x.title="Remove";
  k.onclick=()=>{const i=get();put(w,id,i.done?{done:null,day:i.day<now?now:i.day}:{done:now})};
  m.onclick=()=>{const i=get(),d=i.day;put(w,id,{day:d>now?now:nxt(now)});if(!(d>now))say(`Moved to ${sh(nxt(now))}`,"Undo",()=>put(w,id,{day:d}))};
@@ -91,5 +95,5 @@ const tick=()=>{const n=iso(new Date());if(n!==now){const t=D===now;now=n;if(t)D
 const H=window.claude?.hot,boot=s=>{for(const[i,v]of Object.entries(s?.d||{})){const e=document.getElementById(i);if(e)e.value=v}};H?.snapshot?.(()=>({d:Object.fromEntries([...G.querySelectorAll("form input")].filter(e=>e.value).map(e=>[e.id,e.value]))}));H?.ready?H.ready(boot):boot(H?.data);
 all();G.classList.add("off");
 (async()=>{const no=t=>{G.classList.add("off");say(t,"",0,0)};let slow=setTimeout(()=>say("Still opening the list","",0,0),9000);db=await window.claude?.use?.("db")||null;if(!db){clearTimeout(slow);return no("Open this in Claude, signed in, to write and save")}
- let first=true;db.collection("people").onSnapshot(q=>{for(const w of W){const s=q.docs.find(x=>x.id===w.id);w.has=!!s;w.base={...(s?.data().items||{})}}if(!q.metadata.fromCache&&first){first=false;clearTimeout(slow);say("");G.classList.remove("off");W.forEach(flush)}W.forEach(draw)},()=>{clearTimeout(slow);no("The list can't be reached. Close this and open it again")})})();
+ let first=true;db.collection("people").onSnapshot(q=>{for(const w of W){const s=q.docs.find(x=>x.id===w.id);w.has=!!s;w.base={...(s?.data().items||{})}}if(!q.metadata.fromCache&&first){first=false;clearTimeout(slow);say(me()?"":"Tap your face to keep your row on top","",0,8000);G.classList.remove("off");W.forEach(flush)}W.forEach(draw)},()=>{clearTimeout(slow);no("The list can't be reached. Close this and open it again")})})();
 }</script></body></html>
