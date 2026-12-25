@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Studio daily</title>
+<meta name="claude:search" content="A one-screen daily work sheet for a small team. Each person has one row with two columns: what they are doing today and what they will do tomorrow. People type a line, tick it when done, or move it to the next day; unfinished work carries over by itself. Orange and yellow columns with faces on the left. Also called a daily stand-up board or day planner.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17110e);--ink:light-dark(#1f100a,#f7ece6);--dim:light-dark(#6d5a50,#b9a599);--line:light-dark(#1f100a1f,#ffffff24);--or:#f1582d;--ye:#ffc857;--deep:#1f100a;--tm:light-dark(#fff6df,#241c10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 Geist,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit;background:none;border:0;padding:0}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+#g{min-height:100%;display:grid;grid-template-columns:148px 1fr 1fr;grid-template-rows:auto repeat(var(--n),minmax(64px,auto))}
+.r,header{display:grid;grid-template-columns:subgrid;grid-column:1/-1}
+header{position:sticky;top:0;z-index:3;color:var(--deep)}
+header>*{padding:12px 14px;display:flex;align-items:center;gap:10px}
+#nav{background:var(--bg);color:var(--ink);gap:2px;padding-inline:10px}#nav img{width:36px;height:36px;margin-right:auto;background:#fff;border-radius:9px;padding:3px}#nav button{width:36px;height:44px;font-size:24px;border-radius:10px}#nav button:hover:not(:disabled){background:var(--line)}#nav button:disabled{opacity:.25;cursor:default}
+.h0{background:var(--or)}.h1{background:var(--ye);justify-content:space-between}
+h1,h2{margin:0;font-size:28px;line-height:1.05;font-weight:500;letter-spacing:-.03em}header small{font-size:15px;font-weight:400;letter-spacing:0;margin-left:6px;white-space:nowrap}
+#cp{font-size:14px;font-weight:500;padding:0 14px;min-height:36px;border-radius:99px;background:var(--deep);color:#fff;flex:none}
+.r{border-top:1px solid var(--line)}.r:first-of-type{border-top:0}
+.p{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;font-weight:500}.p img,.p i{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none;background:var(--ye);color:var(--deep);display:grid;place-items:center;font-style:normal}
+.c{padding:6px 10px;display:flex;flex-direction:column;justify-content:center}.c1{background:var(--tm)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:flex-start;border-radius:10px;padding-right:4px}
+li:hover{background:var(--line)}
+.k{flex:none;width:38px;height:38px;display:grid;place-items:center}.k::before{content:"";width:20px;height:20px;border-radius:50%;border:1.8px solid var(--dim);display:grid;place-items:center;font:600 13px/1 Geist,sans-serif;color:var(--deep)}.k:hover::before{border-color:var(--or)}
+.y .k::before{content:"✓";background:var(--or);border-color:var(--or)}
+.t{flex:1;padding:8px 2px;outline:0;overflow-wrap:anywhere;cursor:text;min-height:38px}.y .t{color:var(--dim);text-decoration:line-through;text-decoration-color:var(--dim)}
+li:focus-within{background:var(--bg);box-shadow:0 0 0 2px var(--or)}
+.o{flex:none;align-self:flex-start;color:var(--dim);font-size:13px;padding-top:11px;margin-left:8px}
+.m,.x{flex:none;width:34px;height:38px;border-radius:8px;color:var(--dim);font-size:18px;opacity:0}.m:hover,.x:hover{color:var(--ink)}
+li:hover .m,li:hover .x,.m:focus-visible,.x:focus-visible,li:focus-within .x{opacity:1}.y .m{display:none}
+@media(hover:none){.m{opacity:1}.x{display:none}li:focus-within .x{display:block}li:hover{background:none}}
+form input{width:100%;height:38px;padding:0 10px 0 38px;border-radius:10px;font-size:16px;background:no-repeat 11px 50%/16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2v12M2 8h12' stroke='%23a08c80' stroke-width='1.6'/%3E%3C/svg%3E")}
+form input::placeholder{color:var(--dim);opacity:0;transition:opacity .15s}.c:hover input::placeholder,input:focus::placeholder,.e input::placeholder{opacity:1}
+form input:focus{outline:0;box-shadow:0 0 0 2px var(--or);background-color:var(--bg)}
+.old form,.old .m,.old .x,.off form{display:none}.old .k,.old .t,.off .k,.off .t{pointer-events:none}
+#s{position:fixed;left:50%;bottom:18px;translate:-50% 0;z-index:5;background:var(--deep);color:#fff;border-radius:99px;padding:11px 18px;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 24px);box-shadow:0 6px 24px #0005;font-size:15px}#s:empty{display:none}#s button{text-decoration:underline;text-underline-offset:3px;font-weight:500}
+#tb{display:none}
+@media(max-width:700px){
+#g{grid-template-columns:1fr;grid-template-rows:auto;grid-auto-rows:auto;align-content:start;padding-bottom:70px}
+header{grid-template-columns:auto 1fr 1fr;background:var(--bg)}header>*{padding:10px 12px}#nav{padding:6px 4px}#nav img{display:none}#nav button{width:30px}
+.h0,.h1{cursor:pointer;display:block;opacity:.45}#g[data-v="0"] .h0,#g[data-v="1"] .h1{opacity:1;box-shadow:inset 0 -4px var(--deep)}h1,h2{font-size:20px}header small{display:block;margin:3px 0 0;font-size:13px}
+#cp{position:fixed;right:12px;bottom:14px;min-height:44px;z-index:4;box-shadow:0 4px 18px #0004}
+.r{grid-template-columns:62px 1fr}.p{flex-direction:column;gap:3px;font-size:13px;padding:10px 4px;align-self:start}.c{padding:8px 8px 8px 0;justify-content:start}#g[data-v="0"] .c1,#g[data-v="1"] .c0{display:none}#g[data-v="1"] .r{background:var(--tm)}
+form input{height:44px}.k,.m,.x{height:42px}.t{padding-block:10px}.o{padding-top:13px}.e input::placeholder,form input::placeholder{opacity:1}#s{bottom:70px;width:max-content}}
+@media(prefers-reduced-motion:no-preference){li{animation:a .22s ease-out}@keyframes a{from{opacity:0;transform:translateY(-5px)}}}
+</style></head><body>
+<main id="g" data-v="0"><header><div id="nav"><img src="GLYPH" alt="Studio MESO"><button id="bk" aria-label="Day before">‹</button><button id="fw" aria-label="Day after">›</button></div>
+<div class="h0" id="h0"><h1></h1></div><div class="h1" id="h1"><h2></h2><button id="cp" title="Copy today and tomorrow as a message">Copy for WhatsApp</button></div></header></main>
+<div id="s" role="status"></div>
+<script>{
+const TEAM=[["Asha",""],["Ravi",""],["Meher",""],["Kabir",""],["Tara",""]];
+const $=q=>document.querySelector(q),G=$("#g"),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),dt=s=>{const[y,m,d]=s.split("-");return new Date(y,m-1,d)},add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
+/* the studio rests on Sunday, so the next working day after Saturday is Monday */
+const nxt=s=>{let n=add(s,1);while(dt(n).getDay()===0)n=add(n,1);return n},prv=s=>{let n=add(s,-1);while(dt(n).getDay()===0)n=add(n,-1);return n},f=(s,o)=>dt(s).toLocaleDateString("en-GB",o),sh=s=>f(s,{weekday:"short",day:"numeric",month:"short"});
+let now=iso(new Date()),D=now,db=null,stop=0;
+const W=TEAM.map(([n,img])=>({id:n.toLowerCase().replace(/[^a-z]+/g,"-"),n,f:n.split(" ")[0],img,base:{},fly:null,pend:null,ready:false}));
+const merge=(a,b)=>{for(const k in b||{})a[k]=b[k]===null?null:{...a[k],...b[k]};return a};
+const items=w=>Object.entries(merge(merge({...w.base},w.fly),w.pend)).filter(([,v])=>v&&v.t).map(([id,v])=>({id,...v})).sort((a,b)=>(a.at||0)-(b.at||0)||(a.id<b.id?-1:1));
+/* today shows what is open (older work carries over) and what was finished today */
+const list=(w,c)=>items(w).filter(i=>D===now?(c?!i.done&&i.day>now:i.done===now||!i.done&&i.day<=now):c?i.day===nxt(D)&&i.done!==D:i.done===D||i.day===D);
+/* saving: one write at a time for each person, only the changed lines */
+let st=0;const say=(t,l,fn,ms=5000)=>{const s=$("#s");clearTimeout(st);s.replaceChildren();if(!t)return;s.append(el("span","",t));if(l){const b=el("button","",l);b.onclick=()=>{say("");fn()};s.append(b)}if(ms)st=setTimeout(()=>s.replaceChildren(),ms)};
+async function flush(w){if(w.fly||!w.pend||!db)return;w.fly=w.pend;w.pend=null;let ok=false;for(let n=0;n<3&&!ok;n++)try{const r=db.doc("people/"+w.id);if(w.has)await r.update({items:w.fly});else{const g=await r.get();if(g.exists)await r.update({items:w.fly});else await r.set({items:w.fly});w.has=true}ok=true}catch(e){if(e?.code==="invalid_argument"){if(!w.has||n)break;w.has=false}else await new Promise(r=>setTimeout(r,600+Math.random()*900))}
+ if(ok){merge(w.base,w.fly);w.fly=null;flush(w)}else{w.pend=merge(w.fly,w.pend);w.fly=null;say("Not saved yet","Try again",()=>flush(w),0)}}
+const put=(w,id,v)=>{w.pend=merge(w.pend||{},{[id]:v});draw(w);flush(w)};
+const rows=W.map((w,i)=>{const r=el("section","r");r.setAttribute("aria-label",w.n);const p=el("div","p");if(w.img){const m=el("img");m.src=w.img;m.alt="";p.append(m)}else p.append(el("i","",w.f[0]));p.append(el("span","",w.f));r.append(p);
+ w.c=[0,1].map(c=>{const d=el("div","c c"+c),u=el("ul"),o=el("form"),q=el("input");q.id=`a-${w.id}-${c}`;q.autocomplete="off";q.maxLength=300;q.placeholder=c?"What's next?":"Working on?";q.setAttribute("aria-label",`${w.f}, ${c?"tomorrow":"today"}`);q.enterKeyHint="done";o.append(q);d.append(u,o);r.append(d);
+  o.onsubmit=e=>{e.preventDefault();const t=q.value.trim();if(!t){const a=[...G.querySelectorAll("form input")].filter(x=>x.offsetParent);a[a.indexOf(q)+1]?.focus();return}q.value="";put(w,Date.now().toString(36)+Math.random().toString(36).slice(2,6),{t,day:c?nxt(now):now,done:null,at:Date.now()})};return{d,u,m:new Map}});return r});
+G.append(...rows);G.style.setProperty("--n",W.length);
+function line(w,id){const l=el("li"),k=el("button","k"),t=el("span","t"),o=el("span","o"),m=el("button","m"),x=el("button","x","✕"),get=()=>items(w).find(i=>i.id===id);t.contentEditable="true";t.setAttribute("role","textbox");t.spellcheck=false;x.setAttribute("aria-label","Remove");x.title="Remove";
+ k.onclick=()=>{const i=get();put(w,id,i.done?{done:null,day:i.day<now?now:i.day}:{done:now})};
+ m.onclick=()=>{const i=get(),d=i.day;put(w,id,{day:d>now?now:nxt(now)});if(!(d>now))say(`Moved to ${sh(nxt(now))}`,"Undo",()=>put(w,id,{day:d}))};
+ const del=()=>{const i=get();if(!i)return;const{id:_,...v}=i;put(w,id,null);say("Removed","Undo",()=>put(w,id,v))};x.onmousedown=e=>e.preventDefault();x.onclick=del;
+ t.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();t.blur()}if(e.key==="Escape"){t.textContent=get()?.t||"";t.blur()}};t.onpaste=e=>{e.preventDefault();document.execCommand("insertText",false,e.clipboardData.getData("text/plain").replace(/\s+/g," "))};
+ t.onblur=()=>{const i=get(),v=t.textContent.replace(/\s+/g," ").trim().slice(0,300);if(!i)return;if(!v)return del();if(v!==i.t)put(w,id,{t:v});else t.textContent=v};
+ l.append(k,t,o,m,x);l.p={k,t,o,m};return l}
+function draw(w){w.c.forEach((c,n)=>{const a=list(w,n),ids=new Set(a.map(i=>i.id));for(const[id,l]of c.m)if(!ids.has(id)){l.remove();c.m.delete(id)}
+ a.forEach((i,j)=>{let l=c.m.get(i.id);if(!l)c.m.set(i.id,l=line(w,i.id));const y=!!i.done&&i.done<=D,{k,t,o,m}=l.p;l.className=y?"y":"";k.setAttribute("aria-pressed",y);k.setAttribute("aria-label",(y?"Done: ":"Mark done: ")+i.t);if(document.activeElement!==t&&t.textContent!==i.t)t.textContent=i.t;o.textContent=!n&&D===now&&!i.done&&i.day<now?"since "+f(i.day,{weekday:"short"}):n&&i.day!==nxt(D)?f(i.day,{weekday:"short"}):"";m.textContent=n?"←":"→";m.title=n?"Do it today":"Move to "+f(nxt(now),{weekday:"long"});m.setAttribute("aria-label",m.title);if(c.u.children[j]!==l)c.u.insertBefore(l,c.u.children[j]||null)});
+ c.d.classList.toggle("e",!a.length)})}
+function all(){const t=D===now,n=nxt(D);const h=(q,a,s)=>{const e=$(q);e.replaceChildren(a,el("small","",s))};h("#h0 h1",t?"Today":f(D,{weekday:"long"}),t?sh(D):f(D,{day:"numeric",month:"short"}));h("#h1 h2",n===add(now,1)?"Tomorrow":n===now?"Today":f(n,{weekday:"long"}),n===add(now,1)||n===now?sh(n):f(n,{day:"numeric",month:"short"}));$("#fw").disabled=t;G.classList.toggle("old",!t);W.forEach(draw)}
+$("#bk").onclick=()=>{D=prv(D);all()};$("#fw").onclick=()=>{D=nxt(D);if(D>now)D=now;all()};
+$("#h0").onclick=()=>G.dataset.v=0;$("#h1").onclick=e=>{if(!e.target.closest("button"))G.dataset.v=1};
+$("#cp").onclick=async()=>{const part=c=>W.map(w=>{const a=list(w,c);return a.length?`*${w.f}*\n`+a.map(i=>(c?"• ":i.done?"✅ ":"⏳ ")+i.t).join("\n"):""}).filter(Boolean).join("\n\n"),h=q=>$(q).firstChild.textContent+", "+$(q).lastChild.textContent,a=part(0),b=part(1);if(!a&&!b)return say("Nothing written yet");const x=[a&&h("#h0 h1")+"\n\n"+a,b&&h("#h1 h2")+"\n\n"+b].filter(Boolean).join("\n\n———\n\n");try{await navigator.clipboard.writeText(x);say("Copied. Paste it in the group")}catch{say("Copying is blocked here")}};
+const tick=()=>{const n=iso(new Date());if(n!==now){const t=D===now;now=n;if(t)D=n;all()}};setInterval(tick,30000);addEventListener("visibilitychange",tick);
+const H=window.claude?.hot,boot=s=>{for(const[i,v]of Object.entries(s?.d||{})){const e=document.getElementById(i);if(e)e.value=v}};H?.snapshot?.(()=>({d:Object.fromEntries([...G.querySelectorAll("form input")].filter(e=>e.value).map(e=>[e.id,e.value]))}));H?.ready?H.ready(boot):boot(H?.data);
+all();G.classList.add("off");
+(async()=>{const no=t=>{G.classList.add("off");say(t,"",0,0)};let slow=setTimeout(()=>say("Still opening the list","",0,0),9000);db=await window.claude?.use?.("db")||null;if(!db){clearTimeout(slow);return no("Open this in Claude, signed in, to write and save")}
+ let first=true;db.collection("people").onSnapshot(q=>{for(const w of W){const s=q.docs.find(x=>x.id===w.id);w.has=!!s;w.base={...(s?.data().items||{})}}if(!q.metadata.fromCache&&first){first=false;clearTimeout(slow);say("");G.classList.remove("off");W.forEach(flush)}W.forEach(draw)},()=>{clearTimeout(slow);no("The list can't be reached. Close this and open it again")})})();
+}</script></body></html>
