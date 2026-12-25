@@ -9,7 +9,7 @@ from pathlib import Path
 
 here = Path(__file__).resolve().parent
 glyph = base64.b64encode((here.parent / "web/icons/glyph.png").read_bytes()).decode()
-page = (here / "studio.html").read_text().replace("GLYPH", "data:image/png;base64," + glyph)
+page = (here / "studio.html").read_text().replace("GLYPH", "data:image/png;base64," + glyph).replace("MAPDATA", (here / "india.json").read_text())
 if len(sys.argv) > 2:
     team = json.dumps(json.loads(Path(sys.argv[2]).read_text()), ensure_ascii=False).replace("<", "\\u003c")
     page, n = re.subn(r"const TEAM=\[.*?\]\];", lambda _: f"const TEAM={team};", page, count=1)
