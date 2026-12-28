@@ -2,6 +2,9 @@
 import json,re,sys,pathlib
 h=pathlib.Path(__file__).parent;t=(h/'windows.html').read_text();s=(h/'studio.html').read_text()
 art=s[s.index('const ART={'):];art=art[:art.index(']};')+3];t=t.replace('/*ART*/',art)
+L=s.split('\n');a=next(i for i,l in enumerate(L) if l.startswith('const CRC='));z=next(i for i,l in enumerate(L) if l.startswith('const note='))
+w=next(i for i,l in enumerate(L) if l.startswith('async function unzip'));c=next(i for i,l in enumerate(L) if l.startswith('const CM='))
+t=t.replace('/*XL*/','\n'.join(L[a:z]+L[w:c]))
 j=lambda o:json.dumps(o,ensure_ascii=False).replace('</','<\\/')
 def put(k,v):
     global t;t=re.sub(r'/\*%s\*/.*?/\*END\*/'%k,lambda m:v,t,count=1,flags=re.S)
