@@ -9,3 +9,4 @@
 @media(max-width:959px){.dpg,.dpg.two{grid-template-columns:minmax(0,1fr);gap:12px}.sg,.sg .nd{width:100%;min-width:0}.gvr{flex-wrap:wrap}.gvr>select{flex:1 0 100%}.gt{justify-content:flex-start!important}.gt .yb{flex-basis:70px}}
 @media(prefers-reduced-motion:reduce){.pg.under{transition:none}.nd ul{animation:none!important}}
 @media(min-width:960px){.dyv.sc{display:flex;flex-direction:column;overflow:hidden}.dyv>.str{flex:none}.dyv>.dtr{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 6px 40px;margin-inline:-6px}}
+.cvl{max-height:min(330px,42dvh);overflow:auto;margin-top:8px;overscroll-behavior:contain}.lks{display:inline-flex;gap:14px}a.btn{text-decoration:none}
