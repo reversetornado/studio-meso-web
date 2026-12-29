@@ -1,4 +1,4 @@
-"""python3 -I build_windows.py out.html [team.json sop.json boss-first-name test-mail]  (real names and SOP text stay outside the repo)"""
+"""python3 -I build_windows.py out.html [team.json sop.json boss-first-name test-mail steps.json]  (real names and SOP text stay outside the repo)"""
 import json,re,sys,pathlib
 h=pathlib.Path(__file__).parent;t=(h/'windows.html').read_text();s=(h/'studio.html').read_text()
 art=s[s.index('const ART={'):];art=art[:art.index(']};')+3];t=t.replace('/*ART*/',art)
@@ -29,4 +29,5 @@ if len(sys.argv)>2:
     team=json.load(open(sys.argv[2]));sop=json.load(open(sys.argv[3]))
     put('TEAM',j(team));put('SOP',j({k:v[2] for k,v in sop['hw'].items() if len(v)>2}));put('BOSS',str(next(i for i,p in enumerate(team) if p[0].split()[0]==sys.argv[4])))
 if len(sys.argv)>5:put('TM',j(sys.argv[5]))
+if len(sys.argv)>6:put('SPD',open(sys.argv[6]).read().replace('</','<\\/'))
 pathlib.Path(sys.argv[1]).write_text(t)
