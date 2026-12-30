@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "mkdir -p web/lib && cp node_modules/@supabase/supabase-js/dist/umd/supabase.js web/lib/supabase.js",
+  "outputDirectory": "web",
+  "functions": { "api/ask.js": { "maxDuration": 300 }, "api/google.js": { "maxDuration": 60 } },
+  "rewrites": [
+    { "source": "/_blob/:id", "destination": "/api/file?p=up/:id" },
+    { "source": "/pt/:id", "destination": "/api/file?p=app/pt/:id" },
+    { "source": "/:id(.+\\.(?:mp4|png|jpg|webp))", "destination": "/api/file?p=app/:id" }
+  ],
+  "headers": [{ "source": "/(.*)", "headers": [
+    { "key": "X-Frame-Options", "value": "DENY" }, { "key": "X-Content-Type-Options", "value": "nosniff" },
+    { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }, { "key": "X-Robots-Tag", "value": "noindex" }] }]
+}

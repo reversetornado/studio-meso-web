@@ -1,0 +1,10 @@
+import test from "node:test"; import assert from "node:assert/strict"; import { randomBytes } from "node:crypto";
+import { lock, unlock } from "../server/lock.js"; import { mail, mime } from "../server/gmail.js"; import { pick } from "../server/json.js"; import { ours } from "../server/who.js";
+process.env.GOOGLE_TOKEN_KEY = randomBytes(32).toString("base64");
+const raw = a => Buffer.from(mime(a), "base64url").toString();
+test("keys are locked", () => { const l = lock("secret"); assert.equal(unlock(l), "secret"); assert.ok(!l.includes("secret")); assert.throws(() => unlock(l.slice(0, -6) + "AAAA==")) });
+test("mail is built safely", () => { const m = raw({ to: ["a@example.com"], subject: "Bill ₹1\r\nBcc: x@example.com", body: "नमस्ते", attachments: [{ filename: "a.pdf", mimeType: "application/pdf", content: "QUJD" }] });
+  assert.ok(!/^Bcc:/m.test(m)); assert.match(m, /filename="a.pdf"/); assert.ok(m.includes(Buffer.from("नमस्ते").toString("base64"))); assert.throws(() => mime({ to: ["a@example.com\r\nBcc: b@example.com"] })) });
+test("mail is read", () => { const d = s => Buffer.from(s).toString("base64url"), x = mail({ id: "1", internalDate: "0", snippet: "hi", payload: { headers: [{ name: "From", value: '"Asha R" <asha@example.com>' }, { name: "Subject", value: "S" }], parts: [{ mimeType: "text/html", body: { data: d("<b>Hi</b>") } }] } }, 1); assert.equal(x.sender, "asha@example.com"); assert.equal(x.addressDisplayNames[0].displayName, "Asha R"); assert.equal(x.plaintextBody, "Hi") });
+test("JSON is found", () => { assert.deepEqual(pick('Here it is:\n```json\n[{"a":"]}"}]\n```'), [{ a: "]}" }]); assert.deepEqual(pick('[note] {"a":1}'), { a: 1 }); assert.equal(pick("none"), undefined) });
+test("other websites are refused", () => { assert.ok(ours({ headers: { host: "a.b", origin: "https://a.b" } })); assert.ok(!ours({ headers: { host: "a.b", origin: "https://evil.test" } })) });

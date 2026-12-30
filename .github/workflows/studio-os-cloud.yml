@@ -1,0 +1,19 @@
+name: Studio OS cloud
+on:
+  push: { paths: ["potamia/cloud/**"] }
+  pull_request: { paths: ["potamia/cloud/**"] }
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres: { image: "postgres:17", env: { POSTGRES_PASSWORD: test }, ports: ["5432:5432"], options: "--health-cmd pg_isready --health-interval 5s --health-retries 10" }
+    defaults: { run: { working-directory: potamia/cloud } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm test
+      - run: supabase/test/run.sh
+        env: { PGHOST: localhost, PGUSER: postgres, PGPASSWORD: test }
