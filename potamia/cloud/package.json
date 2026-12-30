@@ -2,7 +2,15 @@
   "name": "studio-os-cloud",
   "private": true,
   "type": "module",
-  "engines": { "node": "22.x" },
-  "scripts": { "test": "node --test test/*.test.js" },
-  "dependencies": { "@anthropic-ai/sdk": "^1.25.0", "@supabase/supabase-js": "^2.121.0" }
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@supabase/supabase-js": "^2.121.0",
+    "web-push": "^4.0.0"
+  }
 }
