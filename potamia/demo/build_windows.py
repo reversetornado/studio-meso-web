@@ -11,4 +11,5 @@ if len(a)>2:
 if len(a)>5:put('TM',j(a[5]))
 if len(a)>6:put('SPD',open(a[6]).read().replace('</','<\\/'))
 if len(a)>7:put('LOGO',open(a[7]).read())
+if len(a)>8:put('COF',j(json.load(open(a[8]))))
 pathlib.Path(a[1]).write_text(t)
