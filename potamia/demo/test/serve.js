@@ -1,0 +1,1 @@
+const http=require("http"),fs=require("fs"),f=require("path").join(__dirname,"..","windows.html");module.exports=port=>http.createServer((q,r)=>{r.writeHead(200,{"content-type":"text/html"});r.end(fs.readFileSync(f))}).listen(port);
